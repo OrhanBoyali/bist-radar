@@ -698,8 +698,9 @@ def main():
          and ((d_brent_gec["tetikler"].get("brent_capraz") or {}).get("fark_pct") or 0) < -3
          and (d_brent_gec["tetikler"].get("brent_capraz") or {}).get("aralik_disi_pct") == 0.0,
                                                                     "Brent: borsapy değeri gün içi aralıktaysa kapanıştan %4 farklı olsa da çelişki sayılmaz (23 Kas vakası)"),
-        ("brent_kaynak_celiskisi" in d_brent_celiski["saglik"].get("issue_tetikleyen", []),
-                                                                    "Brent: aynı günün kapanışlarında gerçek %3+ fark hâlâ bildirim açar"),
+        (str(d_brent_celiski["saglik"]["hatali_moduller"].get("brent_kaynak_celiskisi", "")).startswith("NOT")
+         and "brent_kaynak_celiskisi" not in d_brent_celiski["saglik"].get("issue_tetikleyen", []),
+                                                                    "Brent: gerçek aralık dışı fark raporda NOT olarak görünür, bildirim açmaz (Brent karar kuralına girmiyor)"),
         # --- 30 Eki: küresel para akışı, USDT primi, piyasa takvimi, kalibrasyon ---
         (((d["tetikler"].get("kuresel_akis")) or {}).get("turkiye_vs_gelismekte", {}).get("durum") == "NORMAL"
          and ((d_tur["tetikler"].get("kuresel_akis")) or {}).get("turkiye_vs_gelismekte", {}).get("durum") == "TÜRKİYE'YE ÖZGÜ BASKI",
