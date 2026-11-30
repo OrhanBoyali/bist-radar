@@ -22,7 +22,7 @@
   }
  },
  "surum": "v3",
- "uretim_zamani_tr": "2026-11-27 18:52:46",
+ "uretim_zamani_tr": "2026-11-30 08:17:40",
  "not": "Kişisel veri yok. BIST verisi ~15 dk gecikmeli. Günlük göstergeler tamamlanmış barlarla.",
  "bist100": {
   "kaynak": "borsapy",
@@ -458,7 +458,7 @@
    "gun_ici_yuksek": 12472.12
   }
  },
- "agir_slot": "2026-11-27-aksam",
+ "agir_slot": "2026-11-30-sabah",
  "agir_calisma": true,
  "agir_zorla": false,
  "genislik": {
@@ -466,7 +466,7 @@
   "hisse_sayisi": 574,
   "yukselen": 379,
   "dusen": 160,
-  "tabana_kilitli": 13,
+  "tabana_kilitli": 12,
   "tavana_kilitli": 15,
   "yukselen_orani_pct": 66.0,
   "medyan_degisim_pct": 0.99
@@ -483,23 +483,23 @@
  },
  "yabanci_kaynak": "İş Yatırım tarama (toplu)",
  "yabanci": {
-  "bugun_ort_yabanci_orani": 32.95,
+  "bugun_ort_yabanci_orani": 32.7953,
   "gecmis_gun_sayisi": 40,
-  "1hafta_degisim_puan": -0.3293,
+  "1hafta_degisim_puan": -0.3887,
   "karsilastirilan_hisse": 30,
   "en_cok_artan": {
-   "THYAO": 1.9,
-   "TAVHL": 0.74,
-   "PGSUS": 0.37,
-   "FROTO": 0.27,
-   "MGROS": 0.15
+   "THYAO": 1.33,
+   "TAVHL": 0.96,
+   "MGROS": 0.53,
+   "PGSUS": 0.5,
+   "BIMAS": -0.02
   },
   "en_cok_azalan": {
-   "PETKM": -1.55,
-   "AKBNK": -1.33,
-   "TRALT": -1.28,
-   "TRMET": -1.1,
-   "ASTOR": -1.04
+   "AKBNK": -2.12,
+   "ASELS": -1.3,
+   "TRALT": -1.19,
+   "TRMET": -1.12,
+   "TTKOM": -1.04
   }
  },
  "fonlar_borsapy": {
@@ -1400,76 +1400,76 @@
    "fark_pct": 0.0
   }
  },
- "fonlar_zamani": "2026-11-27 18:52",
+ "fonlar_zamani": "2026-11-30 08:17",
  "fon_akis": {
-  "referans_tarih": "2026-10-28",
-  "gun": 30,
+  "referans_tarih": "2026-10-30",
+  "gun": 31,
   "YLB": {
-   "buyukluk_degisim_pct": 7.69,
-   "yatirimci_degisim_pct": 2.27
+   "buyukluk_degisim_pct": 7.55,
+   "yatirimci_degisim_pct": 2.22
   },
   "IJV": {
-   "buyukluk_degisim_pct": -3.37,
-   "yatirimci_degisim_pct": -5.37
+   "buyukluk_degisim_pct": -3.75,
+   "yatirimci_degisim_pct": -5.24
   },
   "ZBJ": {
-   "buyukluk_degisim_pct": 27.6,
-   "yatirimci_degisim_pct": 25.78
+   "buyukluk_degisim_pct": 26.53,
+   "yatirimci_degisim_pct": 25.49
   },
   "BGP": {
-   "buyukluk_degisim_pct": 19.63,
-   "yatirimci_degisim_pct": 8.03
+   "buyukluk_degisim_pct": 19.45,
+   "yatirimci_degisim_pct": 7.99
   },
   "YOT": {
-   "buyukluk_degisim_pct": 10.17,
-   "yatirimci_degisim_pct": -0.94
+   "buyukluk_degisim_pct": 9.95,
+   "yatirimci_degisim_pct": -0.88
   },
   "TIE": {
-   "buyukluk_degisim_pct": -1.12,
+   "buyukluk_degisim_pct": -1.13,
    "yatirimci_degisim_pct": -1.66
   },
   "AKU": {
-   "buyukluk_degisim_pct": 0.93,
-   "yatirimci_degisim_pct": 0.16
+   "buyukluk_degisim_pct": 0.7,
+   "yatirimci_degisim_pct": 0.4
   },
   "DLY": {
-   "buyukluk_degisim_pct": 9.34,
-   "yatirimci_degisim_pct": 0.54
+   "buyukluk_degisim_pct": 8.29,
+   "yatirimci_degisim_pct": 0.27
   }
  },
  "fon_tutarlilik": {
   "YLB": {
-   "fiyat_yasi_is_gunu": -1
+   "fiyat_yasi_is_gunu": 0
   },
   "IJV": {
-   "fiyat_yasi_is_gunu": -1
+   "fiyat_yasi_is_gunu": 0
   },
   "ZBJ": {
-   "fiyat_yasi_is_gunu": -1
+   "fiyat_yasi_is_gunu": 0
   },
   "BGP": {
-   "fiyat_yasi_is_gunu": -1
+   "fiyat_yasi_is_gunu": 0
   },
   "YOT": {
-   "fiyat_yasi_is_gunu": -1
+   "fiyat_yasi_is_gunu": 0
   },
   "TIE": {
-   "fiyat_yasi_is_gunu": -1,
+   "fiyat_yasi_is_gunu": 0,
    "endeks_gun": 0.67,
    "fon_eksi_endeks": 0.04
   },
   "AKU": {
-   "fiyat_yasi_is_gunu": -1,
+   "fiyat_yasi_is_gunu": 0,
    "endeks_gun": 0.67,
    "fon_eksi_endeks": -0.03
   },
   "DLY": {
-   "fiyat_yasi_is_gunu": -1
+   "fiyat_yasi_is_gunu": 0
   }
  },
  "rakip_tarama": {
   "evren": 2135,
-  "zaman": "2026-11-27 18:52",
+  "zaman": "2026-11-30 08:17",
   "kunye_durumu": {
    "yenilenen": 150,
    "hata": 0,
@@ -1553,25 +1553,25 @@
      "3a": 9.8735,
      "1y": 50.4926,
      "bizim": false,
-     "kamu_payi": 11.89,
-     "ozel_payi": 18.06,
+     "kamu_payi": 10.96,
+     "ozel_payi": 18.1,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 70.05,
+     "nakit_repo_payi": 70.94,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 605433617.52,
-     "yatirimci": 2298,
+     "buyukluk": 609284756.87,
+     "yatirimci": 2354,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Allbatross Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 16.3775,
+     "reel_getiri_1y": 15.9698,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1604,6 +1604,10 @@
       [
        "2026-11-23",
        605433617.52
+      ],
+      [
+       "2026-11-30",
+       609284756.87
       ]
      ],
      "tefas_kapali": false,
@@ -1617,25 +1621,25 @@
      "3a": 9.7379,
      "1y": 49.2232,
      "bizim": false,
-     "kamu_payi": 10.01,
-     "ozel_payi": 22.79,
+     "kamu_payi": 10.39,
+     "ozel_payi": 22.94,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 67.2,
+     "nakit_repo_payi": 66.67,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 317903058.89,
-     "yatirimci": 797,
+     "buyukluk": 317253661.64,
+     "yatirimci": 835,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Re-pıe Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 14.9758,
+     "reel_getiri_1y": 14.9916,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1668,6 +1672,10 @@
       [
        "2026-11-23",
        317903058.89
+      ],
+      [
+       "2026-11-30",
+       317253661.64
       ]
      ],
      "tefas_kapali": false,
@@ -1681,25 +1689,25 @@
      "3a": 9.661,
      "1y": 47.4672,
      "bizim": false,
-     "kamu_payi": 11.28,
-     "ozel_payi": 10.47,
+     "kamu_payi": 15.94,
+     "ozel_payi": 12.09,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 78.25,
+     "nakit_repo_payi": 71.97,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 301406350.09,
-     "yatirimci": 917,
+     "buyukluk": 262581544.3,
+     "yatirimci": 900,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Sparta Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.2648,
-     "reel_getiri_1y": 13.6273,
+     "reel_getiri_1y": 13.6385,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1732,6 +1740,10 @@
       [
        "2026-11-23",
        301406350.09
+      ],
+      [
+       "2026-11-30",
+       262581544.3
       ]
      ],
      "tefas_kapali": false,
@@ -1745,25 +1757,25 @@
      "3a": 9.7753,
      "1y": 47.3868,
      "bizim": false,
-     "kamu_payi": 11.65,
-     "ozel_payi": 37.72,
+     "kamu_payi": 11.47,
+     "ozel_payi": 34.76,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 49.39,
+     "nakit_repo_payi": 52.57,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 1703735573.18,
-     "yatirimci": 2669,
+     "buyukluk": 1768801390.36,
+     "yatirimci": 2730,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Inveo Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 13.5558,
+     "reel_getiri_1y": 13.5765,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1796,6 +1808,10 @@
       [
        "2026-11-23",
        1703735573.18
+      ],
+      [
+       "2026-11-30",
+       1768801390.36
       ]
      ],
      "tefas_kapali": false,
@@ -1809,25 +1825,25 @@
      "3a": 9.9161,
      "1y": 47.3042,
      "bizim": false,
-     "kamu_payi": 10.42,
+     "kamu_payi": 10.78,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 89.58,
+     "nakit_repo_payi": 89.22,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 620061097.03,
-     "yatirimci": 1124,
+     "buyukluk": 599223017.98,
+     "yatirimci": 1132,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Piramit Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.7103,
-     "reel_getiri_1y": 13.5093,
+     "reel_getiri_1y": 13.5128,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1860,6 +1876,10 @@
       [
        "2026-11-23",
        620061097.03
+      ],
+      [
+       "2026-11-30",
+       599223017.98
       ]
      ],
      "tefas_kapali": false,
@@ -1873,25 +1893,25 @@
      "3a": 9.5398,
      "1y": 46.9256,
      "bizim": false,
-     "kamu_payi": 12.97,
-     "ozel_payi": 3.45,
+     "kamu_payi": 33.52,
+     "ozel_payi": 21.46,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 83.58,
+     "nakit_repo_payi": 45.02,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2633669659.32,
-     "yatirimci": 972,
+     "buyukluk": 504847896.23,
+     "yatirimci": 950,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Astra Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 13.3508,
+     "reel_getiri_1y": 13.2211,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1924,6 +1944,10 @@
       [
        "2026-11-23",
        2633669659.32
+      ],
+      [
+       "2026-11-30",
+       504847896.23
       ]
      ],
      "tefas_kapali": false,
@@ -1937,25 +1961,25 @@
      "3a": 9.3555,
      "1y": 46.0429,
      "bizim": true,
-     "kamu_payi": 17.53,
-     "ozel_payi": 3.94,
+     "kamu_payi": 19.86,
+     "ozel_payi": 4.85,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 78.52,
+     "nakit_repo_payi": 75.28,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 55635152242.67,
-     "yatirimci": 37587,
+     "buyukluk": 48730020932.02,
+     "yatirimci": 37666,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ziraat Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.5974,
+     "reel_getiri_1y": 12.5409,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -1988,6 +2012,10 @@
       [
        "2026-11-23",
        55635152242.67
+      ],
+      [
+       "2026-11-30",
+       48730020932.02
       ]
      ],
      "tefas_kapali": false,
@@ -2001,25 +2029,25 @@
      "3a": 9.0503,
      "1y": 46.0343,
      "bizim": false,
-     "kamu_payi": 13.51,
-     "ozel_payi": 20.2,
+     "kamu_payi": 13.39,
+     "ozel_payi": 20.84,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 66.29,
+     "nakit_repo_payi": 65.77,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 6405836128.69,
-     "yatirimci": 9471,
+     "buyukluk": 6263000244.99,
+     "yatirimci": 9401,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Nurol Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.048,
-     "reel_getiri_1y": 12.5836,
+     "reel_getiri_1y": 12.5343,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2052,6 +2080,10 @@
       [
        "2026-11-23",
        6405836128.69
+      ],
+      [
+       "2026-11-30",
+       6263000244.99
       ]
      ],
      "tefas_kapali": false,
@@ -2065,25 +2097,25 @@
      "3a": 9.3594,
      "1y": 45.8993,
      "bizim": false,
-     "kamu_payi": 13.95,
-     "ozel_payi": 14.08,
+     "kamu_payi": 14.38,
+     "ozel_payi": 14.35,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 71.97,
+     "nakit_repo_payi": 71.27,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 6829530135.12,
-     "yatirimci": 6110,
+     "buyukluk": 6627037190.55,
+     "yatirimci": 6035,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "İş Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.6207,
+     "reel_getiri_1y": 12.4302,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2116,6 +2148,10 @@
       [
        "2026-11-23",
        6829530135.12
+      ],
+      [
+       "2026-11-30",
+       6627037190.55
       ]
      ],
      "tefas_kapali": false,
@@ -2129,25 +2165,25 @@
      "3a": 8.7964,
      "1y": 45.8675,
      "bizim": false,
-     "kamu_payi": 18.65,
-     "ozel_payi": 30.59,
+     "kamu_payi": 20.44,
+     "ozel_payi": 34.2,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 50.76,
+     "nakit_repo_payi": 45.36,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 539675167.09,
-     "yatirimci": 1005,
+     "buyukluk": 490779056.06,
+     "yatirimci": 976,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Osmanlı Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.6312,
-     "reel_getiri_1y": 12.4659,
+     "reel_getiri_1y": 12.4057,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2180,10 +2216,14 @@
       [
        "2026-11-23",
        539675167.09
+      ],
+      [
+       "2026-11-30",
+       490779056.06
       ]
      ],
      "tefas_kapali": false,
-     "kucuk": false
+     "kucuk": true
     },
     {
      "sira": 11,
@@ -2193,25 +2233,25 @@
      "3a": 9.295,
      "1y": 45.7978,
      "bizim": false,
-     "kamu_payi": 12.66,
+     "kamu_payi": 14.26,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 87.34,
+     "nakit_repo_payi": 85.74,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 1607230923.52,
-     "yatirimci": 316,
+     "buyukluk": 1420413520.26,
+     "yatirimci": 311,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Rota Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.4044,
+     "reel_getiri_1y": 12.352,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2244,6 +2284,10 @@
       [
        "2026-11-23",
        1607230923.52
+      ],
+      [
+       "2026-11-30",
+       1420413520.26
       ]
      ],
      "tefas_kapali": false,
@@ -2257,25 +2301,25 @@
      "3a": 9.0645,
      "1y": 45.7344,
      "bizim": false,
-     "kamu_payi": 13.56,
+     "kamu_payi": 13.58,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 86.44,
+     "nakit_repo_payi": 86.42,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 1675435649.49,
-     "yatirimci": 946,
+     "buyukluk": 1665562254.63,
+     "yatirimci": 938,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "HSBC Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.7449,
+     "reel_getiri_1y": 12.3032,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2308,6 +2352,10 @@
       [
        "2026-11-23",
        1675435649.49
+      ],
+      [
+       "2026-11-30",
+       1665562254.63
       ]
      ],
      "tefas_kapali": false,
@@ -2321,25 +2369,25 @@
      "3a": 9.4399,
      "1y": 45.6984,
      "bizim": false,
-     "kamu_payi": 18.77,
+     "kamu_payi": 18.74,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 81.23,
+     "nakit_repo_payi": 81.26,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 10238426678.78,
-     "yatirimci": 30802,
+     "buyukluk": 10318846473.19,
+     "yatirimci": 31236,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ak Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.1868,
+     "reel_getiri_1y": 12.2754,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2372,6 +2420,10 @@
       [
        "2026-11-23",
        10238426678.78
+      ],
+      [
+       "2026-11-30",
+       10318846473.19
       ]
      ],
      "tefas_kapali": false,
@@ -2385,25 +2437,25 @@
      "3a": 9.3537,
      "1y": 45.6503,
      "bizim": true,
-     "kamu_payi": 11.63,
-     "ozel_payi": 0.26,
+     "kamu_payi": 15.09,
+     "ozel_payi": 0.3,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 88.11,
+     "nakit_repo_payi": 84.61,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 74333300031.56,
-     "yatirimci": 31793,
+     "buyukluk": 63645911697.31,
+     "yatirimci": 31753,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ak Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.265,
+     "reel_getiri_1y": 12.2383,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2436,6 +2488,10 @@
       [
        "2026-11-23",
        74333300031.56
+      ],
+      [
+       "2026-11-30",
+       63645911697.31
       ]
      ],
      "tefas_kapali": false,
@@ -2449,25 +2505,25 @@
      "3a": 9.5363,
      "1y": 45.6126,
      "bizim": false,
-     "kamu_payi": 0.78,
-     "ozel_payi": 36.18,
+     "kamu_payi": 0.79,
+     "ozel_payi": 36.36,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 63.01,
+     "nakit_repo_payi": 62.84,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 826808112.21,
-     "yatirimci": 2112,
+     "buyukluk": 825394512.21,
+     "yatirimci": 2125,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Nurol Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.1099,
+     "reel_getiri_1y": 12.2093,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2500,6 +2556,10 @@
       [
        "2026-11-23",
        826808112.21
+      ],
+      [
+       "2026-11-30",
+       825394512.21
       ]
      ],
      "tefas_kapali": false,
@@ -2581,25 +2641,25 @@
      "3a": 9.3899,
      "1y": 45.4978,
      "bizim": false,
-     "kamu_payi": 18.6,
-     "ozel_payi": 21.18,
+     "kamu_payi": 19.4,
+     "ozel_payi": 23.41,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 60.22,
+     "nakit_repo_payi": 57.19,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 4981591018.11,
-     "yatirimci": 1575,
+     "buyukluk": 4454041579.66,
+     "yatirimci": 1737,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Garanti Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.2149,
+     "reel_getiri_1y": 12.1208,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2632,6 +2692,10 @@
       [
        "2026-11-23",
        4981591018.11
+      ],
+      [
+       "2026-11-30",
+       4454041579.66
       ]
      ],
      "tefas_kapali": false,
@@ -2645,25 +2709,25 @@
      "3a": 9.2887,
      "1y": 45.3268,
      "bizim": false,
-     "kamu_payi": 12.37,
-     "ozel_payi": 1.19,
+     "kamu_payi": 12.89,
+     "ozel_payi": 1.25,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 86.44,
+     "nakit_repo_payi": 85.86,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2119058443.92,
-     "yatirimci": 291,
+     "buyukluk": 2040620337.06,
+     "yatirimci": 287,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Perform Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.9122,
+     "reel_getiri_1y": 11.9891,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2696,6 +2760,10 @@
       [
        "2026-11-23",
        2119058443.92
+      ],
+      [
+       "2026-11-30",
+       2040620337.06
       ]
      ],
      "tefas_kapali": false,
@@ -2709,25 +2777,25 @@
      "3a": 9.2472,
      "1y": 45.3068,
      "bizim": false,
-     "kamu_payi": 12.07,
-     "ozel_payi": 2.18,
+     "kamu_payi": 11.99,
+     "ozel_payi": 2.17,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 85.75,
+     "nakit_repo_payi": 85.84,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2103229971.53,
-     "yatirimci": 1686,
+     "buyukluk": 2111632955.22,
+     "yatirimci": 1695,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Teb Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": -0.0152,
-     "reel_getiri_1y": 12.353,
+     "reel_getiri_1y": 11.9736,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2760,6 +2828,10 @@
       [
        "2026-11-23",
        2103229971.53
+      ],
+      [
+       "2026-11-30",
+       2111632955.22
       ]
      ],
      "tefas_kapali": false,
@@ -2773,25 +2845,25 @@
      "3a": 9.3134,
      "1y": 45.281,
      "bizim": false,
-     "kamu_payi": 10.84,
-     "ozel_payi": 50.85,
+     "kamu_payi": 11.05,
+     "ozel_payi": 48.58,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 38.31,
+     "nakit_repo_payi": 40.37,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2982983352.48,
-     "yatirimci": 553,
+     "buyukluk": 2950475792.91,
+     "yatirimci": 555,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Azimut Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.0195,
+     "reel_getiri_1y": 11.9538,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2824,6 +2896,10 @@
       [
        "2026-11-23",
        2982983352.48
+      ],
+      [
+       "2026-11-30",
+       2950475792.91
       ]
      ],
      "tefas_kapali": false,
@@ -2837,25 +2913,25 @@
      "3a": 9.2545,
      "1y": 45.2344,
      "bizim": false,
-     "kamu_payi": 14.35,
-     "ozel_payi": 3.44,
+     "kamu_payi": 14.96,
+     "ozel_payi": 3.83,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 82.22,
+     "nakit_repo_payi": 81.22,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 52244457749.66,
-     "yatirimci": 1023245,
+     "buyukluk": 51151483668.44,
+     "yatirimci": 1020674,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ziraat Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.2747,
+     "reel_getiri_1y": 11.9179,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2888,6 +2964,10 @@
       [
        "2026-11-23",
        52244457749.66
+      ],
+      [
+       "2026-11-30",
+       51151483668.44
       ]
      ],
      "tefas_kapali": false,
@@ -2901,25 +2981,25 @@
      "3a": 9.2653,
      "1y": 45.1747,
      "bizim": false,
-     "kamu_payi": 13.65,
-     "ozel_payi": 1.45,
+     "kamu_payi": 14.44,
+     "ozel_payi": 1.56,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 84.9,
+     "nakit_repo_payi": 84.0,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 80999917347.6,
-     "yatirimci": 161583,
+     "buyukluk": 76240386836.58,
+     "yatirimci": 159578,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "V Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.2326,
+     "reel_getiri_1y": 11.8718,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -2952,6 +3032,10 @@
       [
        "2026-11-23",
        80999917347.6
+      ],
+      [
+       "2026-11-30",
+       76240386836.58
       ]
      ],
      "tefas_kapali": false,
@@ -2965,25 +3049,25 @@
      "3a": 8.8607,
      "1y": 45.1373,
      "bizim": false,
-     "kamu_payi": 10.66,
-     "ozel_payi": 14.05,
+     "kamu_payi": 11.74,
+     "ozel_payi": 15.54,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 75.29,
+     "nakit_repo_payi": 72.72,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2581788964.32,
-     "yatirimci": 2193,
+     "buyukluk": 2351161593.75,
+     "yatirimci": 2168,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "İstanbul Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.328,
-     "reel_getiri_1y": 11.9629,
+     "reel_getiri_1y": 11.843,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3016,6 +3100,10 @@
       [
        "2026-11-23",
        2581788964.32
+      ],
+      [
+       "2026-11-30",
+       2351161593.75
       ]
      ],
      "tefas_kapali": false,
@@ -3093,25 +3181,25 @@
      "3a": 9.1825,
      "1y": 45.0884,
      "bizim": false,
-     "kamu_payi": 32.51,
-     "ozel_payi": 1.61,
+     "kamu_payi": 32.21,
+     "ozel_payi": 1.6,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 65.88,
+     "nakit_repo_payi": 66.19,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 6535460460.67,
-     "yatirimci": 1287,
+     "buyukluk": 6588626216.35,
+     "yatirimci": 1445,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Deniz Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.9373,
+     "reel_getiri_1y": 11.8053,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3144,6 +3232,10 @@
       [
        "2026-11-23",
        6535460460.67
+      ],
+      [
+       "2026-11-30",
+       6588626216.35
       ]
      ],
      "tefas_kapali": false,
@@ -3157,25 +3249,25 @@
      "3a": 9.201,
      "1y": 45.0683,
      "bizim": false,
-     "kamu_payi": 16.99,
-     "ozel_payi": 9.15,
+     "kamu_payi": 16.9,
+     "ozel_payi": 9.14,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 73.54,
+     "nakit_repo_payi": 73.64,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 15626988017.34,
-     "yatirimci": 20544,
+     "buyukluk": 15654091840.03,
+     "yatirimci": 20441,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Fiba Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.8606,
+     "reel_getiri_1y": 11.7899,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3208,6 +3300,10 @@
       [
        "2026-11-23",
        15626988017.34
+      ],
+      [
+       "2026-11-30",
+       15654091840.03
       ]
      ],
      "tefas_kapali": false,
@@ -3221,25 +3317,25 @@
      "3a": 9.2004,
      "1y": 45.049,
      "bizim": false,
-     "kamu_payi": 13.43,
-     "ozel_payi": 3.45,
+     "kamu_payi": 14.48,
+     "ozel_payi": 4.05,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 83.11,
+     "nakit_repo_payi": 81.46,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 95991599379.89,
-     "yatirimci": 187025,
+     "buyukluk": 88859958136.67,
+     "yatirimci": 186126,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ziraat Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.133,
+     "reel_getiri_1y": 11.775,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3272,6 +3368,10 @@
       [
        "2026-11-23",
        95991599379.89
+      ],
+      [
+       "2026-11-30",
+       88859958136.67
       ]
      ],
      "tefas_kapali": false,
@@ -3353,25 +3453,25 @@
      "3a": 9.1313,
      "1y": 45.0324,
      "bizim": false,
-     "kamu_payi": 14.17,
-     "ozel_payi": 23.6,
+     "kamu_payi": 14.14,
+     "ozel_payi": 23.29,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 62.23,
+     "nakit_repo_payi": 62.57,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 9928708456.88,
-     "yatirimci": 7038,
+     "buyukluk": 9950696294.56,
+     "yatirimci": 6953,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Azimut Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.9226,
+     "reel_getiri_1y": 11.7622,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3404,6 +3504,10 @@
       [
        "2026-11-23",
        9928708456.88
+      ],
+      [
+       "2026-11-30",
+       9950696294.56
       ]
      ],
      "tefas_kapali": false,
@@ -3417,25 +3521,25 @@
      "3a": 9.2085,
      "1y": 45.0201,
      "bizim": false,
-     "kamu_payi": 15.65,
-     "ozel_payi": 24.8,
+     "kamu_payi": 16.34,
+     "ozel_payi": 25.49,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 59.55,
+     "nakit_repo_payi": 58.17,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 753119919.81,
-     "yatirimci": 1182,
+     "buyukluk": 721740524.72,
+     "yatirimci": 1168,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "İş Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.9914,
+     "reel_getiri_1y": 11.7527,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3468,6 +3572,10 @@
       [
        "2026-11-23",
        753119919.81
+      ],
+      [
+       "2026-11-30",
+       721740524.72
       ]
      ],
      "tefas_kapali": false,
@@ -3545,25 +3653,25 @@
      "3a": 9.1672,
      "1y": 44.9556,
      "bizim": false,
-     "kamu_payi": 14.27,
+     "kamu_payi": 14.38,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 85.73,
+     "nakit_repo_payi": 85.62,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2206479862.08,
-     "yatirimci": 865,
+     "buyukluk": 2185678543.49,
+     "yatirimci": 856,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ünlü Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.7314,
+     "reel_getiri_1y": 11.703,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3596,6 +3704,10 @@
       [
        "2026-11-23",
        2206479862.08
+      ],
+      [
+       "2026-11-30",
+       2185678543.49
       ]
      ],
      "tefas_kapali": false,
@@ -3609,25 +3721,25 @@
      "3a": 9.1927,
      "1y": 44.9527,
      "bizim": false,
-     "kamu_payi": 11.53,
+     "kamu_payi": 11.58,
      "ozel_payi": 0.6,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 87.87,
+     "nakit_repo_payi": 87.82,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 5033358388.95,
-     "yatirimci": 16942,
+     "buyukluk": 4994327534.81,
+     "yatirimci": 16897,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Teb Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": -0.0205,
-     "reel_getiri_1y": 12.0657,
+     "reel_getiri_1y": 11.7008,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3660,6 +3772,10 @@
       [
        "2026-11-23",
        5033358388.95
+      ],
+      [
+       "2026-11-30",
+       4994327534.81
       ]
      ],
      "tefas_kapali": false,
@@ -3673,25 +3789,25 @@
      "3a": 9.2423,
      "1y": 44.9316,
      "bizim": false,
-     "kamu_payi": 15.15,
-     "ozel_payi": 6.2,
+     "kamu_payi": 15.25,
+     "ozel_payi": 6.4,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 78.65,
+     "nakit_repo_payi": 78.35,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 115716113254.08,
-     "yatirimci": 52695,
+     "buyukluk": 112983618456.84,
+     "yatirimci": 52257,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "QNB Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 12.07,
+     "reel_getiri_1y": 11.6845,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3724,6 +3840,10 @@
       [
        "2026-11-23",
        115716113254.08
+      ],
+      [
+       "2026-11-30",
+       112983618456.84
       ]
      ],
      "tefas_kapali": false,
@@ -3737,25 +3857,25 @@
      "3a": 9.2612,
      "1y": 44.868,
      "bizim": false,
-     "kamu_payi": 20.31,
-     "ozel_payi": 6.96,
+     "kamu_payi": 20.43,
+     "ozel_payi": 6.98,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 72.73,
+     "nakit_repo_payi": 72.59,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 34238319257.43,
-     "yatirimci": 13471,
+     "buyukluk": 33971147624.14,
+     "yatirimci": 13356,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "İş Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.8968,
+     "reel_getiri_1y": 11.6355,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3788,6 +3908,10 @@
       [
        "2026-11-23",
        34238319257.43
+      ],
+      [
+       "2026-11-30",
+       33971147624.14
       ]
      ],
      "tefas_kapali": false,
@@ -3865,25 +3989,25 @@
      "3a": 9.1206,
      "1y": 44.8509,
      "bizim": false,
-     "kamu_payi": 14.37,
-     "ozel_payi": 56.14,
+     "kamu_payi": 18.21,
+     "ozel_payi": 71.34,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 29.49,
+     "nakit_repo_payi": 10.45,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 59630661.31,
-     "yatirimci": 433,
+     "buyukluk": 47070526.68,
+     "yatirimci": 422,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Mt Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -2.633,
-     "reel_getiri_1y": 11.6557,
+     "reel_getiri_1y": 11.6223,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -3916,6 +4040,10 @@
       [
        "2026-11-23",
        59630661.31
+      ],
+      [
+       "2026-11-30",
+       47070526.68
       ]
      ],
      "tefas_kapali": false,
@@ -3993,25 +4121,25 @@
      "3a": 9.0788,
      "1y": 44.7758,
      "bizim": false,
-     "kamu_payi": 16.43,
-     "ozel_payi": 6.92,
+     "kamu_payi": 20.37,
+     "ozel_payi": 7.31,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 76.65,
+     "nakit_repo_payi": 72.32,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 625723100.3,
-     "yatirimci": 3482,
+     "buyukluk": 600865289.79,
+     "yatirimci": 3471,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ak Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": -0.008,
-     "reel_getiri_1y": 12.0099,
+     "reel_getiri_1y": 11.5645,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -4044,6 +4172,10 @@
       [
        "2026-11-23",
        625723100.3
+      ],
+      [
+       "2026-11-30",
+       600865289.79
       ]
      ],
      "tefas_kapali": false,
@@ -4057,25 +4189,25 @@
      "3a": 9.3492,
      "1y": 44.7627,
      "bizim": false,
-     "kamu_payi": 25.98,
-     "ozel_payi": 2.06,
+     "kamu_payi": 26.47,
+     "ozel_payi": 2.15,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 71.96,
+     "nakit_repo_payi": 71.38,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 6363352432.25,
-     "yatirimci": 5041,
+     "buyukluk": 6158194015.52,
+     "yatirimci": 4947,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.0441,
-     "reel_getiri_1y": 11.6766,
+     "reel_getiri_1y": 11.5544,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -4108,6 +4240,10 @@
       [
        "2026-11-23",
        6363352432.25
+      ],
+      [
+       "2026-11-30",
+       6158194015.52
       ]
      ],
      "tefas_kapali": false,
@@ -4253,25 +4389,25 @@
      "3a": 9.1839,
      "1y": 44.7082,
      "bizim": false,
-     "kamu_payi": 13.65,
-     "ozel_payi": 1.92,
+     "kamu_payi": 17.08,
+     "ozel_payi": 1.87,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 84.43,
+     "nakit_repo_payi": 81.05,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 540711483.82,
-     "yatirimci": 400,
+     "buyukluk": 558702645.42,
+     "yatirimci": 410,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Ak Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.9164,
+     "reel_getiri_1y": 11.5124,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -4304,6 +4440,10 @@
       [
        "2026-11-23",
        540711483.82
+      ],
+      [
+       "2026-11-30",
+       558702645.42
       ]
      ],
      "tefas_kapali": false,
@@ -4317,25 +4457,25 @@
      "3a": 9.1823,
      "1y": 44.6875,
      "bizim": false,
-     "kamu_payi": 20.6,
-     "ozel_payi": 15.91,
+     "kamu_payi": 19.79,
+     "ozel_payi": 16.56,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 63.49,
+     "nakit_repo_payi": 63.65,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 5060999081.37,
-     "yatirimci": 2665,
+     "buyukluk": 4906539659.45,
+     "yatirimci": 2626,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "QNB Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.0231,
-     "reel_getiri_1y": 11.5964,
+     "reel_getiri_1y": 11.4964,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -4368,6 +4508,10 @@
       [
        "2026-11-23",
        5060999081.37
+      ],
+      [
+       "2026-11-30",
+       4906539659.45
       ]
      ],
      "tefas_kapali": false,
@@ -4833,25 +4977,25 @@
      "3a": 8.6985,
      "1y": 44.5996,
      "bizim": false,
-     "kamu_payi": 29.91,
-     "ozel_payi": 13.0,
+     "kamu_payi": 35.27,
+     "ozel_payi": 16.44,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 57.09,
+     "nakit_repo_payi": 48.29,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 3892705677.75,
-     "yatirimci": 3717,
+     "buyukluk": 3269264599.8,
+     "yatirimci": 3451,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Aktif Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.3587,
-     "reel_getiri_1y": 11.542,
+     "reel_getiri_1y": 11.4287,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -4884,6 +5028,10 @@
       [
        "2026-11-23",
        3892705677.75
+      ],
+      [
+       "2026-11-30",
+       3269264599.8
       ]
      ],
      "tefas_kapali": false,
@@ -4897,25 +5045,25 @@
      "3a": 9.0647,
      "1y": 44.5491,
      "bizim": false,
-     "kamu_payi": 26.64,
+     "kamu_payi": 8.07,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 73.36,
+     "nakit_repo_payi": 91.93,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 126188753.64,
-     "yatirimci": 58,
+     "buyukluk": 416127648.33,
+     "yatirimci": 59,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Fiba Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": 0,
-     "reel_getiri_1y": 11.7523,
+     "reel_getiri_1y": 11.3898,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -4948,6 +5096,10 @@
       [
        "2026-11-23",
        126188753.64
+      ],
+      [
+       "2026-11-30",
+       416127648.33
       ]
      ],
      "tefas_kapali": false,
@@ -5089,25 +5241,25 @@
      "3a": 8.3785,
      "1y": 44.5024,
      "bizim": false,
-     "kamu_payi": 14.62,
-     "ozel_payi": 11.87,
+     "kamu_payi": 14.68,
+     "ozel_payi": 11.97,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 73.51,
+     "nakit_repo_payi": 73.35,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 4216876572.12,
-     "yatirimci": 5353,
+     "buyukluk": 4190093286.33,
+     "yatirimci": 5306,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Rota Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.7405,
-     "reel_getiri_1y": 11.3844,
+     "reel_getiri_1y": 11.3538,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -5140,6 +5292,10 @@
       [
        "2026-11-23",
        4216876572.12
+      ],
+      [
+       "2026-11-30",
+       4190093286.33
       ]
      ],
      "tefas_kapali": false,
@@ -5473,25 +5629,25 @@
      "3a": 8.056,
      "1y": 44.2329,
      "bizim": false,
-     "kamu_payi": 17.85,
-     "ozel_payi": 17.47,
+     "kamu_payi": 19.72,
+     "ozel_payi": 21.16,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 64.68,
+     "nakit_repo_payi": 59.12,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 1954466307.03,
-     "yatirimci": 2034,
+     "buyukluk": 1771620889.1,
+     "yatirimci": 2000,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Neo Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.9539,
-     "reel_getiri_1y": 11.1486,
+     "reel_getiri_1y": 11.1461,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -5524,6 +5680,10 @@
       [
        "2026-11-23",
        1954466307.03
+      ],
+      [
+       "2026-11-30",
+       1771620889.1
       ]
      ],
      "tefas_kapali": false,
@@ -5793,25 +5953,25 @@
      "3a": 8.1601,
      "1y": 43.9469,
      "bizim": false,
-     "kamu_payi": 18.78,
-     "ozel_payi": 22.82,
+     "kamu_payi": 19.05,
+     "ozel_payi": 23.26,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 58.4,
+     "nakit_repo_payi": 57.69,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 1937269093.99,
-     "yatirimci": 3021,
+     "buyukluk": 1908995161.21,
+     "yatirimci": 3001,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Neo Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -0.7886,
-     "reel_getiri_1y": 10.9457,
+     "reel_getiri_1y": 10.9257,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -5844,6 +6004,10 @@
       [
        "2026-11-23",
        1937269093.99
+      ],
+      [
+       "2026-11-30",
+       1908995161.21
       ]
      ],
      "tefas_kapali": false,
@@ -6241,25 +6405,25 @@
      "3a": 7.746,
      "1y": 43.0318,
      "bizim": false,
-     "kamu_payi": 16.46,
-     "ozel_payi": 9.81,
+     "kamu_payi": 16.91,
+     "ozel_payi": 10.14,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 73.73,
+     "nakit_repo_payi": 72.95,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 446518775.68,
-     "yatirimci": 6355,
+     "buyukluk": 433844420.06,
+     "yatirimci": 6329,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Rota Portföy Yönetimi A.Ş.",
      "tefas_durum": "TEFAS'ta İşlem Görmüyor",
      "max_dusus_1y": -1.2685,
-     "reel_getiri_1y": 10.5926,
+     "reel_getiri_1y": 10.2205,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6292,6 +6456,10 @@
       [
        "2026-11-23",
        446518775.68
+      ],
+      [
+       "2026-11-30",
+       433844420.06
       ]
      ],
      "tefas_kapali": false,
@@ -6369,25 +6537,25 @@
      "3a": 7.2844,
      "1y": 42.5188,
      "bizim": false,
-     "kamu_payi": 18.97,
-     "ozel_payi": 19.69,
+     "kamu_payi": 19.62,
+     "ozel_payi": 19.97,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 61.34,
+     "nakit_repo_payi": 60.41,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2097117396.39,
-     "yatirimci": 4214,
+     "buyukluk": 2031808441.3,
+     "yatirimci": 4184,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Tacirler Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -1.7493,
-     "reel_getiri_1y": 9.8366,
+     "reel_getiri_1y": 9.8252,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6420,6 +6588,10 @@
       [
        "2026-11-23",
        2097117396.39
+      ],
+      [
+       "2026-11-30",
+       2031808441.3
       ]
      ],
      "tefas_kapali": false,
@@ -6497,25 +6669,25 @@
      "3a": 5.8387,
      "1y": 41.4545,
      "bizim": false,
-     "kamu_payi": 15.75,
-     "ozel_payi": 11.82,
+     "kamu_payi": 19.66,
+     "ozel_payi": 14.84,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 72.43,
+     "nakit_repo_payi": 65.5,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 315249970.89,
-     "yatirimci": 478,
+     "buyukluk": 252334569.15,
+     "yatirimci": 473,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Kare Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -3.019,
-     "reel_getiri_1y": 9.0695,
+     "reel_getiri_1y": 9.0051,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6548,6 +6720,10 @@
       [
        "2026-11-23",
        315249970.89
+      ],
+      [
+       "2026-11-30",
+       252334569.15
       ]
      ],
      "tefas_kapali": false,
@@ -6625,14 +6801,14 @@
      "3a": 4.0983,
      "1y": 38.6052,
      "bizim": false,
-     "kamu_payi": 23.05,
-     "ozel_payi": 13.07,
+     "kamu_payi": 23.81,
+     "ozel_payi": 13.56,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 63.88,
+     "nakit_repo_payi": 62.63,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 330700275.6,
+     "buyukluk": 320491725.72,
      "yatirimci": 116,
      "alis_valoru": 0,
      "satis_valoru": 0,
@@ -6640,10 +6816,10 @@
      "kurucu": "Aura Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -2.9249,
-     "reel_getiri_1y": 6.9332,
+     "reel_getiri_1y": 6.8094,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6676,6 +6852,10 @@
       [
        "2026-11-23",
        330700275.6
+      ],
+      [
+       "2026-11-30",
+       320491725.72
       ]
      ],
      "tefas_kapali": false,
@@ -6760,18 +6940,18 @@
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 2826999.7,
-     "yatirimci": 85,
+     "buyukluk": 1919680.63,
+     "yatirimci": 82,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "Mt Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -3.5717,
-     "reel_getiri_1y": 4.4874,
+     "reel_getiri_1y": 4.591,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6804,6 +6984,10 @@
       [
        "2026-11-23",
        2826999.7
+      ],
+      [
+       "2026-11-30",
+       1919680.63
       ]
      ],
      "tefas_kapali": false,
@@ -6817,25 +7001,25 @@
      "3a": -8.0035,
      "1y": 26.052,
      "bizim": false,
-     "kamu_payi": 11.64,
-     "ozel_payi": 49.19,
+     "kamu_payi": 12.19,
+     "ozel_payi": 51.7,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 39.17,
+     "nakit_repo_payi": 36.11,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 628588745.16,
-     "yatirimci": 1670,
+     "buyukluk": 614875446.74,
+     "yatirimci": 1653,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
      "kurucu": "One Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -14.1598,
-     "reel_getiri_1y": -2.9139,
+     "reel_getiri_1y": -2.8641,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6868,6 +7052,10 @@
       [
        "2026-11-23",
        628588745.16
+      ],
+      [
+       "2026-11-30",
+       614875446.74
       ]
      ],
      "tefas_kapali": false,
@@ -6881,25 +7069,25 @@
      "3a": -18.9245,
      "1y": 9.152,
      "bizim": false,
-     "kamu_payi": 0.14,
-     "ozel_payi": 98.08,
+     "kamu_payi": 11.28,
+     "ozel_payi": 44.76,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 1.78,
+     "nakit_repo_payi": 43.96,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 437438073.39,
-     "yatirimci": 129,
+     "buyukluk": 66980186.74,
+     "yatirimci": 126,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
      "kurucu": "Bv Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
-     "max_dusus_1y": -19.368,
-     "reel_getiri_1y": -12.2908,
+     "max_dusus_1y": -22.5229,
+     "reel_getiri_1y": -15.8873,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -6932,6 +7120,10 @@
       [
        "2026-11-23",
        437438073.39
+      ],
+      [
+       "2026-11-30",
+       66980186.74
       ]
      ],
      "tefas_kapali": false,
@@ -7335,15 +7527,15 @@
      "3a": 9.4064,
      "1y": null,
      "bizim": false,
-     "kamu_payi": 14.19,
-     "ozel_payi": 11.07,
+     "kamu_payi": 14.07,
+     "ozel_payi": 9.78,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 74.74,
+     "nakit_repo_payi": 76.15,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 15976206429.39,
-     "yatirimci": 3536,
+     "buyukluk": 16197049324.21,
+     "yatirimci": 3600,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
@@ -7353,7 +7545,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -7386,6 +7578,10 @@
       [
        "2026-11-23",
        15976206429.39
+      ],
+      [
+       "2026-11-30",
+       16197049324.21
       ]
      ],
      "tefas_kapali": false,
@@ -7406,7 +7602,7 @@
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 239470242.75,
+     "buyukluk": 240330566.19,
      "yatirimci": 925,
      "alis_valoru": 0,
      "satis_valoru": 0,
@@ -7417,7 +7613,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -7450,6 +7646,10 @@
       [
        "2026-11-23",
        239470242.75
+      ],
+      [
+       "2026-11-30",
+       240330566.19
       ]
      ],
      "tefas_kapali": false,
@@ -7531,15 +7731,15 @@
      "3a": 9.4341,
      "1y": null,
      "bizim": false,
-     "kamu_payi": 13.7,
-     "ozel_payi": 12.62,
+     "kamu_payi": 14.26,
+     "ozel_payi": 13.15,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 73.68,
+     "nakit_repo_payi": 72.59,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 3267747517.19,
-     "yatirimci": 14693,
+     "buyukluk": 3128559597.19,
+     "yatirimci": 14548,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
@@ -7549,7 +7749,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -7582,6 +7782,10 @@
       [
        "2026-11-23",
        3267747517.19
+      ],
+      [
+       "2026-11-30",
+       3128559597.19
       ]
      ],
      "tefas_kapali": false,
@@ -7607,7 +7811,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [],
      "tefas_kapali": false,
      "kucuk": false
@@ -7620,15 +7824,15 @@
      "3a": 9.2618,
      "1y": null,
      "bizim": false,
-     "kamu_payi": 36.85,
-     "ozel_payi": 10.94,
+     "kamu_payi": 31.08,
+     "ozel_payi": 11.75,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 52.21,
+     "nakit_repo_payi": 57.17,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 4400258273.16,
-     "yatirimci": 4014,
+     "buyukluk": 4121467121.92,
+     "yatirimci": 4007,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 1,
@@ -7638,7 +7842,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -7671,6 +7875,10 @@
       [
        "2026-11-23",
        4400258273.16
+      ],
+      [
+       "2026-11-30",
+       4121467121.92
       ]
      ],
      "tefas_kapali": false,
@@ -7684,15 +7892,15 @@
      "3a": 8.7575,
      "1y": null,
      "bizim": false,
-     "kamu_payi": 6.04,
-     "ozel_payi": 1.67,
+     "kamu_payi": 6.09,
+     "ozel_payi": 1.68,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 92.29,
+     "nakit_repo_payi": 92.23,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 8638619032.27,
-     "yatirimci": 6073,
+     "buyukluk": 8602456910.35,
+     "yatirimci": 5918,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
@@ -7702,7 +7910,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -7735,6 +7943,10 @@
       [
        "2026-11-23",
        8638619032.27
+      ],
+      [
+       "2026-11-30",
+       8602456910.35
       ]
      ],
      "tefas_kapali": false,
@@ -7748,15 +7960,15 @@
      "3a": null,
      "1y": null,
      "bizim": false,
-     "kamu_payi": 10.39,
+     "kamu_payi": 10.19,
      "ozel_payi": 0.0,
      "hisse_payi": 0.0,
-     "nakit_repo_payi": 89.61,
+     "nakit_repo_payi": 89.81,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 1376159871.3,
-     "yatirimci": 75,
+     "buyukluk": 1400518610.2,
+     "yatirimci": 73,
      "alis_valoru": 0,
      "satis_valoru": 0,
      "risk": 2,
@@ -7766,7 +7978,7 @@
      "reel_getiri_1y": null,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -7799,6 +8011,10 @@
       [
        "2026-11-23",
        1376159871.3
+      ],
+      [
+       "2026-11-30",
+       1400518610.2
       ]
      ],
      "tefas_kapali": false,
@@ -7820,8 +8036,8 @@
        "fark_1m": 0.1904,
        "fark_3m": 0.7303,
        "fark_1y": 5.8631,
-       "buyukluk": 605433617.52,
-       "yatirimci": 2298,
+       "buyukluk": 609284756.87,
+       "yatirimci": 2354,
        "satis_valoru": 0,
        "kurucu": "Allbatross Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -7840,8 +8056,8 @@
        "fark_1m": 0.2213,
        "fark_3m": 0.5947,
        "fark_1y": 4.5937,
-       "buyukluk": 317903058.89,
-       "yatirimci": 797,
+       "buyukluk": 317253661.64,
+       "yatirimci": 835,
        "satis_valoru": 0,
        "kurucu": "Re-pıe Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -7861,8 +8077,8 @@
        "fark_1m": 0.3066,
        "fark_3m": 0.6321,
        "fark_1y": 2.7573,
-       "buyukluk": 1703735573.18,
-       "yatirimci": 2669,
+       "buyukluk": 1768801390.36,
+       "yatirimci": 2730,
        "satis_valoru": 0,
        "kurucu": "Inveo Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -7881,8 +8097,8 @@
        "fark_1m": 0.2128,
        "fark_3m": 0.7729,
        "fark_1y": 2.6747,
-       "buyukluk": 620061097.03,
-       "yatirimci": 1124,
+       "buyukluk": 599223017.98,
+       "yatirimci": 1132,
        "satis_valoru": 0,
        "kurucu": "Piramit Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -7924,8 +8140,8 @@
        "fark_1m": 0.1904,
        "fark_3m": 0.7303,
        "fark_1y": 5.8631,
-       "buyukluk": 605433617.52,
-       "yatirimci": 2298,
+       "buyukluk": 609284756.87,
+       "yatirimci": 2354,
        "satis_valoru": 0,
        "kurucu": "Allbatross Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -7944,8 +8160,8 @@
        "fark_1m": 0.3066,
        "fark_3m": 0.6321,
        "fark_1y": 2.7573,
-       "buyukluk": 1703735573.18,
-       "yatirimci": 2669,
+       "buyukluk": 1768801390.36,
+       "yatirimci": 2730,
        "satis_valoru": 0,
        "kurucu": "Inveo Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -7964,8 +8180,8 @@
        "fark_1m": 0.2128,
        "fark_3m": 0.7729,
        "fark_1y": 2.6747,
-       "buyukluk": 620061097.03,
-       "yatirimci": 1124,
+       "buyukluk": 599223017.98,
+       "yatirimci": 1132,
        "satis_valoru": 0,
        "kurucu": "Piramit Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -8002,8 +8218,8 @@
        "fark_1m": 0.2292,
        "fark_3m": 0.4216,
        "fark_1y": 1.7365,
-       "buyukluk": 1703735573.18,
-       "yatirimci": 2669,
+       "buyukluk": 1768801390.36,
+       "yatirimci": 2730,
        "satis_valoru": 0,
        "kurucu": "Inveo Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -8024,8 +8240,8 @@
        "fark_1m": 0.2292,
        "fark_3m": 0.4216,
        "fark_1y": 1.7365,
-       "buyukluk": 1703735573.18,
-       "yatirimci": 2669,
+       "buyukluk": 1768801390.36,
+       "yatirimci": 2730,
        "satis_valoru": 0,
        "kurucu": "Inveo Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -8103,23 +8319,23 @@
      "bizim": true,
      "kamu_payi": 0.0,
      "ozel_payi": 0.0,
-     "hisse_payi": 83.17,
-     "nakit_repo_payi": 13.61,
+     "hisse_payi": 82.41,
+     "nakit_repo_payi": 14.33,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
-     "fon_payi": 3.22,
-     "buyukluk": 2208048222.11,
-     "yatirimci": 17731,
+     "fon_payi": 3.26,
+     "buyukluk": 2166837785.95,
+     "yatirimci": 17680,
      "alis_valoru": 1,
      "satis_valoru": 2,
      "risk": 6,
      "kurucu": "Ak Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
-     "max_dusus_1y": -18.9278,
-     "reel_getiri_1y": -4.152,
+     "max_dusus_1y": -18.9823,
+     "reel_getiri_1y": -6.7566,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -8152,6 +8368,10 @@
       [
        "2026-11-23",
        2208048222.11
+      ],
+      [
+       "2026-11-30",
+       2166837785.95
       ]
      ],
      "tefas_kapali": false,
@@ -8167,23 +8387,23 @@
      "bizim": false,
      "kamu_payi": 0.0,
      "ozel_payi": 0.0,
-     "hisse_payi": 92.0,
-     "nakit_repo_payi": 1.26,
+     "hisse_payi": 92.51,
+     "nakit_repo_payi": 1.3,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
-     "fon_payi": 6.74,
-     "buyukluk": 174412161.77,
-     "yatirimci": 1316,
+     "fon_payi": 6.19,
+     "buyukluk": 167959379.61,
+     "yatirimci": 1300,
      "alis_valoru": 1,
      "satis_valoru": 2,
      "risk": 6,
      "kurucu": "Aktif Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
      "max_dusus_1y": -18.872,
-     "reel_getiri_1y": -6.0624,
+     "reel_getiri_1y": -9.5886,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -8216,6 +8436,10 @@
       [
        "2026-11-23",
        174412161.77
+      ],
+      [
+       "2026-11-30",
+       167959379.61
       ]
      ],
      "tefas_kapali": false,
@@ -8231,23 +8455,23 @@
      "bizim": false,
      "kamu_payi": 0.0,
      "ozel_payi": 0.0,
-     "hisse_payi": 93.85,
-     "nakit_repo_payi": 1.36,
+     "hisse_payi": 93.28,
+     "nakit_repo_payi": 1.5,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
-     "fon_payi": 4.79,
-     "buyukluk": 1591421672.83,
-     "yatirimci": 14104,
+     "fon_payi": 5.22,
+     "buyukluk": 1527485501.89,
+     "yatirimci": 14031,
      "alis_valoru": 1,
      "satis_valoru": 2,
      "risk": 6,
      "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
-     "max_dusus_1y": -21.9934,
-     "reel_getiri_1y": -8.042,
+     "max_dusus_1y": -22.6036,
+     "reel_getiri_1y": -11.2201,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -8280,6 +8504,10 @@
       [
        "2026-11-23",
        1591421672.83
+      ],
+      [
+       "2026-11-30",
+       1527485501.89
       ]
      ],
      "tefas_kapali": false,
@@ -8295,23 +8523,23 @@
      "bizim": false,
      "kamu_payi": 0.0,
      "ozel_payi": 0.0,
-     "hisse_payi": 96.56,
-     "nakit_repo_payi": 3.44,
+     "hisse_payi": 96.3,
+     "nakit_repo_payi": 3.7,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
      "fon_payi": 0.0,
-     "buyukluk": 410759850.98,
-     "yatirimci": 2646,
+     "buyukluk": 394693540.41,
+     "yatirimci": 2632,
      "alis_valoru": 1,
      "satis_valoru": 2,
      "risk": 7,
      "kurucu": "HSBC Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
-     "max_dusus_1y": -23.7701,
-     "reel_getiri_1y": -9.9585,
+     "max_dusus_1y": -24.2285,
+     "reel_getiri_1y": -13.4644,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -8344,6 +8572,10 @@
       [
        "2026-11-23",
        410759850.98
+      ],
+      [
+       "2026-11-30",
+       394693540.41
       ]
      ],
      "tefas_kapali": false,
@@ -8359,23 +8591,23 @@
      "bizim": true,
      "kamu_payi": 0.0,
      "ozel_payi": 0.0,
-     "hisse_payi": 96.31,
-     "nakit_repo_payi": 3.04,
+     "hisse_payi": 96.33,
+     "nakit_repo_payi": 2.97,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
-     "fon_payi": 0.65,
-     "buyukluk": 1635749441.76,
-     "yatirimci": 18641,
+     "fon_payi": 0.7,
+     "buyukluk": 1564921896.77,
+     "yatirimci": 18560,
      "alis_valoru": 1,
      "satis_valoru": 2,
      "risk": 6,
      "kurucu": "İş Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
-     "max_dusus_1y": -23.5781,
-     "reel_getiri_1y": -11.115,
+     "max_dusus_1y": -24.1314,
+     "reel_getiri_1y": -14.4951,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -8408,6 +8640,10 @@
       [
        "2026-11-23",
        1635749441.76
+      ],
+      [
+       "2026-11-30",
+       1564921896.77
       ]
      ],
      "tefas_kapali": false,
@@ -8429,14 +8665,14 @@
        "fark_1m": 1.5162,
        "fark_3m": 4.8479,
        "fark_1y": 10.0421,
-       "buyukluk": 2208048222.11,
-       "yatirimci": 17731,
+       "buyukluk": 2166837785.95,
+       "yatirimci": 17680,
        "satis_valoru": 2,
        "kurucu": "Ak Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
        "kucuk": false,
        "risk": 6,
-       "max_dusus_1y": -18.9278,
+       "max_dusus_1y": -18.9823,
        "yonetim_ucreti": null,
        "alis_valoru": 1,
        "piyasa_disi_gun": 2,
@@ -8449,8 +8685,8 @@
        "fark_1m": 1.0513,
        "fark_3m": 6.2718,
        "fark_1y": 6.3671,
-       "buyukluk": 174412161.77,
-       "yatirimci": 1316,
+       "buyukluk": 167959379.61,
+       "yatirimci": 1300,
        "satis_valoru": 2,
        "kurucu": "Aktif Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
@@ -8470,14 +8706,14 @@
        "fark_1m": 0.1363,
        "fark_3m": 1.4468,
        "fark_1y": 4.2499,
-       "buyukluk": 1591421672.83,
-       "yatirimci": 14104,
+       "buyukluk": 1527485501.89,
+       "yatirimci": 14031,
        "satis_valoru": 2,
        "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
        "kucuk": false,
        "risk": 6,
-       "max_dusus_1y": -21.9934,
+       "max_dusus_1y": -22.6036,
        "yonetim_ucreti": null,
        "alis_valoru": 1,
        "piyasa_disi_gun": 2,
@@ -8492,14 +8728,14 @@
        "fark_1m": 1.5162,
        "fark_3m": 4.8479,
        "fark_1y": 10.0421,
-       "buyukluk": 2208048222.11,
-       "yatirimci": 17731,
+       "buyukluk": 2166837785.95,
+       "yatirimci": 17680,
        "satis_valoru": 2,
        "kurucu": "Ak Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
        "kucuk": false,
        "risk": 6,
-       "max_dusus_1y": -18.9278,
+       "max_dusus_1y": -18.9823,
        "yonetim_ucreti": null,
        "alis_valoru": 1,
        "piyasa_disi_gun": 2,
@@ -8512,14 +8748,14 @@
        "fark_1m": 0.1363,
        "fark_3m": 1.4468,
        "fark_1y": 4.2499,
-       "buyukluk": 1591421672.83,
-       "yatirimci": 14104,
+       "buyukluk": 1527485501.89,
+       "yatirimci": 14031,
        "satis_valoru": 2,
        "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş.",
        "tefas_kapali": false,
        "kucuk": false,
        "risk": 6,
-       "max_dusus_1y": -21.9934,
+       "max_dusus_1y": -22.6036,
        "yonetim_ucreti": null,
        "alis_valoru": 1,
        "piyasa_disi_gun": 2,
@@ -8568,23 +8804,23 @@
      "bizim": false,
      "kamu_payi": 0.0,
      "ozel_payi": 0.0,
-     "hisse_payi": 92.27,
-     "nakit_repo_payi": 6.18,
+     "hisse_payi": 92.03,
+     "nakit_repo_payi": 6.36,
      "eurobond_payi": 0.0,
      "altin_payi": 0.0,
-     "fon_payi": 1.55,
-     "buyukluk": 163815185.9,
-     "yatirimci": 2693,
+     "fon_payi": 1.61,
+     "buyukluk": 158337150.19,
+     "yatirimci": 2684,
      "alis_valoru": 1,
      "satis_valoru": 2,
      "risk": 6,
      "kurucu": "Deniz Portföy Yönetimi A.Ş.",
      "tefas_durum": "AKTİF",
-     "max_dusus_1y": -24.1972,
-     "reel_getiri_1y": -18.298,
+     "max_dusus_1y": -24.6921,
+     "reel_getiri_1y": -20.8594,
      "yonetim_ucreti": null,
      "kunye_kaynak": "fonoloji",
-     "t": "2026-11-23",
+     "t": "2026-11-30",
      "g": [
       [
        "2026-10-05",
@@ -8617,6 +8853,10 @@
       [
        "2026-11-23",
        163815185.9
+      ],
+      [
+       "2026-11-30",
+       158337150.19
       ]
      ],
      "tefas_kapali": false,
@@ -8643,7 +8883,7 @@
        "1a": 2.891,
        "3a": 9.2118,
        "1y": 45.63,
-       "buyukluk": 2326559646.76,
+       "buyukluk": 2331179217.92,
        "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş."
       },
       {
@@ -8653,7 +8893,7 @@
        "1a": 2.6948,
        "3a": 8.7887,
        "1y": 45.3503,
-       "buyukluk": 4701362360.24,
+       "buyukluk": 3201290574.49,
        "kurucu": "Ak Portföy Yönetimi A.Ş."
       },
       {
@@ -8663,7 +8903,7 @@
        "1a": 2.833,
        "3a": 9.1355,
        "1y": 44.8734,
-       "buyukluk": 5158764000.84,
+       "buyukluk": 5197660057.0,
        "kurucu": "Garanti Portföy Yönetimi A.Ş."
       },
       {
@@ -8673,7 +8913,7 @@
        "1a": 2.8558,
        "3a": 9.0209,
        "1y": 44.3186,
-       "buyukluk": 1411805524.39,
+       "buyukluk": 1484044871.69,
        "kurucu": "Osmanlı Portföy Yönetimi A.Ş."
       },
       {
@@ -8683,7 +8923,7 @@
        "1a": 2.8657,
        "3a": 9.0621,
        "1y": 44.265,
-       "buyukluk": 5580881385.37,
+       "buyukluk": 6026723048.02,
        "kurucu": "Ak Portföy Yönetimi A.Ş."
       }
      ]
@@ -8759,7 +8999,7 @@
        "1a": 2.1903,
        "3a": 8.2261,
        "1y": 47.8924,
-       "buyukluk": 1237943444.85,
+       "buyukluk": 946639587.94,
        "kurucu": "Neo Portföy Yönetimi A.Ş."
       },
       {
@@ -8943,7 +9183,7 @@
        "1a": 3.027,
        "3a": 9.4399,
        "1y": 45.6984,
-       "buyukluk": 10238426678.78,
+       "buyukluk": 10318846473.19,
        "kurucu": "Ak Portföy Yönetimi A.Ş."
       },
       {
@@ -8953,7 +9193,7 @@
        "1a": 3.0568,
        "3a": 9.5363,
        "1y": 45.6126,
-       "buyukluk": 826808112.21,
+       "buyukluk": 825394512.21,
        "kurucu": "Nurol Portföy Yönetimi A.Ş."
       },
       {
@@ -8963,7 +9203,7 @@
        "1a": 2.8755,
        "3a": 9.3134,
        "1y": 45.281,
-       "buyukluk": 2982983352.48,
+       "buyukluk": 2950475792.91,
        "kurucu": "Azimut Portföy Yönetimi A.Ş."
       },
       {
@@ -9049,7 +9289,7 @@
        "1a": 3.1064,
        "3a": 9.8735,
        "1y": 50.4926,
-       "buyukluk": 605433617.52,
+       "buyukluk": 609284756.87,
        "kurucu": "Allbatross Portföy Yönetimi A.Ş."
       },
       {
@@ -9059,7 +9299,7 @@
        "1a": 3.2226,
        "3a": 9.7753,
        "1y": 47.3868,
-       "buyukluk": 1703735573.18,
+       "buyukluk": 1768801390.36,
        "kurucu": "Inveo Portföy Yönetimi A.Ş."
       },
       {
@@ -9069,7 +9309,7 @@
        "1a": 3.1288,
        "3a": 9.9161,
        "1y": 47.3042,
-       "buyukluk": 620061097.03,
+       "buyukluk": 599223017.98,
        "kurucu": "Piramit Portföy Yönetimi A.Ş."
       },
       {
@@ -9079,7 +9319,7 @@
        "1a": 2.8679,
        "3a": 9.5398,
        "1y": 46.9256,
-       "buyukluk": 2633669659.32,
+       "buyukluk": 504847896.23,
        "kurucu": "Astra Portföy Yönetimi A.Ş."
       },
       {
@@ -9089,7 +9329,7 @@
        "1a": 2.9786,
        "3a": 9.3555,
        "1y": 46.0429,
-       "buyukluk": 55635152242.67,
+       "buyukluk": 48730020932.02,
        "kurucu": "Ziraat Portföy Yönetimi A.Ş."
       }
      ]
@@ -9102,7 +9342,7 @@
     "EIL": {
      "ilk_goruldu": "2026-09-30",
      "aday_gun_sayisi": 20,
-     "takvim_gun": 58,
+     "takvim_gun": 61,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 47.6187
@@ -9110,15 +9350,15 @@
     "BVF": {
      "ilk_goruldu": "2026-09-30",
      "aday_gun_sayisi": 7,
-     "takvim_gun": 58,
+     "takvim_gun": 61,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
     },
     "IRY": {
      "ilk_goruldu": "2026-10-16",
-     "aday_gun_sayisi": 29,
-     "takvim_gun": 42,
+     "aday_gun_sayisi": 30,
+     "takvim_gun": 45,
      "bugun_hala_aday": true,
      "olgun": true,
      "son_fark_1y": 2.7573
@@ -9126,7 +9366,7 @@
     "PLR": {
      "ilk_goruldu": "2026-10-20",
      "aday_gun_sayisi": 12,
-     "takvim_gun": 38,
+     "takvim_gun": 41,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 2.3095
@@ -9134,7 +9374,7 @@
     "KHP": {
      "ilk_goruldu": "2026-10-26",
      "aday_gun_sayisi": 13,
-     "takvim_gun": 32,
+     "takvim_gun": 35,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9142,7 +9382,7 @@
     "PPN": {
      "ilk_goruldu": "2026-10-27",
      "aday_gun_sayisi": 2,
-     "takvim_gun": 31,
+     "takvim_gun": 34,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 46.8769
@@ -9150,23 +9390,23 @@
     "ZBJ": {
      "ilk_goruldu": "2026-10-27",
      "aday_gun_sayisi": 2,
-     "takvim_gun": 31,
+     "takvim_gun": 34,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 46.3297
     },
     "HVT": {
      "ilk_goruldu": "2026-11-09",
-     "aday_gun_sayisi": 4,
-     "takvim_gun": 18,
+     "aday_gun_sayisi": 5,
+     "takvim_gun": 21,
      "bugun_hala_aday": true,
      "olgun": false,
      "son_fark_1y": 5.8631
     },
     "PRD": {
      "ilk_goruldu": "2026-11-16",
-     "aday_gun_sayisi": 10,
-     "takvim_gun": 11,
+     "aday_gun_sayisi": 11,
+     "takvim_gun": 14,
      "bugun_hala_aday": true,
      "olgun": false,
      "son_fark_1y": 2.6747
@@ -9176,7 +9416,7 @@
     "EIL": {
      "ilk_goruldu": "2026-09-30",
      "aday_gun_sayisi": 5,
-     "takvim_gun": 58,
+     "takvim_gun": 61,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 2.7955
@@ -9184,7 +9424,7 @@
     "PPN": {
      "ilk_goruldu": "2026-09-30",
      "aday_gun_sayisi": 3,
-     "takvim_gun": 58,
+     "takvim_gun": 61,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 2.038
@@ -9192,7 +9432,7 @@
     "BVF": {
      "ilk_goruldu": "2026-09-30",
      "aday_gun_sayisi": 5,
-     "takvim_gun": 58,
+     "takvim_gun": 61,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9200,7 +9440,7 @@
     "YMP": {
      "ilk_goruldu": "2026-09-30",
      "aday_gun_sayisi": 3,
-     "takvim_gun": 58,
+     "takvim_gun": 61,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9209,16 +9449,16 @@
    "TIE": {
     "AKU": {
      "ilk_goruldu": "2026-09-30",
-     "aday_gun_sayisi": 42,
-     "takvim_gun": 58,
+     "aday_gun_sayisi": 43,
+     "takvim_gun": 61,
      "bugun_hala_aday": true,
      "olgun": true,
      "son_fark_1y": 10.0421
     },
     "YEF": {
      "ilk_goruldu": "2026-09-30",
-     "aday_gun_sayisi": 40,
-     "takvim_gun": 58,
+     "aday_gun_sayisi": 41,
+     "takvim_gun": 61,
      "bugun_hala_aday": true,
      "olgun": true,
      "son_fark_1y": 4.2499
@@ -9228,7 +9468,7 @@
     "BVF": {
      "ilk_goruldu": "2026-10-01",
      "aday_gun_sayisi": 5,
-     "takvim_gun": 57,
+     "takvim_gun": 60,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9236,7 +9476,7 @@
     "KHP": {
      "ilk_goruldu": "2026-10-26",
      "aday_gun_sayisi": 13,
-     "takvim_gun": 32,
+     "takvim_gun": 35,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9246,7 +9486,7 @@
     "EIL": {
      "ilk_goruldu": "2026-10-05",
      "aday_gun_sayisi": 3,
-     "takvim_gun": 53,
+     "takvim_gun": 56,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 47.9237
@@ -9254,7 +9494,7 @@
     "IRY": {
      "ilk_goruldu": "2026-10-05",
      "aday_gun_sayisi": 3,
-     "takvim_gun": 53,
+     "takvim_gun": 56,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 47.6574
@@ -9262,7 +9502,7 @@
     "PLR": {
      "ilk_goruldu": "2026-10-05",
      "aday_gun_sayisi": 3,
-     "takvim_gun": 53,
+     "takvim_gun": 56,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 47.4707
@@ -9270,7 +9510,7 @@
     "PRH": {
      "ilk_goruldu": "2026-10-05",
      "aday_gun_sayisi": 1,
-     "takvim_gun": 53,
+     "takvim_gun": 56,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 47.629
@@ -9278,7 +9518,7 @@
     "PPN": {
      "ilk_goruldu": "2026-10-05",
      "aday_gun_sayisi": 3,
-     "takvim_gun": 53,
+     "takvim_gun": 56,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 47.1446
@@ -9286,7 +9526,7 @@
     "BVF": {
      "ilk_goruldu": "2026-10-08",
      "aday_gun_sayisi": 2,
-     "takvim_gun": 50,
+     "takvim_gun": 53,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 48.5681
@@ -9294,7 +9534,7 @@
     "NRG": {
      "ilk_goruldu": "2026-10-19",
      "aday_gun_sayisi": 1,
-     "takvim_gun": 39,
+     "takvim_gun": 42,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 46.6974
@@ -9304,7 +9544,7 @@
     "BVF": {
      "ilk_goruldu": "2026-10-06",
      "aday_gun_sayisi": 2,
-     "takvim_gun": 52,
+     "takvim_gun": 55,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9312,7 +9552,7 @@
     "KHP": {
      "ilk_goruldu": "2026-10-26",
      "aday_gun_sayisi": 13,
-     "takvim_gun": 32,
+     "takvim_gun": 35,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": null
@@ -9320,15 +9560,15 @@
     "PRD": {
      "ilk_goruldu": "2026-11-16",
      "aday_gun_sayisi": 1,
-     "takvim_gun": 11,
+     "takvim_gun": 14,
      "bugun_hala_aday": false,
      "olgun": false,
      "son_fark_1y": 1.6786
     },
     "IRY": {
      "ilk_goruldu": "2026-11-26",
-     "aday_gun_sayisi": 2,
-     "takvim_gun": 1,
+     "aday_gun_sayisi": 3,
+     "takvim_gun": 4,
      "bugun_hala_aday": true,
      "olgun": false,
      "son_fark_1y": 1.7365
@@ -9351,7 +9591,7 @@
   },
   "tahvil_adaylari": {
    "esik_kamu_payi": 50.0,
-   "aday_sayisi": 14,
+   "aday_sayisi": 15,
    "adaylar": [
     {
      "kod": "GUV",
@@ -9408,6 +9648,24 @@
      "1y": 20.1161
     },
     {
+     "kod": "BRR",
+     "ad": "AK PORTFÖY İKİNCİ KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
+     "vade_ipucu": "kısa",
+     "tur": "sabit/karma",
+     "kamu_payi": 86.33,
+     "ozel_payi": 12.19,
+     "nakit_repo_payi": 1.48,
+     "buyukluk": 3201290574.49,
+     "yatirimci": 2165,
+     "kurucu": "Ak Portföy Yönetimi A.Ş.",
+     "satis_valoru": 0,
+     "risk": 1,
+     "max_dusus_1y": -0.3287,
+     "1a": 2.6948,
+     "3a": 8.7887,
+     "1y": 45.3503
+    },
+    {
      "kod": "YOT",
      "ad": "YAPI KREDİ PORTFÖY BORÇLANMA ARAÇLARI FONU",
      "vade_ipucu": "orta/belirsiz",
@@ -9444,42 +9702,6 @@
      "1y": 30.5017
     },
     {
-     "kod": "BRR",
-     "ad": "AK PORTFÖY İKİNCİ KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
-     "vade_ipucu": "kısa",
-     "tur": "sabit/karma",
-     "kamu_payi": 78.18,
-     "ozel_payi": 8.66,
-     "nakit_repo_payi": 13.16,
-     "buyukluk": 4701362360.24,
-     "yatirimci": 2455,
-     "kurucu": "Ak Portföy Yönetimi A.Ş.",
-     "satis_valoru": 0,
-     "risk": 1,
-     "max_dusus_1y": -0.1872,
-     "1a": 2.6948,
-     "3a": 8.7887,
-     "1y": 45.3503
-    },
-    {
-     "kod": "YHT",
-     "ad": "YAPI KREDİ PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
-     "vade_ipucu": "kısa",
-     "tur": "sabit/karma",
-     "kamu_payi": 76.42,
-     "ozel_payi": 10.24,
-     "nakit_repo_payi": 13.34,
-     "buyukluk": 4242383735.32,
-     "yatirimci": 85492,
-     "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş.",
-     "satis_valoru": 0,
-     "risk": 1,
-     "max_dusus_1y": -0.2562,
-     "1a": 2.4514,
-     "3a": 8.2072,
-     "1y": 41.3252
-    },
-    {
      "kod": "YFV",
      "ad": "YAPI KREDİ PORTFÖY KİRA SERTİFİKALARI KATILIM FONU",
      "vade_ipucu": "orta/belirsiz",
@@ -9498,19 +9720,37 @@
      "1y": 33.309
     },
     {
+     "kod": "YHT",
+     "ad": "YAPI KREDİ PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
+     "vade_ipucu": "kısa",
+     "tur": "sabit/karma",
+     "kamu_payi": 72.28,
+     "ozel_payi": 9.81,
+     "nakit_repo_payi": 17.91,
+     "buyukluk": 4442526067.22,
+     "yatirimci": 85375,
+     "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş.",
+     "satis_valoru": 0,
+     "risk": 1,
+     "max_dusus_1y": -0.2665,
+     "1a": 2.4514,
+     "3a": 8.2072,
+     "1y": 41.3252
+    },
+    {
      "kod": "FYT",
      "ad": "QNB PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
      "vade_ipucu": "kısa",
      "tur": "sabit/karma",
-     "kamu_payi": 63.49,
-     "ozel_payi": 23.6,
-     "nakit_repo_payi": 12.45,
-     "buyukluk": 4598593255.39,
-     "yatirimci": 95645,
+     "kamu_payi": 66.85,
+     "ozel_payi": 25.19,
+     "nakit_repo_payi": 7.47,
+     "buyukluk": 4346138399.22,
+     "yatirimci": 95534,
      "kurucu": "QNB Portföy Yönetimi A.Ş.",
      "satis_valoru": 0,
      "risk": 1,
-     "max_dusus_1y": -0.2107,
+     "max_dusus_1y": -0.2173,
      "1a": 2.5108,
      "3a": 8.5482,
      "1y": 41.7592
@@ -9534,51 +9774,15 @@
      "1y": 42.8294
     },
     {
-     "kod": "TZV",
-     "ad": "ZİRAAT PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
-     "vade_ipucu": "kısa",
-     "tur": "sabit/karma",
-     "kamu_payi": 53.1,
-     "ozel_payi": 34.81,
-     "nakit_repo_payi": 12.09,
-     "buyukluk": 29897875327.17,
-     "yatirimci": 130258,
-     "kurucu": "Ziraat Portföy Yönetimi A.Ş.",
-     "satis_valoru": 0,
-     "risk": 1,
-     "max_dusus_1y": -0.1161,
-     "1a": 2.3249,
-     "3a": 8.2531,
-     "1y": 42.1722
-    },
-    {
-     "kod": "TIV",
-     "ad": "İŞ PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
-     "vade_ipucu": "kısa",
-     "tur": "sabit/karma",
-     "kamu_payi": 52.58,
-     "ozel_payi": 30.06,
-     "nakit_repo_payi": 17.36,
-     "buyukluk": 36510815357.41,
-     "yatirimci": 122682,
-     "kurucu": "İş Portföy Yönetimi A.Ş.",
-     "satis_valoru": 0,
-     "risk": 1,
-     "max_dusus_1y": -0.1608,
-     "1a": 2.7283,
-     "3a": 8.6802,
-     "1y": 41.6239
-    },
-    {
      "kod": "TNK",
      "ad": "TEB PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
      "vade_ipucu": "kısa",
      "tur": "sabit/karma",
-     "kamu_payi": 52.46,
-     "ozel_payi": 25.54,
-     "nakit_repo_payi": 18.63,
-     "buyukluk": 4007043170.37,
-     "yatirimci": 72755,
+     "kamu_payi": 56.38,
+     "ozel_payi": 29.29,
+     "nakit_repo_payi": 12.4,
+     "buyukluk": 3720946153.46,
+     "yatirimci": 72621,
      "kurucu": "Teb Portföy Yönetimi A.Ş.",
      "satis_valoru": 0,
      "risk": 2,
@@ -9588,22 +9792,76 @@
      "1y": 41.7092
     },
     {
-     "kod": "TSI",
-     "ad": "İŞ PORTFÖY MAKSİMUM HESAP KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
+     "kod": "TZV",
+     "ad": "ZİRAAT PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
      "vade_ipucu": "kısa",
      "tur": "sabit/karma",
-     "kamu_payi": 50.51,
-     "ozel_payi": 36.16,
-     "nakit_repo_payi": 13.33,
-     "buyukluk": 24329929551.28,
-     "yatirimci": 76029,
+     "kamu_payi": 55.87,
+     "ozel_payi": 36.38,
+     "nakit_repo_payi": 7.74,
+     "buyukluk": 28325708378.59,
+     "yatirimci": 130105,
+     "kurucu": "Ziraat Portföy Yönetimi A.Ş.",
+     "satis_valoru": 0,
+     "risk": 1,
+     "max_dusus_1y": -0.1161,
+     "1a": 2.3249,
+     "3a": 8.2531,
+     "1y": 42.1722
+    },
+    {
+     "kod": "AVT",
+     "ad": "AK PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
+     "vade_ipucu": "kısa",
+     "tur": "sabit/karma",
+     "kamu_payi": 53.91,
+     "ozel_payi": 36.72,
+     "nakit_repo_payi": 9.37,
+     "buyukluk": 6026723048.02,
+     "yatirimci": 20372,
+     "kurucu": "Ak Portföy Yönetimi A.Ş.",
+     "satis_valoru": 0,
+     "risk": 1,
+     "max_dusus_1y": -0.1771,
+     "1a": 2.8657,
+     "3a": 9.0621,
+     "1y": 44.265
+    },
+    {
+     "kod": "TIV",
+     "ad": "İŞ PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
+     "vade_ipucu": "kısa",
+     "tur": "sabit/karma",
+     "kamu_payi": 52.69,
+     "ozel_payi": 32.87,
+     "nakit_repo_payi": 14.44,
+     "buyukluk": 36528693712.84,
+     "yatirimci": 122631,
      "kurucu": "İş Portföy Yönetimi A.Ş.",
      "satis_valoru": 0,
      "risk": 1,
-     "max_dusus_1y": -0.1558,
-     "1a": 2.6982,
-     "3a": 8.6397,
-     "1y": 42.0685
+     "max_dusus_1y": -0.1608,
+     "1a": 2.7283,
+     "3a": 8.6802,
+     "1y": 41.6239
+    },
+    {
+     "kod": "VKV",
+     "ad": "VAKIF KATILIM PORTFÖY KISA VADELİ KİRA SERTİFİKALARI KATILIM FONU",
+     "vade_ipucu": "kısa",
+     "tur": "kira sertifikası",
+     "kamu_payi": 51.28,
+     "ozel_payi": 33.32,
+     "nakit_repo_payi": 15.4,
+     "buyukluk": 3375195468.12,
+     "yatirimci": 1371,
+     "kurucu": "Vakıf Katılım Portföy Yönetimi A.Ş.",
+     "satis_valoru": 0,
+     "risk": 2,
+     "max_dusus_1y": 0,
+     "1a": 2.9899,
+     "3a": 8.928,
+     "1y": null
     }
    ],
    "portfoyu_bilinmeyen_borclanma_fonu": 2,
@@ -9615,7 +9873,7 @@
      "fon_sayisi": 54,
      "buyuk_fon_sayisi": 31,
      "medyan_max_dusus_1y": -23.9227,
-     "akis_30g_pct": -8.04,
+     "akis_30g_pct": -7.46,
      "akis_kapsam": 43,
      "1a": -6.9061,
      "3a": -16.09,
@@ -9652,8 +9910,8 @@
     "BIST endeks hisse": {
      "fon_sayisi": 21,
      "buyuk_fon_sayisi": 11,
-     "medyan_max_dusus_1y": -23.5781,
-     "akis_30g_pct": 2.4,
+     "medyan_max_dusus_1y": -24.1314,
+     "akis_30g_pct": 1.29,
      "akis_kapsam": 19,
      "1a": -3.6284,
      "3a": -18.5629,
@@ -9691,7 +9949,7 @@
      "fon_sayisi": 3,
      "buyuk_fon_sayisi": 1,
      "medyan_max_dusus_1y": -1.4043,
-     "akis_30g_pct": -9.61,
+     "akis_30g_pct": -28.99,
      "akis_kapsam": 2,
      "1a": 0.7522,
      "3a": 5.989,
@@ -9713,7 +9971,7 @@
      "fon_sayisi": 1,
      "buyuk_fon_sayisi": 0,
      "medyan_max_dusus_1y": -0.6672,
-     "akis_30g_pct": -2.33,
+     "akis_30g_pct": -0.9,
      "akis_kapsam": 1,
      "1a": 2.5176,
      "3a": 6.4707,
@@ -9726,7 +9984,7 @@
      "fon_sayisi": 14,
      "buyuk_fon_sayisi": 9,
      "medyan_max_dusus_1y": -3.1021,
-     "akis_30g_pct": -3.87,
+     "akis_30g_pct": -2.58,
      "akis_kapsam": 14,
      "1a": 1.0053,
      "3a": 2.8216,
@@ -9764,7 +10022,7 @@
      "fon_sayisi": 294,
      "buyuk_fon_sayisi": 77,
      "medyan_max_dusus_1y": -19.6565,
-     "akis_30g_pct": -6.46,
+     "akis_30g_pct": -5.88,
      "akis_kapsam": 274,
      "1a": -3.4865,
      "3a": -17.1993,
@@ -9802,7 +10060,7 @@
      "fon_sayisi": 22,
      "buyuk_fon_sayisi": 4,
      "medyan_max_dusus_1y": -4.8883,
-     "akis_30g_pct": 5.14,
+     "akis_30g_pct": 5.48,
      "akis_kapsam": 22,
      "1a": 0.5871,
      "3a": 4.6212,
@@ -9840,7 +10098,7 @@
      "fon_sayisi": 54,
      "buyuk_fon_sayisi": 13,
      "medyan_max_dusus_1y": -5.3053,
-     "akis_30g_pct": -4.33,
+     "akis_30g_pct": -3.18,
      "akis_kapsam": 43,
      "1a": -0.0545,
      "3a": -1.4494,
@@ -9878,7 +10136,7 @@
      "fon_sayisi": 46,
      "buyuk_fon_sayisi": 18,
      "medyan_max_dusus_1y": -0.528,
-     "akis_30g_pct": 3.89,
+     "akis_30g_pct": 4.96,
      "akis_kapsam": 42,
      "1a": 2.6126,
      "3a": 5.6447,
@@ -9916,7 +10174,7 @@
      "fon_sayisi": 25,
      "buyuk_fon_sayisi": 17,
      "medyan_max_dusus_1y": -0.1771,
-     "akis_30g_pct": 5.24,
+     "akis_30g_pct": 2.08,
      "akis_kapsam": 25,
      "1a": 2.6418,
      "3a": 8.5482,
@@ -9952,9 +10210,9 @@
     },
     "Para piyasası": {
      "fon_sayisi": 99,
-     "buyuk_fon_sayisi": 68,
+     "buyuk_fon_sayisi": 67,
      "medyan_max_dusus_1y": 0.0,
-     "akis_30g_pct": 8.76,
+     "akis_30g_pct": 5.91,
      "akis_kapsam": 96,
      "1a": 2.9213,
      "3a": 9.1825,
@@ -9990,7 +10248,7 @@
      "fon_sayisi": 12,
      "buyuk_fon_sayisi": 7,
      "medyan_max_dusus_1y": -0.8002,
-     "akis_30g_pct": -6.54,
+     "akis_30g_pct": -7.27,
      "akis_kapsam": 12,
      "1a": 1.7296,
      "3a": 7.7876,
@@ -10027,18 +10285,18 @@
    },
    "fon_disi": {
     "Gram altın (fiziki)": {
-     "1a": -10.54,
-     "3a": -18.4,
+     "1a": -7.47,
+     "3a": -13.66,
      "1y": null,
-     "ppf_farki_1a": -13.46,
-     "ppf_farki_3a": -27.58
+     "ppf_farki_1a": -10.39,
+     "ppf_farki_3a": -22.84
     },
     "Dolar (USD/TRY)": {
-     "1a": 1.69,
-     "3a": 4.99,
+     "1a": 1.65,
+     "3a": 5.24,
      "1y": null,
-     "ppf_farki_1a": -1.23,
-     "ppf_farki_3a": -4.19
+     "ppf_farki_1a": -1.27,
+     "ppf_farki_3a": -3.94
     },
     "TL mevduat (1 ay, brüt)": {
      "yillik_oran": 41.45,
@@ -10053,7 +10311,7 @@
     "TL mevduat (1 ay, brüt)": {
      "fark_1a": 0.49,
      "fark_3a": 1.15,
-     "ardisik_is_gunu": 42,
+     "ardisik_is_gunu": 43,
      "olgun": true
     }
    },
@@ -10067,7 +10325,7 @@
    "sonraki_ppk": "2026-12-10",
    "kaynak": "MANUEL (PPK sonrası güncellenir)"
   },
-  "ppk_kalan_gun": 13,
+  "ppk_kalan_gun": 10,
   "aofm": {
    "oran": 38.23,
    "tarih": "2026-11-27",
@@ -10081,7 +10339,7 @@
    "son": -48.37,
    "tarih": "2026-11-20",
    "onceki": 246.75,
-   "veri_yasi_gun": 7,
+   "veri_yasi_gun": 10,
    "son_gozlemler": [
     {
      "t": "2026-10-16",
@@ -10115,7 +10373,7 @@
    "son": -463.07,
    "tarih": "2026-11-20",
    "onceki": 97.58,
-   "veri_yasi_gun": 7,
+   "veri_yasi_gun": 10,
    "son_gozlemler": [
     {
      "t": "2026-10-16",
@@ -10149,7 +10407,7 @@
    "son": 41.45,
    "tarih": "2026-11-20",
    "onceki": 41.59,
-   "veri_yasi_gun": 7,
+   "veri_yasi_gun": 10,
    "son_gozlemler": [
     {
      "t": "2026-10-16",
@@ -10182,7 +10440,7 @@
    "son": 42.05,
    "tarih": "2026-11-20",
    "onceki": 41.97,
-   "veri_yasi_gun": 7,
+   "veri_yasi_gun": 10,
    "son_gozlemler": [
     {
      "t": "2026-10-16",
@@ -10215,7 +10473,7 @@
    "son": 140.77,
    "tarih": "2026-10-01",
    "onceki": 137.23,
-   "veri_yasi_gun": 57,
+   "veri_yasi_gun": 60,
    "son_gozlemler": [
     {
      "t": "2026-05-01",
@@ -10250,7 +10508,7 @@
    "son": 24.04,
    "tarih": "2026-11-01",
    "onceki": 23.89,
-   "veri_yasi_gun": 26,
+   "veri_yasi_gun": 29,
    "son_gozlemler": [
     {
      "t": "2026-06-01",
@@ -10283,7 +10541,7 @@
    "son": 7169240394.0,
    "tarih": "2026-11-20",
    "onceki": 7992669481.0,
-   "veri_yasi_gun": 7,
+   "veri_yasi_gun": 10,
    "son_gozlemler": [
     {
      "t": "2026-10-16",
@@ -10317,7 +10575,7 @@
    "son": 1218658517.0,
    "tarih": "2026-11-20",
    "onceki": 2070016188.0,
-   "veri_yasi_gun": 7,
+   "veri_yasi_gun": 10,
    "son_gozlemler": [
     {
      "t": "2026-10-16",
@@ -10353,7 +10611,7 @@
    "son": 60.77,
    "tarih": "2026-11-01",
    "onceki": 59.26,
-   "veri_yasi_gun": 26,
+   "veri_yasi_gun": 29,
    "son_gozlemler": [
     {
      "t": "2026-06-01",
@@ -10392,7 +10650,7 @@
    "son": 35.0,
    "tarih": "2026-11-01",
    "onceki": 35.0,
-   "veri_yasi_gun": 26,
+   "veri_yasi_gun": 29,
    "son_gozlemler": [
     {
      "t": "2026-06-01",
@@ -10433,7 +10691,7 @@
    ]
   }
  },
- "evds_resmi_zamani": "2026-11-27 18:52",
+ "evds_resmi_zamani": "2026-11-30 08:17",
  "enflasyon": {
   "date": "2026-10-01",
   "year_month": "10-2026",
@@ -10469,20 +10727,20 @@
  ],
  "tahvil_kaynak": "doviz.com (kendi okuma)",
  "verim_arsivi": {
-  "gun_sayisi": 36,
+  "gun_sayisi": 37,
   "ilk": "2026-10-08",
-  "son": "2026-11-27"
+  "son": "2026-11-30"
  },
  "verim_tv": {
   "kod": "TVC:TR02Y",
   "birim": "yıllık bileşik (TradingView yarıyıllık verimden çevrildi)",
   "gozlem": 730,
-  "ilk": "2024-02-12",
-  "son": "2026-11-27",
-  "arsivle_ortak_gun": 36,
+  "ilk": "2024-02-13",
+  "son": "2026-11-30",
+  "arsivle_ortak_gun": 37,
   "ortalama_fark_puan": 0.03,
   "dogrulandi": true,
-  "zaman": "2026-11-27 18:52"
+  "zaman": "2026-11-30 08:17"
  },
  "verim_evds": {
   "kod": null,
@@ -10601,303 +10859,411 @@
   ],
   "son_deneme": "2026-11-27 08:17",
   "dogrulandi": false,
-  "durum": "bulunamadı; 7 gün sonra yeniden aranacak"
+  "durum": "bulunamadı; 4 gün sonra yeniden aranacak"
  },
  "doviz_altin": {
   "USD": {
    "symbol": "USD",
-   "last": 50.6751,
-   "open": 50.683,
-   "high": 50.7179,
-   "low": 50.6682,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 50.7842,
+   "open": 50.7842,
+   "high": 50.7842,
+   "low": 50.7842,
+   "update_time": "2026-11-28T00:00:00"
   },
   "EUR": {
    "symbol": "EUR",
-   "last": 55.7545,
-   "open": 55.6257,
-   "high": 55.94,
-   "low": 55.6154,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 55.5956,
+   "open": 55.7556,
+   "high": 56.3504,
+   "low": 55.5714,
+   "update_time": "2026-11-27T00:00:00"
   },
   "gram-altin": {
    "symbol": "gram-altin",
-   "last": 5814.294,
-   "open": 5819.478,
-   "high": 5877.763,
-   "low": 5786.647,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 5964.819,
+   "open": 5964.478,
+   "high": 5965.776,
+   "low": 5963.714,
+   "update_time": "2026-11-28T00:00:00"
   },
   "ceyrek-altin": {
    "symbol": "ceyrek-altin",
-   "last": 9566.3752,
-   "open": 9582.1781,
-   "high": 9670.6569,
-   "low": 9520.8454,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 9815.3641,
+   "open": 9566.7905,
+   "high": 9900.776,
+   "low": 9559.2728,
+   "update_time": "2026-11-27T00:00:00"
   },
   "yarim-altin": {
    "symbol": "yarim-altin",
-   "last": 19161.8275,
-   "open": 19193.4813,
-   "high": 19370.7079,
-   "low": 19070.6294,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 19660.5622,
+   "open": 19162.6595,
+   "high": 19831.6456,
+   "low": 19147.601,
+   "update_time": "2026-11-27T00:00:00"
   },
   "tam-altin": {
    "symbol": "tam-altin",
-   "last": 38149.1923,
-   "open": 38212.2116,
-   "high": 38565.0513,
-   "low": 37967.6264,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 39142.1208,
+   "open": 38150.8486,
+   "high": 39482.73,
+   "low": 38120.8688,
+   "update_time": "2026-11-27T00:00:00"
   },
   "BRENT": {
    "symbol": "BRENT",
-   "last": 91.75,
-   "open": 90.8,
-   "high": 92.13,
-   "low": 89.67,
-   "update_time": "2026-11-26T00:00:00"
+   "last": 90.09,
+   "open": 90.09,
+   "high": 90.09,
+   "low": 90.09,
+   "update_time": "2026-11-28T00:00:00"
   }
  },
  "takvim_tr": [
   {
    "index": 0,
-   "Date": "2026-11-27T00:00:00",
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "high",
+   "Event": "Dış Ticaret Dengesi  (Final) (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "-5,16",
+   "Period": "-"
+  },
+  {
+   "index": 1,
+   "Date": "2026-11-30T00:00:00",
    "Time": "10:00",
    "Country": "Türkiye",
    "Importance": "mid",
-   "Event": "Ekonomik Güven Endeksi (-)",
-   "Actual": "98,4",
+   "Event": "İhracat  (Final) (-)",
+   "Actual": null,
    "Forecast": null,
-   "Previous": "97,3",
+   "Previous": "25,9666",
+   "Period": "-"
+  },
+  {
+   "index": 2,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "mid",
+   "Event": "İthalat  (Final) (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "31,13",
+   "Period": "-"
+  },
+  {
+   "index": 3,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "mid",
+   "Event": "İşgücüne Katılım Oranı (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "%52,7",
+   "Period": "-"
+  },
+  {
+   "index": 4,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "high",
+   "Event": "İşsizlik Oranı (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "%8,4",
+   "Period": "-"
+  },
+  {
+   "index": 5,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "high",
+   "Event": "Dış Ticaret Dengesi  (Final) (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "-5,16",
+   "Period": "-"
+  },
+  {
+   "index": 6,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "mid",
+   "Event": "İhracat  (Final) (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "25,9666",
+   "Period": "-"
+  },
+  {
+   "index": 7,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "mid",
+   "Event": "İthalat  (Final) (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "31,13",
+   "Period": "-"
+  },
+  {
+   "index": 8,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "mid",
+   "Event": "İşgücüne Katılım Oranı (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "%52,7",
+   "Period": "-"
+  },
+  {
+   "index": 9,
+   "Date": "2026-11-30T00:00:00",
+   "Time": "10:00",
+   "Country": "Türkiye",
+   "Importance": "high",
+   "Event": "İşsizlik Oranı (-)",
+   "Actual": null,
+   "Forecast": null,
+   "Previous": "%8,4",
    "Period": "-"
   }
  ],
  "takvim_abd_onemli": [],
  "gram_altin_1y": {
-  "son": 5814.294,
+  "son": 5964.819,
   "zirve_1y": 7549.471,
-  "zirveden_pct": -22.98,
-  "son_tarih": "2026-11-26"
+  "zirveden_pct": -20.99,
+  "son_tarih": "2026-11-28"
  },
  "kuresel": {
   "brent_yahoo": {
    "kaynak": "yahoo",
-   "son_bar_tarihi": "2026-11-27",
+   "son_bar_tarihi": "2026-11-30",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 90.9,
-   "gunluk_degisim_pct": -3.92,
-   "rsi14_tamamlanmis": 39.6173,
+   "son_fiyat": 91.93,
+   "gunluk_degisim_pct": -3.68,
+   "rsi14_tamamlanmis": 41.0255,
    "rsi14_anlik": null,
-   "atr14": 4.429,
+   "atr14": 4.4624,
    "52h_zirve_kapanis": 118.35,
-   "zirveden_pct": -23.19,
-   "haftalik_degisim_pct": -1.17,
-   "aylik_degisim_pct": -21.18,
-   "gun_ici_dusuk": 89.77,
-   "gun_ici_yuksek": 93.14
+   "zirveden_pct": -22.32,
+   "haftalik_degisim_pct": -0.69,
+   "aylik_degisim_pct": -19.98,
+   "gun_ici_dusuk": 90.19,
+   "gun_ici_yuksek": 91.95
   },
   "sp500": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 7271.79,
-   "gunluk_degisim_pct": 1.24,
-   "rsi14_tamamlanmis": 39.7224,
-   "rsi14_anlik": 43.7849,
-   "atr14": 154.1869,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 7297.4902,
+   "gunluk_degisim_pct": 1.6,
+   "rsi14_tamamlanmis": 44.8579,
+   "rsi14_anlik": null,
+   "atr14": 151.8393,
    "52h_zirve_kapanis": 7818.9302,
-   "zirveden_pct": -7.0,
-   "haftalik_degisim_pct": 1.34,
-   "aylik_degisim_pct": -6.1,
+   "zirveden_pct": -6.67,
+   "haftalik_degisim_pct": 1.7,
+   "aylik_degisim_pct": -5.77,
    "gun_ici_dusuk": 7211.46,
-   "gun_ici_yuksek": 7281.1699
+   "gun_ici_yuksek": 7304.1001
   },
   "nasdaq": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 23982.877,
-   "gunluk_degisim_pct": 1.68,
-   "rsi14_tamamlanmis": 38.5875,
-   "rsi14_anlik": 42.485,
-   "atr14": 728.9115,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 24129.5,
+   "gunluk_degisim_pct": 2.31,
+   "rsi14_tamamlanmis": 43.802,
+   "rsi14_anlik": null,
+   "atr14": 717.0813,
    "52h_zirve_kapanis": 27599.7891,
-   "zirveden_pct": -13.1,
-   "haftalik_degisim_pct": 0.43,
-   "aylik_degisim_pct": -9.67,
-   "gun_ici_dusuk": 23690.5957,
-   "gun_ici_yuksek": 24025.418
+   "zirveden_pct": -12.57,
+   "haftalik_degisim_pct": 1.05,
+   "aylik_degisim_pct": -9.12,
+   "gun_ici_dusuk": 23690.5996,
+   "gun_ici_yuksek": 24149.0898
   },
   "vix": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 25.74,
-   "gunluk_degisim_pct": -3.96,
-   "rsi14_tamamlanmis": 55.4447,
-   "rsi14_anlik": 53.7949,
-   "atr14": 5.4592,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 23.81,
+   "gunluk_degisim_pct": -11.16,
+   "rsi14_tamamlanmis": 51.0301,
+   "rsi14_anlik": null,
+   "atr14": 5.3343,
    "52h_zirve_kapanis": 35.89,
-   "zirveden_pct": -28.28,
-   "haftalik_degisim_pct": -28.28,
-   "aylik_degisim_pct": 49.65,
-   "gun_ici_dusuk": 24.52,
+   "zirveden_pct": -33.66,
+   "haftalik_degisim_pct": -33.66,
+   "aylik_degisim_pct": 38.43,
+   "gun_ici_dusuk": 23.81,
    "gun_ici_yuksek": 27.52
   },
   "dolar_endeksi": {
    "kaynak": "yahoo",
-   "son_bar_tarihi": "2026-11-27",
+   "son_bar_tarihi": "2026-11-30",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 104.036,
-   "gunluk_degisim_pct": 0.35,
-   "rsi14_tamamlanmis": 64.8444,
+   "son_fiyat": 104.137,
+   "gunluk_degisim_pct": 0.12,
+   "rsi14_tamamlanmis": 65.7791,
    "rsi14_anlik": null,
-   "atr14": 0.5343,
+   "atr14": 0.5168,
    "52h_zirve_kapanis": 104.32,
-   "zirveden_pct": -0.27,
-   "haftalik_degisim_pct": 0.13,
-   "aylik_degisim_pct": 1.81,
-   "gun_ici_dusuk": 103.639,
-   "gun_ici_yuksek": 104.036
+   "zirveden_pct": -0.18,
+   "haftalik_degisim_pct": 0.32,
+   "aylik_degisim_pct": 2.06,
+   "gun_ici_dusuk": 103.988,
+   "gun_ici_yuksek": 104.256
   },
   "abd_10y": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 4.912,
-   "gunluk_degisim_pct": 1.32,
-   "rsi14_tamamlanmis": 43.481,
+   "son_fiyat": 4.936,
+   "gunluk_degisim_pct": 1.82,
+   "rsi14_tamamlanmis": 45.4947,
    "rsi14_anlik": null,
-   "atr14": 0.0788,
+   "atr14": 0.0804,
    "52h_zirve_kapanis": 5.311,
-   "zirveden_pct": -7.51,
-   "haftalik_degisim_pct": -2.77,
-   "aylik_degisim_pct": -2.64,
+   "zirveden_pct": -7.06,
+   "haftalik_degisim_pct": -2.3,
+   "aylik_degisim_pct": -2.16,
    "gun_ici_dusuk": 4.884,
-   "gun_ici_yuksek": 4.916
+   "gun_ici_yuksek": 4.939
   },
   "ons_altin": {
    "kaynak": "yahoo",
-   "son_bar_tarihi": "2026-11-27",
+   "son_bar_tarihi": "2026-11-30",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 3655.7,
-   "gunluk_degisim_pct": 3.39,
-   "rsi14_tamamlanmis": 38.043,
+   "son_fiyat": 3695.6001,
+   "gunluk_degisim_pct": 1.54,
+   "rsi14_tamamlanmis": 40.7798,
    "rsi14_anlik": null,
-   "atr14": 116.7703,
+   "atr14": 113.0959,
    "52h_zirve_kapanis": 5318.3999,
-   "zirveden_pct": -31.26,
-   "haftalik_degisim_pct": -0.81,
-   "aylik_degisim_pct": -9.77,
-   "gun_ici_dusuk": 3578.8,
-   "gun_ici_yuksek": 3711.8999
+   "zirveden_pct": -30.51,
+   "haftalik_degisim_pct": 5.13,
+   "aylik_degisim_pct": -8.33,
+   "gun_ici_dusuk": 3675.7,
+   "gun_ici_yuksek": 3731.3
   },
   "tur_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 29.63,
-   "gunluk_degisim_pct": 1.89,
-   "rsi14_tamamlanmis": 32.4481,
-   "rsi14_anlik": 37.6896,
-   "atr14": 0.6568,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 29.71,
+   "gunluk_degisim_pct": 2.17,
+   "rsi14_tamamlanmis": 38.385,
+   "rsi14_anlik": null,
+   "atr14": 0.6549,
    "52h_zirve_kapanis": 43.74,
-   "zirveden_pct": -32.26,
-   "haftalik_degisim_pct": -3.04,
-   "aylik_degisim_pct": -3.7,
-   "gun_ici_dusuk": 29.342,
-   "gun_ici_yuksek": 29.63
+   "zirveden_pct": -32.08,
+   "haftalik_degisim_pct": -2.78,
+   "aylik_degisim_pct": -3.44,
+   "gun_ici_dusuk": 29.34,
+   "gun_ici_yuksek": 29.71
   },
   "eem_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 57.87,
-   "gunluk_degisim_pct": 2.61,
-   "rsi14_tamamlanmis": 38.5044,
-   "rsi14_anlik": 43.7966,
-   "atr14": 1.8128,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 58.1,
+   "gunluk_degisim_pct": 3.01,
+   "rsi14_tamamlanmis": 44.5433,
+   "rsi14_anlik": null,
+   "atr14": 1.809,
    "52h_zirve_kapanis": 71.21,
-   "zirveden_pct": -18.73,
-   "haftalik_degisim_pct": 1.97,
-   "aylik_degisim_pct": -8.89,
+   "zirveden_pct": -18.41,
+   "haftalik_degisim_pct": 2.38,
+   "aylik_degisim_pct": -8.53,
    "gun_ici_dusuk": 57.4,
-   "gun_ici_yuksek": 57.905
+   "gun_ici_yuksek": 58.16
   },
   "emb_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 91.18,
-   "gunluk_degisim_pct": 0.5,
-   "rsi14_tamamlanmis": 44.3153,
-   "rsi14_anlik": 49.2733,
-   "atr14": 0.526,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 91.14,
+   "gunluk_degisim_pct": 0.45,
+   "rsi14_tamamlanmis": 48.8686,
+   "rsi14_anlik": null,
+   "atr14": 0.5292,
    "52h_zirve_kapanis": 97.74,
-   "zirveden_pct": -6.71,
-   "haftalik_degisim_pct": 0.95,
-   "aylik_degisim_pct": -0.66,
+   "zirveden_pct": -6.75,
+   "haftalik_degisim_pct": 0.91,
+   "aylik_degisim_pct": -0.71,
    "gun_ici_dusuk": 91.05,
    "gun_ici_yuksek": 91.3
   },
   "hyg_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-11-27",
-   "son_bar_kismi_mi": true,
-   "son_fiyat": 76.68,
-   "gunluk_degisim_pct": 0.21,
-   "rsi14_tamamlanmis": 39.7595,
-   "rsi14_anlik": 43.908,
-   "atr14": 0.3159,
+   "son_bar_kismi_mi": false,
+   "son_fiyat": 76.61,
+   "gunluk_degisim_pct": 0.12,
+   "rsi14_tamamlanmis": 42.1656,
+   "rsi14_anlik": null,
+   "atr14": 0.3055,
    "52h_zirve_kapanis": 81.18,
-   "zirveden_pct": -5.54,
-   "haftalik_degisim_pct": 0.2,
-   "aylik_degisim_pct": -1.17,
-   "gun_ici_dusuk": 76.545,
+   "zirveden_pct": -5.63,
+   "haftalik_degisim_pct": 0.1,
+   "aylik_degisim_pct": -1.26,
+   "gun_ici_dusuk": 76.55,
    "gun_ici_yuksek": 76.69
   },
   "bitcoin": {
    "kaynak": "yahoo",
-   "son_bar_tarihi": "2026-11-27",
+   "son_bar_tarihi": "2026-11-30",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 60062.9805,
-   "gunluk_degisim_pct": -0.71,
-   "rsi14_tamamlanmis": 27.2722,
+   "son_fiyat": 60264.8398,
+   "gunluk_degisim_pct": 1.59,
+   "rsi14_tamamlanmis": 30.498,
    "rsi14_anlik": null,
-   "atr14": 2931.5889,
+   "atr14": 2712.2755,
    "52h_zirve_kapanis": 86602.9141,
-   "zirveden_pct": -30.65,
-   "haftalik_degisim_pct": -1.8,
-   "aylik_degisim_pct": -20.71,
-   "gun_ici_dusuk": 59007.8906,
-   "gun_ici_yuksek": 62085.707
+   "zirveden_pct": -30.41,
+   "haftalik_degisim_pct": 0.87,
+   "aylik_degisim_pct": -19.2,
+   "gun_ici_dusuk": 59590.957,
+   "gun_ici_yuksek": 60465.0508
   },
   "usdtry_yahoo": {
    "kaynak": "yahoo",
-   "son_bar_tarihi": "2026-11-27",
+   "son_bar_tarihi": "2026-11-30",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 50.7817,
-   "gunluk_degisim_pct": 0.21,
-   "rsi14_tamamlanmis": 97.6671,
+   "son_fiyat": 50.7876,
+   "gunluk_degisim_pct": 0.03,
+   "rsi14_tamamlanmis": 97.6915,
    "rsi14_anlik": null,
-   "atr14": 0.0738,
-   "52h_zirve_kapanis": 50.7817,
+   "atr14": 0.0808,
+   "52h_zirve_kapanis": 50.7876,
    "zirveden_pct": 0.0,
-   "haftalik_degisim_pct": 0.43,
-   "aylik_degisim_pct": 1.91,
-   "gun_ici_dusuk": 50.6059,
-   "gun_ici_yuksek": 50.7933
+   "haftalik_degisim_pct": 0.42,
+   "aylik_degisim_pct": 1.69,
+   "gun_ici_dusuk": 50.5882,
+   "gun_ici_yuksek": 50.8188
   }
  },
  "usdt_prim": {
-  "usdt_try": 50.725,
+  "usdt_try": 50.68,
   "kaynak": "BtcTurk",
-  "usdtry": 50.6751,
+  "usdtry": 50.7842,
   "usdtry_kaynak": "doviz.com (borsapy)",
-  "prim_pct": 0.1,
+  "prim_pct": -0.21,
   "olagan_30g_pct": -0.01,
   "gozlem_gun": 20,
   "esikler": {
@@ -10907,19 +11273,19 @@
   "durum": "NORMAL"
  },
  "gram_altin_canli": {
-  "canli": 5952.29,
-  "ons_usd": 3655.7,
-  "ons_tarih": "2026-11-27",
-  "usdtry": 50.7817,
+  "canli": 6017.96,
+  "ons_usd": 3695.6,
+  "ons_tarih": "2026-11-30",
+  "usdtry": 50.7876,
   "kalibrasyon_orani": 0.9973,
   "gozlem": 20,
-  "borsapy_son": 5814.29,
-  "borsapy_tarih": "2026-11-26",
-  "borsapy_update_time": "2026-11-26T00:00:00",
-  "fark_pct": 2.37,
+  "borsapy_son": 5964.82,
+  "borsapy_tarih": "2026-11-28",
+  "borsapy_update_time": "2026-11-28T00:00:00",
+  "fark_pct": 0.89,
   "yontem": "ons × USD/TRY / 31,1035 × kalibrasyon (son 20 gün, borsapy gram kapanışlarına göre)",
   "zirve_1y": 7549.47,
-  "zirveden_pct": -21.16,
+  "zirveden_pct": -20.29,
   "durum": "OK"
  },
  "tetikler": {
@@ -10934,46 +11300,46 @@
   "banka_minus_endeks_pct": -3.2,
   "kamu_alim_proxy": "YOK",
   "kamu_alim_proxy_not": "ZAYIF PROXY: banka primi faiz indirimi beklentisinden de gelebilir; haberle teyit şart",
-  "genislik_tabana_kilitli_tum": 13,
+  "genislik_tabana_kilitli_tum": 12,
   "genislik_yukselen_orani_tum": 66.0,
   "genislik_yukselen_orani_bist30": 80.0,
   "generaller_eksi_ordu_puan": 14.0,
   "yapay_taban_sinyali": false,
   "yapay_taban_gerekce": "yok",
-  "yabanci_1hafta_puan": -0.3293,
-  "nasdaq_zirveden_pct": -13.1,
+  "yabanci_1hafta_puan": -0.3887,
+  "nasdaq_zirveden_pct": -12.57,
   "nasdaq_duzeltme_tetik": false,
-  "altin_zirveden_pct": -31.26,
+  "altin_zirveden_pct": -30.51,
   "altin_duzeltme_tetik": true,
-  "vix": 25.74,
-  "brent": 91.75,
+  "vix": 23.81,
+  "brent": 90.09,
   "brent_kaynak": "borsapy",
-  "brent_tarih": "2026-11-26",
+  "brent_tarih": "2026-11-28",
   "brent_capraz": {
-   "borsapy": 91.75,
-   "borsapy_tarih": "2026-11-26",
-   "yahoo_ayni_gun": 94.61,
+   "borsapy": 90.09,
+   "borsapy_tarih": "2026-11-28",
+   "yahoo_ayni_gun": 95.44,
    "yahoo_gun_ici": [
-    89.5,
-    94.77
+    93.54,
+    98.0
    ],
-   "yahoo_tarih": "2026-11-25",
-   "yahoo_canli": 90.9,
-   "fark_pct": -3.02,
-   "aralik_disi_pct": 0.0
+   "yahoo_tarih": "2026-11-27",
+   "yahoo_canli": 91.93,
+   "fark_pct": -5.61,
+   "aralik_disi_pct": -2.72
   },
-  "gram_altin_zirveden_pct_borsapy": -22.98,
-  "gram_altin": 5952.29,
-  "gram_altin_zirveden_pct": -21.16,
+  "gram_altin_zirveden_pct_borsapy": -20.99,
+  "gram_altin": 6017.96,
+  "gram_altin_zirveden_pct": -20.29,
   "gram_altin_kaynak": "canlı (ons × USD/TRY, kalibre)",
   "politika_faizi": 36.0,
-  "ppk_kalan_gun": 13,
+  "ppk_kalan_gun": 10,
   "aofm": 38.23,
   "aofm_eksi_politika": 2.23,
   "ortulu_para_politikasi": "SIKILAŞMA",
   "aofm_30g_degisim_puan": 2.23,
   "aofm_30g_yon": "SIKILAŞMA — fon getirileri önümüzdeki haftalarda artar",
-  "fon_akis_pencere_gun": 30,
+  "fon_akis_pencere_gun": 31,
   "fon_akis_sektor": {
    "para_piyasasi": {
     "referans_fon_sayisi": 12,
@@ -11049,7 +11415,7 @@
    "YLB": [
     {
      "kod": "IRY",
-     "aday_gun": 29,
+     "aday_gun": 30,
      "basabas_gun": 16.2,
      "fark_1y": 2.7573
     }
@@ -11057,13 +11423,13 @@
    "TIE": [
     {
      "kod": "AKU",
-     "aday_gun": 42,
+     "aday_gun": 43,
      "basabas_gun": 0.0,
      "fark_1y": 10.0421
     },
     {
      "kod": "YEF",
-     "aday_gun": 40,
+     "aday_gun": 41,
      "basabas_gun": 0.0,
      "fark_1y": 4.2499
     }
@@ -11073,7 +11439,7 @@
    "TL mevduat (1 ay, brüt)": {
     "fark_1a": 0.49,
     "fark_3a": 1.15,
-    "ardisik_is_gunu": 42,
+    "ardisik_is_gunu": 43,
     "olgun": true
    }
   },
@@ -11109,8 +11475,8 @@
   "brut_rezerv_4hafta_pct": -10.98,
   "mevduat_tl_1ay_brut": 41.45,
   "mevduat_tl_3ay_brut": 42.05,
-  "beklenen_kur_artisi_12ay_pct": 19.92,
-  "dolar_makasi_puan": 16.08,
+  "beklenen_kur_artisi_12ay_pct": 19.66,
+  "dolar_makasi_puan": 16.34,
   "dolar_gecis_tetik": false,
   "k3_donus_kapisi": {
    "ma200": 13413.9467,
@@ -11225,14 +11591,14 @@
   "piyasa_takvimi": {
    "bugun": "normal iş günü",
    "sonraki_hafta_ici_gun": {
-    "tarih": "2026-11-30",
+    "tarih": "2026-12-01",
     "durum": "normal iş günü"
    },
-   "sonraki_is_gunu": "2026-11-30",
+   "sonraki_is_gunu": "2026-12-01",
    "sonraki_tatil": {
     "tarih": "2027-01-01",
     "tur": "tam",
-    "kalan_gun": 35
+    "kalan_gun": 32
    },
    "sonraki_ppk": "2026-12-10",
    "sonraki_tufe": "2026-12-03",
@@ -11254,50 +11620,50 @@
   },
   "kuresel_akis": {
    "turkiye_vs_gelismekte": {
-    "tur_5g_pct": -3.04,
-    "eem_5g_pct": 1.97,
-    "fark_5g_puan": -5.01,
-    "tur_20g_pct": -3.7,
-    "eem_20g_pct": -8.89,
-    "fark_20g_puan": 5.19,
+    "tur_5g_pct": -2.78,
+    "eem_5g_pct": 2.38,
+    "fark_5g_puan": -5.16,
+    "tur_20g_pct": -3.44,
+    "eem_20g_pct": -8.53,
+    "fark_20g_puan": 5.09,
     "durum": "TÜRKİYE'YE ÖZGÜ BASKI",
-    "seans_ici": true,
+    "seans_ici": false,
     "okuma": "TUR: Türkiye hisseleri (dolar, ABD'de işlem görür); EEM: tüm gelişmekte olan ülkeler"
    },
    "kuresel_kredi": {
-    "hyg_20g_pct": -1.17,
-    "emb_20g_pct": -0.66,
-    "hyg_zirveden_pct": -5.54,
-    "emb_zirveden_pct": -6.71,
+    "hyg_20g_pct": -1.26,
+    "emb_20g_pct": -0.71,
+    "hyg_zirveden_pct": -5.63,
+    "emb_zirveden_pct": -6.75,
     "durum": "NORMAL"
    },
    "bitcoin": {
-    "son_usd": 60062.9805,
-    "gunluk_pct": -0.71,
-    "haftalik_pct": -1.8,
-    "zirveden_pct": -30.65,
-    "son_cumadan_beri_pct": 2.15,
-    "son_cuma": "2026-11-20"
+    "son_usd": 60264.8398,
+    "gunluk_pct": 1.59,
+    "haftalik_pct": 0.87,
+    "zirveden_pct": -30.41,
+    "son_cumadan_beri_pct": 0.67,
+    "son_cuma": "2026-11-27"
    }
   },
   "bist_dolar": {
-   "son": 216.16,
+   "son": 216.19,
    "tarih": "2026-11-27",
-   "usdtry": 50.7817,
+   "usdtry": 50.7738,
    "52h_zirve": 333.69,
    "52h_dip": 210.31,
-   "zirveden_pct": -35.22,
-   "dipten_pct": 2.78,
+   "zirveden_pct": -35.21,
+   "dipten_pct": 2.8,
    "yuzdelik_1y": 1.2,
-   "20g_degisim_pct": 0.34,
+   "20g_degisim_pct": 0.35,
    "durum": "52 HAFTANIN DİBİNE YAKIN (dolar bazında ucuz)"
   },
   "usdt_prim": {
-   "usdt_try": 50.725,
+   "usdt_try": 50.68,
    "kaynak": "BtcTurk",
-   "usdtry": 50.6751,
+   "usdtry": 50.7842,
    "usdtry_kaynak": "doviz.com (borsapy)",
-   "prim_pct": 0.1,
+   "prim_pct": -0.21,
    "olagan_30g_pct": -0.01,
    "gozlem_gun": 20,
    "esikler": {
@@ -11316,21 +11682,21 @@
      "ozel_tahvil_payi_pct": 1.9,
      "30g_en_dusuk_pct": 1.59,
      "artis_puan": 0.31,
-     "gozlem_gun": 22,
+     "gozlem_gun": 20,
      "durum": "OK"
     },
     "ZBJ": {
      "ozel_tahvil_payi_pct": 4.85,
      "30g_en_dusuk_pct": 3.45,
      "artis_puan": 1.4,
-     "gozlem_gun": 22,
+     "gozlem_gun": 20,
      "durum": "OK"
     },
     "BGP": {
      "ozel_tahvil_payi_pct": 0.3,
      "30g_en_dusuk_pct": 0.25,
      "artis_puan": 0.05,
-     "gozlem_gun": 22,
+     "gozlem_gun": 20,
      "durum": "OK"
     }
    },
@@ -11418,9 +11784,9 @@
       {
        "anahtar": "altin_basamak_1",
        "yon": "AL/ARTIR",
-       "sinyal": "Gram altın zirveden %-21.16 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+       "sinyal": "Gram altın zirveden %-20.29 — 1. alım basamağı (≤%-18): hedef altın payı %20",
        "kosullar": {
-        "gram_zirveden": -21.16,
+        "gram_zirveden": -20.29,
         "basamak": 1,
         "esik": -18.0,
         "hedef_pay": 20.0,
@@ -11432,7 +11798,7 @@
       }
      ],
      "bekle": {
-      "gram_zirveden_pct": -21.16,
+      "gram_zirveden_pct": -20.29,
       "gram_kaynak": "canlı (ons × USD/TRY, kalibre)",
       "fed_gevseme": false,
       "tl_stres": 1,
@@ -11463,7 +11829,7 @@
     "doviz": {
      "sinyaller": [],
      "bekle": {
-      "dolar_makasi_puan": 16.08,
+      "dolar_makasi_puan": 16.34,
       "ne_olursa": "makas < 8 puan ya da TL stresi ≥ 2 koşul"
      },
      "durum": "BEKLE"
@@ -11501,7 +11867,7 @@
       {
        "anahtar": "rotasyon_TIE",
        "yon": "SUSTURULDU",
-       "sinyal": "TIE yerine AKU — 1 yılda 10.0421 puan önde, 42 gündür aday"
+       "sinyal": "TIE yerine AKU — 1 yılda 10.0421 puan önde, 43 gündür aday"
       }
      ],
      "bekle": {
@@ -11542,8 +11908,8 @@
     "yurtdisi": {
      "sinyaller": [],
      "bekle": {
-      "nasdaq_zirveden": -13.1,
-      "sp500_zirveden": -7.0,
+      "nasdaq_zirveden": -12.57,
+      "sp500_zirveden": -6.67,
       "fed_gevseme": false
      },
      "durum": "BEKLE"
@@ -11561,7 +11927,7 @@
      "durum": "VAR"
     },
     "fed_gevseme_beklentisi": {
-     "abd10y_1a_pct": -2.64,
+     "abd10y_1a_pct": -2.16,
      "durum": false
     }
    },
@@ -12044,11 +12410,11 @@
    }
   }
  },
- "arsiv": "49 gün kayıtlı",
+ "arsiv": "saat değil",
  "fonoloji_cagri": {
   "cagri": 191,
   "limit_429": 3,
-  "bekleme_sn": 94.0,
+  "bekleme_sn": 81.0,
   "hata": 0
  },
  "kaynak_karnesi": {
@@ -12057,7 +12423,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     8,
@@ -12069,7 +12435,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     25,
@@ -12081,7 +12447,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     12,
@@ -12093,7 +12459,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     13,
@@ -12105,7 +12471,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     9,
@@ -12117,7 +12483,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 95,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {
     "18": 1
    },
@@ -12131,7 +12497,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     8,
@@ -12143,7 +12509,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -12155,7 +12521,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     1,
@@ -12167,7 +12533,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -12179,7 +12545,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-11-27 18:52",
+   "son_basari": "2026-11-30 08:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     1,
@@ -12187,29 +12553,32 @@
    ]
   }
  },
- "calisma_suresi_dk": 5.3,
+ "calisma_suresi_dk": 5.4,
  "saglik": {
-  "ozet": "TAMAM",
-  "issue_tetikleyen": [],
-  "sure_dk": 5.3,
+  "ozet": "SORUN VAR",
+  "issue_tetikleyen": [
+   "brent_kaynak_celiskisi"
+  ],
+  "sure_dk": 5.4,
   "en_yavas_moduller_sn": {
-   "rakip_tarama": 181.2,
-   "evds_mevduat_tl_1ay": 13.8,
-   "evds_mevduat_tl_3ay": 13.5,
-   "evds_net_uluslararasi_rezerv": 13.5,
-   "evds_yabanci_hisse_net_haftalik": 13.4,
-   "evds_yabanci_dibs_net_haftalik": 13.3,
-   "evds_brut_doviz_rezerv": 13.3,
-   "yabanci_orani_toplu": 5.1,
-   "enflasyon": 3.9,
-   "tahvil_analiz": 3.7
+   "rakip_tarama": 179.3,
+   "evds_net_uluslararasi_rezerv": 14.5,
+   "evds_yabanci_hisse_net_haftalik": 14.4,
+   "evds_mevduat_tl_3ay": 14.4,
+   "evds_brut_doviz_rezerv": 14.4,
+   "evds_yabanci_dibs_net_haftalik": 14.3,
+   "evds_mevduat_tl_1ay": 14.3,
+   "evds_pka_kur": 4.0,
+   "enflasyon": 4.0,
+   "fon_YLB": 3.8
   },
   "hatali_moduller": {
    "tahvil": "NOT: borsapy (doviz.com) okunamadı (HATA: DataNotAvailableError: Bond table not found on page) → yedek kaynak: doviz.com (kendi okuma)",
-   "kuresel_turkiye_ozgu": "NOT: Türkiye ETF'i gelişmekte olan ülkelerin 5 günde -5.01 puan gerisinde — baskı Türkiye'ye özgü",
-   "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %37.72'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
+   "brent_kaynak_celiskisi": "UYARI: Brent borsapy 90.09 (2026-11-28) Yahoo'nun aynı gün aralığının (93.54–98.0, 2026-11-27) %-2.72 dışında — vade geçişi ya da hatalı veri; haberle teyit et",
+   "kuresel_turkiye_ozgu": "NOT: Türkiye ETF'i gelişmekte olan ülkelerin 5 günde -5.16 puan gerisinde — baskı Türkiye'ye özgü",
+   "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %34.76'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_altin_tl_sigorta": "NOT: fırsat radarı sinyali sürüyor (2026-11-26'den beri): TL stresi var — altın sigortasını büyütme zamanı",
-   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-11-19'den beri): Gram altın zirveden %-21.16 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-11-19'den beri): Gram altın zirveden %-20.29 — 1. alım basamağı (≤%-18): hedef altın payı %20",
    "firsat_ppf_reel": "NOT: fırsat radarı sinyali sürüyor (2026-11-03'den beri): Para piyasası enflasyonu yeterince geçmiyor: {'YLB': 'ACIL', 'ZBJ': 'ACIL', 'BGP': 'ACIL'}",
    "firsat_tahvil_gir_TDG": "NOT: fırsat radarı sinyali sürüyor (2026-11-26'den beri): TDG: faiz sabit kalsa bile 3 ayda para piyasasını 4.94 puan geçiyor (kalibre model)",
    "firsat_tahvil_gir_YFV": "NOT: fırsat radarı sinyali sürüyor (2026-11-26'den beri): YFV: faiz sabit kalsa bile 3 ayda para piyasasını 3.85 puan geçiyor (kalibre model)"
@@ -12307,17 +12676,18 @@
    "usdt_btcturk": "OK",
    "usdt_prim_hesap": "OK",
    "gram_altin_canli": "OK",
+   "brent_kaynak_celiskisi": "UYARI: Brent borsapy 90.09 (2026-11-28) Yahoo'nun aynı gün aralığının (93.54–98.0, 2026-11-27) %-2.72 dışında — vade geçişi ya da hatalı veri; haberle teyit et",
    "borsa_plani_hesap": "OK",
    "piyasa_takvimi_hesap": "OK",
-   "kuresel_turkiye_ozgu": "NOT: Türkiye ETF'i gelişmekte olan ülkelerin 5 günde -5.01 puan gerisinde — baskı Türkiye'ye özgü",
+   "kuresel_turkiye_ozgu": "NOT: Türkiye ETF'i gelişmekte olan ülkelerin 5 günde -5.16 puan gerisinde — baskı Türkiye'ye özgü",
    "kuresel_akis_hesap": "OK",
    "bist_dolar_hesap": "OK",
    "ozel_tahvil_hesap": "OK",
    "tahvil_analiz": "OK",
    "kalibrasyon_hesap": "OK",
-   "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %37.72'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
+   "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %34.76'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_altin_tl_sigorta": "NOT: fırsat radarı sinyali sürüyor (2026-11-26'den beri): TL stresi var — altın sigortasını büyütme zamanı",
-   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-11-19'den beri): Gram altın zirveden %-21.16 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-11-19'den beri): Gram altın zirveden %-20.29 — 1. alım basamağı (≤%-18): hedef altın payı %20",
    "firsat_ppf_reel": "NOT: fırsat radarı sinyali sürüyor (2026-11-03'den beri): Para piyasası enflasyonu yeterince geçmiyor: {'YLB': 'ACIL', 'ZBJ': 'ACIL', 'BGP': 'ACIL'}",
    "firsat_tahvil_gir_TDG": "NOT: fırsat radarı sinyali sürüyor (2026-11-26'den beri): TDG: faiz sabit kalsa bile 3 ayda para piyasasını 4.94 puan geçiyor (kalibre model)",
    "firsat_tahvil_gir_YFV": "NOT: fırsat radarı sinyali sürüyor (2026-11-26'den beri): YFV: faiz sabit kalsa bile 3 ayda para piyasasını 3.85 puan geçiyor (kalibre model)",
