@@ -3185,8 +3185,11 @@ def main():
             T["brent_capraz"] = {"borsapy": T["brent"], "borsapy_tarih": bt or None, "yahoo_ayni_gun": J(round(ky, 2)),
                                  "yahoo_gun_ici": [J(round(lo, 2)), J(round(hi, 2))] if lo is not None else None,
                                  "yahoo_tarih": kt, "yahoo_canli": by, "fark_pct": fark, "aralik_disi_pct": aralik_fark}
+            # 30 Kas: Brent hiçbir karar kuralına girmiyor (yalnızca bilgi/arşiv). Yahoo BZ=F günlük barları ABD tatili ve
+            # vade geçişlerinde güvenilmez (28 Kas cumartesi tarihli borsapy değeri, Yahoo'nun 27 Kas barı 93,5–98 iken canlı ~91).
+            # Bir ayda 3 sahte bildirim, 0 gerçek sorun → çelişki artık NOT (bildirim açmaz), raporda görünür.
             if abs(aralik_fark) > 2:
-                HEALTH["brent_kaynak_celiskisi"] = (f"UYARI: Brent borsapy {T['brent']} ({bt or '?'}) Yahoo'nun aynı gün aralığının "
+                HEALTH["brent_kaynak_celiskisi"] = (f"NOT: Brent borsapy {T['brent']} ({bt or '?'}) Yahoo'nun aynı gün aralığının "
                                                    f"({round(lo, 2) if lo else '?'}–{round(hi, 2) if hi else '?'}, {kt}) %{aralik_fark} dışında — "
                                                    "vade geçişi ya da hatalı veri; haberle teyit et")
         # 5 Kas (hata #29): borsapy gram altın önceki günün kapanışı → canlı (ons × kur) değer birincil
