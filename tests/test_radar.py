@@ -115,7 +115,8 @@ o9 = br.firsat_radari(R(gz=-20.0, a10=1.0))
 h9 = dict(br.HEALTH)
 sev = lambda h, k: str(h.get(k, ""))[:5]
 an = lambda o, v: [x["anahtar"] for x in o["varliklar"].get(v, {}).get("sinyaller", []) if x["yon"] != "SUSTURULDU"]
-print(json.dumps({"ozet1": o1["ozet"], "altin1": an(o1, "altin"), "tahvil1": an(o1, "tahvil"), "borsa1": an(o1, "borsa"),
+print(json.dumps({"ozet1": o1["ozet"], "altin1": an(o1, "altin"), "tahvil1": an(o1, "tahvil"), "tahvil3": an(o3, "tahvil"),
+   "tahvil_not1": h1.get("firsat_tahvil_tl_stres", ""), "borsa1": an(o1, "borsa"),
    "mevduat1": an(o1, "mevduat"), "ppf1": an(o1, "para_piyasasi"),
    "ppf_sinyal1": [x["sinyal"] for x in o1["varliklar"].get("para_piyasasi", {}).get("sinyaller", [])],
    "suphe1": sorted(k for k in h1 if k.endswith("_suphe")), "yurtdisi1": [x["yon"] for x in o1["varliklar"]["yurtdisi"]["sinyaller"]],
@@ -232,6 +233,29 @@ print(json.dumps({"h": br.HEALTH, "tie": o.get("TIE"), "ylb": o.get("YLB")}, ens
         return json.loads(out.strip().splitlines()[-1])
     except Exception:
         return {}
+
+def tahvil_aday_birim():
+    """1 Ara (hata #31): tahvil modeli adayları yalnızca TL sabit getirili fonlar; döviz/yabancı fonlar ve özel payı >%10 olanlar çıkar."""
+    kod = r"""
+import json, pandas as pd, bist_radar as br
+df = pd.DataFrame([
+  {"fund_code": "TDX", "name": "ÖRNEK YABANCI BORÇLANMA ARAÇLARI FONU", "_n": "ORNEK YABANCI BORCLANMA ARACLARI FONU"},
+  {"fund_code": "ZPX", "name": "ÖRNEK KATILIM DÖVİZ KİRA SERTİFİKASI FONU", "_n": "ORNEK KATILIM DOVIZ KIRA SERTIFIKASI FONU"},
+  {"fund_code": "YFX", "name": "ÖRNEK KİRA SERTİFİKALARI KATILIM FONU", "_n": "ORNEK KIRA SERTIFIKALARI KATILIM FONU"},
+  {"fund_code": "TLX", "name": "ÖRNEK BORÇLANMA ARAÇLARI FONU", "_n": "ORNEK BORCLANMA ARACLARI FONU"}])
+df["elenen"] = None
+for c in ("return_1m", "return_3m", "return_1y"):
+    df[c] = 1.0
+k = {"TDX": {"kamu_payi": 88, "ozel_payi": 5.6, "buyukluk": 5e8}, "ZPX": {"kamu_payi": 86, "ozel_payi": 0, "buyukluk": 9e8},
+     "YFX": {"kamu_payi": 75, "ozel_payi": 15.3, "buyukluk": 7e8}, "TLX": {"kamu_payi": 90, "ozel_payi": 2, "buyukluk": 9e8}}
+print(json.dumps([a["kod"] for a in br.tahvil_adaylari(df, k, set())["adaylar"]]))
+"""
+    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK)
+    out = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp()).stdout
+    try:
+        return json.loads(out.strip().splitlines()[-1])
+    except Exception:
+        return ["HATA", out[-200:]]
 
 def sozlesme_kontrol():
     """9 Eki (hata #22): Sahte kütüphane gerçeğinden farklıysa testler geçer ama canlı kırılır.
@@ -402,6 +426,7 @@ def main():
         import copy
         bp_ = copy.deepcopy(_bp)
         for k in bp_["kurallar"]:
+            k["gerceklesti"] = False       # 1 Ara: gerçek ayarda koruma "yapıldı"; testler mekanizmayı sıfırdan dener
             k.update(degis.get(k["ad"], {}))
         return _aj({**json.loads(_poz()), "borsa_plani": bp_, "panik_dibi": _gercek_ayar["panik_dibi"]})
     d_plan = calistir(kok={"ayarlar.json": _plan()})
@@ -417,6 +442,10 @@ def main():
     _takvim = piyasa_takvimi_birim()
     _fr = firsat_radari_birim()
     d_tur = calistir(ek_env={"RADAR_MOCK_TUR_DUSUS": "1", "RADAR_MOCK_KREDI_STRES": "1"})
+    # 1 Ara: Türkiye dolar borç risk primi (CDS yerine) + tahvil aday filtresi
+    d_rpa = calistir(ek_env={"RADAR_MOCK_RISK_PRIMI_ARTIS": "1"})
+    d_rph = calistir(ek_env={"RADAR_MOCK_EUROBOND_HATA": "1"})
+    _tad = tahvil_aday_birim()
     # 5 Kas (hata #29): canlı gram altın + ABD seans içi işareti
     _abd = abd_seans_birim()
     _gram = gram_canli_birim()
@@ -648,8 +677,9 @@ def main():
         (_fr.get("ozel1") == ["firsat_rotasyon_YLB_IRY_ozel"] and "41.69" in _fr.get("ozel_metin1", "")
          and "rotasyon_YLB" not in _fr.get("ppf1", []) and any("ZZB" in x for x in _fr.get("ppf_sinyal1", [])),
                                                                     "Geçiş filtresi: özel sektör borcu %10'u aşan aday (IRY %41,7) önerilmez, not düşer; düşük riskli aday önerilir"),
-        (_fr.get("tahvil1") == ["tahvil_cik_YOT", "tahvil_gir_GUX"] or set(_fr.get("tahvil1", [])) == {"tahvil_cik_YOT", "tahvil_gir_GUX"},
-                                                                    "Fırsat radarı: kalibre modele göre geride kalan tahvil fonu için ÇIK, öne geçen aday için AL sinyali"),
+        (_fr.get("tahvil1") == ["tahvil_cik_YOT"] and "GUX" in _fr.get("tahvil_not1", "")
+         and set(_fr.get("tahvil3", [])) == {"tahvil_cik_YOT", "tahvil_gir_GUX"},
+                                                                    "Fırsat radarı: tahvil ÇIK/AL sinyalleri; TL stresi varken giriş (AL) bastırılır ve not düşer (1 Ara)"),
         ("borsa_panik_dibi" in _fr.get("borsa1", []) and "rotasyon_TIE" not in _fr.get("borsa1", []) and "mevduat_teklif" in _fr.get("mevduat1", []),
                                                                     "Fırsat radarı: panik dibinde borsa, kalıcı farkta mevduat sinyali; kullanıcının kapattığı geçiş susturulur"),
         (_fr.get("yurtdisi1") == ["SUSTURULDU"] and "firsat_yurtdisi_hisse" not in _fr.get("uyari1", []),
@@ -689,6 +719,21 @@ def main():
          and str((_geride.get("h") or {}).get("fon_BGP_bayat", "")).startswith("UYARI")
          and "fon_YLB_geride" not in (_geride.get("h") or {}) and (_geride.get("tie") or {}).get("akranlardan_geride") == "2026-11-09",
                                                                     "Fon tarihi: diğer fonlardan 1 gün geride kalan fon NOT verir (bildirim yok); 2+ gün eski bayat UYARI sürer"),
+        # --- 1 Ara: risk primi (CDS yerine), tahvil modeli düzeltmesi ---
+        ((d.get("risk_primi") or {}).get("prim_bp") == 300.0 and (d.get("risk_primi") or {}).get("alarm") is False
+         and (d.get("risk_primi") or {}).get("isin") == ["US900123CC33", "US900123BB22", "US900123DD44"]
+         and (d.get("risk_primi") or {}).get("gozlem", 0) >= 20
+         and T["firsat_radari"]["ortak"]["tl_stres"]["kosullar"].get("risk_primi_artisi") is False,
+                                                                    "Risk primi: ~5 yıl dolar eurobond (en yakın 3 tahvil) − ABD 5 yıllık = 300 bp; geçmiş ilk çalışmada kuruluyor"),
+        ((d_rpa.get("risk_primi") or {}).get("alarm") is True and 95 <= ((d_rpa.get("risk_primi") or {}).get("degisim_20g_bp") or 0) <= 105
+         and d_rpa["tetikler"]["firsat_radari"]["ortak"]["tl_stres"]["kosullar"].get("risk_primi_artisi") is True
+         and "risk_primi_artis" not in d_rpa["saglik"].get("issue_tetikleyen", []),
+                                                                    "Risk primi: 20 iş gününde +100 bp artış TL stresi koşulu olur (bildirimi fırsat radarı verir)"),
+        ((d_rph.get("risk_primi") or {}).get("durum") == "HATA"
+         and str(d_rph["saglik"]["hatali_moduller"].get("risk_primi_kaynak", "")).startswith("NOT")
+         and not any(k.startswith("risk_primi") for k in d_rph["saglik"].get("issue_tetikleyen", [])),
+                                                                    "Risk primi: Ziraat'e erişilemezse not düşer, bildirim açmaz (açık issue diğer sorunları gizlemesin)"),
+        (_tad == ["TLX"],                                           "Tahvil adayları: döviz/yabancı fonlar ve özel sektör payı %10'u aşanlar modele girmez (TDG/YFV vakası)"),
         # --- 9 Kas: Brent çapraz kontrolü (borsapy bir gün geride) ---
         ("brent_kaynak_celiskisi" not in d_brent_gunici["saglik"]["hatali_moduller"]
          and (d_brent_gunici["tetikler"].get("brent_capraz") or {}).get("yahoo_tarih") == (d_brent_gunici["tetikler"].get("brent_capraz") or {}).get("borsapy_tarih", "")[:10]
