@@ -235,3 +235,29 @@ def screen_funds(fund_type="YAT", limit=50, **k):
         return "Borçlanma Araçları Fonu"
     return pd.DataFrame([{"fund_code": c, "name": n, "fund_type": kat(n), "return_1m": a, "return_3m": b,
                           "return_1y": y} for c, n, a, b, y in rows])
+
+
+# 1 Ara: Ziraat eurobond (Türkiye dolar borç risk primi) sahtesi
+def eurobonds(currency=None):
+    import os
+    if os.environ.get("RADAR_MOCK_EUROBOND_HATA"):
+        raise ConnectionError("ziraatbank.com.tr erişilemedi")
+    rows = [("US900123AA11", 2.0, "USD"), ("US900123BB22", 4.6, "USD"), ("US900123CC33", 5.1, "USD"),
+            ("US900123DD44", 5.8, "USD"), ("US900123EE55", 9.0, "USD"), ("XS0000EUR001", 5.0, "EUR")]
+    df = pd.DataFrame([{"isin": i, "maturity": datetime.now() + pd.Timedelta(days=int(y * 365.25)),
+                        "days_to_maturity": int(y * 365.25), "currency": c, "bid_price": 100.0, "bid_yield": 7.1,
+                        "ask_price": 100.5, "ask_yield": 6.9} for i, y, c in rows])
+    return df[df["currency"] == currency.upper()] if currency else df
+
+class Eurobond:
+    def __init__(self, isin):
+        self.isin = isin
+    def history(self, period=None, start=None, end=None, skip_weekends=True):
+        import os
+        bas = pd.Timestamp(start) if start else pd.Timestamp.today().normalize() - pd.Timedelta(days=30)
+        idx = pd.bdate_range(start=bas, end=_son_is_gunu())
+        y = np.full(len(idx), 7.0) + {"US900123BB22": -0.05, "US900123CC33": 0.0, "US900123DD44": 0.05}.get(self.isin, 0.2)
+        if os.environ.get("RADAR_MOCK_RISK_PRIMI_ARTIS") and len(idx) >= 21:
+            y[-21:] = y[-21:] + np.linspace(0, 1.0, 21)        # 20 iş gününde +100 bp
+        return pd.DataFrame({"bid_price": 100.0, "bid_yield": y + 0.1, "ask_price": 100.5, "ask_yield": y - 0.1,
+                             "days_to_maturity": 1800}, index=pd.DatetimeIndex(idx, name="Date"))
