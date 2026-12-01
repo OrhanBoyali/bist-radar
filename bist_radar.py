@@ -44,7 +44,8 @@ KURESEL = {"brent_yahoo": "BZ=F",   # 3 Eki: sadece borsapy BRENT ile çapraz ko
            "emb_etf": "EMB",          # gelişmekte olan ülke dolar tahvilleri — küresel kredi stresi
            "hyg_etf": "HYG",          # ABD yüksek getirili şirket tahvilleri — risk iştahı
            "bitcoin": "BTC-USD",      # 7/24 risk iştahı (hafta sonu dahil)
-           "usdtry_yahoo": "TRY=X"}   # BIST'in dolar bazında değeri + USDT primi için yedek kur
+           "usdtry_yahoo": "TRY=X",   # BIST'in dolar bazında değeri + USDT primi için yedek kur
+           "abd_5y": "^FVX"}          # 1 Ara: Türkiye dolar borç risk primi (CDS yerine) için ABD 5 yıllık faizi
 # 5 Kas (hata #29): New York borsasında işlem görenler — NY seansı açıkken (TR ~16:30/17:30–23:00/00:00) son bar KISMİ
 ABD_SEANS = {"sp500", "nasdaq", "vix", "tur_etf", "eem_etf", "emb_etf", "hyg_etf"}
 ONS_GRAM = 31.1034768          # 1 troy ons = 31,1035 gram
@@ -1477,6 +1478,10 @@ def tahvil_adaylari(df, kunye, supheli):
     d = df[df["elenen"].isna() & ~df["fund_code"].isin(supheli)].copy()
     d = d[~d["_n"].str.contains("SERBEST|SEPET HESAP|OZEL FON|PARA PIYASASI", regex=True)]
     d = d[d["_n"].str.contains("BORCLANMA|TAHVIL|BONO|KIRA SERTIFIKA|TUFE|ENFLASYON", regex=True)]
+    # 1 Ara (hata #31): tahvil modeli TL sabit getirili fonlar içindir — döviz/yabancı/eurobond fonları çıkarılır
+    # (TDG = İş Portföy YABANCI Borçlanma Araçları Fonu, modelde "PPF'yi 5,6 puan geçer" diye görünüyordu)
+    d = d[~d["_n"].str.contains("YABANCI|DOVIZ|EUROBOND|DOLAR|AVRO|EURO ", regex=True)]
+    oz_esik = float({**OZEL_TAHVIL_VARSAYILAN, **(AYAR.get("ozel_tahvil_esik") or {})}.get("pay_pct", 10.0))
     aday, bilinmeyen = [], 0
     for _, x in d.iterrows():
         k = kunye.get(x["fund_code"]) or {}
@@ -1486,6 +1491,8 @@ def tahvil_adaylari(df, kunye, supheli):
             bilinmeyen += 1
             continue
         if (k.get("kamu_payi") or 0) < TAHVIL_KAMU_ESIK or (k.get("buyukluk") or 0) < MIN_FON_BUYUKLUGU:
+            continue
+        if (k.get("ozel_payi") or 0) > oz_esik:          # 1 Ara: özel sektör borcu sınırı (YFV %15,3)
             continue
         n = x["_n"]
         vade = "uzun" if "UZUN VADE" in n else ("kısa" if "KISA VADE" in n else "orta/belirsiz")
@@ -1743,6 +1750,7 @@ def gunluk_arsiv(R):
         "tufe_aylik": T.get("tufe_aylik"), "dolar_makasi": T.get("dolar_makasi_puan"),
         "usd": fxl("USD"), "gram_altin": fxl("gram-altin"), "brent": fxl("BRENT"),
         "gram_altin_canli": (R.get("gram_altin_canli") or {}).get("canli"),   # 5 Kas: gram_altin bir gün geriden gelir
+        "risk_primi_bp": (R.get("risk_primi") or {}).get("prim_bp"),          # 1 Ara: CDS yerine
         "vix": T.get("vix"), "nasdaq_zirveden": T.get("nasdaq_zirveden_pct"),
         **{f"sinif_{k}": v for k, v in _sinif_arsiv(R).items()},
     }
@@ -2467,6 +2475,122 @@ def _usdt_paribu():
         raise ValueError("yanıtta USDT_TL yok")
     return float(x["last"]), "Paribu"
 
+# ---- 1 Ara (kullanıcı onayı): TÜRKİYE DOLAR BORÇ RİSK PRİMİ (CDS yerine) ----------------------------
+# CDS'in ücretsiz ve otomatik çekilebilen güvenilir kaynağı yok (investing.com robotları engelliyor). Aynı riski ölçen
+# eurobond farkı hesaplanır: Ziraat Bankası'nın yayımladığı ~5 yıl vadeli Hazine dolar eurobond getirisi (borsapy)
+# − ABD 5 yıllık faizi (Yahoo ^FVX). Seviyesi CDS'ten birkaç on baz puan farklı olabilir; yönü ve hızı aynıdır.
+RISK_PRIMI_FILE = "output/risk_primi_gecmis.json"
+RISK_PRIMI_ESIK = {"artis_20g_bp": 75.0, "hedef_vade_yil": 5.0, "vade_min_yil": 3.5, "vade_max_yil": 6.5, "isin_sayisi": 3,
+                   "yenile_saat": 6.0}
+
+def _cds_investing():
+    """Gerçek 5 yıllık CDS — en iyi gayret (investing.com çoğu zaman otomatik erişimi engeller; hata bildirim açmaz)."""
+    import requests
+    r = requests.get("https://www.investing.com/rates-bonds/turkey-cds-5-years-usd", timeout=8,
+                     headers={"User-Agent": _UA, "Accept-Language": "en-US,en;q=0.8"})
+    if getattr(r, "status_code", 200) >= 400:
+        raise RuntimeError(f"HTTP {r.status_code}")
+    m = re.search(r'data-test="instrument-price-last"[^>]*>\s*([0-9][0-9.,]*)\s*<', r.text or "")
+    if not m:
+        raise ValueError("sayfada değer bulunamadı")
+    v = float(m.group(1).replace(",", ""))
+    if not 50 <= v <= 2000:
+        raise ValueError(f"makul değil: {v}")
+    return v
+
+def risk_primi_guvenli(R):
+    """1 Ara: yeni kaynak (Ziraat) GitHub'dan erişilemezse bildirim (issue) açılmasın — açık kalan issue başka sorunların
+    bildirimini de engeller. Hata raporda NOT olarak görünür; Claude gündemde kontrol eder."""
+    try:
+        return risk_primi(R)
+    except Exception as ex:
+        HEALTH["risk_primi_kaynak"] = _gizle(f"NOT: Türkiye risk primi hesaplanamadı — {type(ex).__name__}: {str(ex)[:120]}")
+        return {"durum": "HATA", "hata": _gizle(f"{type(ex).__name__}: {str(ex)[:120]}")}
+
+def risk_primi(R):
+    """Türkiye ~5 yıl dolar eurobond getirisi − ABD 5 yıllık faiz (baz puan). Günlük seri dosyada tutulur; Ziraat'ten
+    ilk çalışmada ~1 aylık geçmiş, sonra en fazla 6 saatte bir son günler çekilir (her saat 20+ istek atmamak için).
+    Alarm: 20 iş günü önceye göre ≥ +75 baz puan → fırsat radarında TL stresi koşulu."""
+    e = RISK_PRIMI_ESIK
+    try:
+        gec = json.load(open(RISK_PRIMI_FILE, encoding="utf-8")) if os.path.exists(RISK_PRIMI_FILE) else {}
+    except Exception:
+        gec = {}
+    seri = {k: v for k, v in (gec.get("seri") or {}).items() if isinstance(v, dict) and v.get("tr5") is not None}
+    us = _SERI.get("Y:abd_5y")
+    if us is None:
+        raise RuntimeError("ABD 5 yıllık faiz (^FVX) verisi yok")
+    us_g = _gun_seri(us)
+    if bp is None:
+        raise RuntimeError("borsapy yok")
+    son_cekim = gec.get("son_cekim")
+    taze = False
+    try:
+        taze = son_cekim and (NOW - datetime.fromisoformat(son_cekim)).total_seconds() < e["yenile_saat"] * 3600
+    except Exception:
+        taze = False
+    isinler = gec.get("isin") or []
+    if not taze:
+        tablo = bp.eurobonds(currency="USD")
+        if tablo is None or len(tablo) == 0:
+            raise RuntimeError("Ziraat eurobond tablosu boş")
+        t = tablo.copy()
+        t["yil"] = pd.to_numeric(t["days_to_maturity"], errors="coerce") / 365.25
+        t = t[(t["yil"] >= e["vade_min_yil"]) & (t["yil"] <= e["vade_max_yil"])]
+        if len(t) == 0:
+            raise RuntimeError("3,5–6,5 yıl vadeli dolar eurobond bulunamadı")
+        t["uzak"] = (t["yil"] - e["hedef_vade_yil"]).abs()
+        yeni = list(t.sort_values("uzak")["isin"].head(int(e["isin_sayisi"])))
+        if sorted(yeni) != sorted(isinler):            # sepet değişti → seri yeniden kurulur
+            isinler, seri = yeni, {}
+        bas = (min(datetime.strptime(max(seri), "%Y-%m-%d").date() - timedelta(days=4), NOW.date())
+               if seri else NOW.date() - timedelta(days=35))
+        gun = {}
+        for i in isinler:
+            h = bp.Eurobond(i).history(start=bas.strftime("%Y-%m-%d"))
+            for d, x in h.iterrows():
+                ys = [float(v) for v in (x.get("bid_yield"), x.get("ask_yield")) if v is not None and pd.notna(v) and float(v) > 0]
+                if ys:
+                    gun.setdefault(pd.Timestamp(d).strftime("%Y-%m-%d"), []).append(sum(ys) / len(ys))
+        for d, ys in gun.items():
+            tr5 = float(np.median(ys))
+            u = us_g[us_g.index <= pd.Timestamp(d)]
+            if not len(u) or not 2.0 <= tr5 <= 25.0:
+                continue
+            us5 = float(u.iloc[-1])
+            if not 0.0 <= us5 <= 10.0:
+                continue
+            seri[d] = {"tr5": round(tr5, 3), "us5": round(us5, 3), "prim_bp": round((tr5 - us5) * 100, 1), "n": len(ys)}
+        son_cekim = NOW.isoformat()
+    if not seri:
+        raise RuntimeError("risk primi serisi oluşturulamadı")
+    gunler = sorted(seri)[-260:]
+    seri = {d: seri[d] for d in gunler}
+    os.makedirs("output", exist_ok=True)
+    json.dump({"isin": isinler, "son_cekim": son_cekim, "seri": seri}, open(RISK_PRIMI_FILE, "w", encoding="utf-8"),
+              ensure_ascii=False, indent=0)
+    son_t = gunler[-1]; son = seri[son_t]
+    def onceki(n):
+        return seri[gunler[-1 - n]]["prim_bp"] if len(gunler) > n else None
+    p5, p20 = onceki(5), onceki(20)
+    d5 = round(son["prim_bp"] - p5, 1) if p5 is not None else None
+    d20 = round(son["prim_bp"] - p20, 1) if p20 is not None else None
+    out = {"prim_bp": son["prim_bp"], "tarih": son_t, "tr_5y_dolar_getiri": son["tr5"], "abd_5y": son["us5"],
+           "degisim_5g_bp": d5, "degisim_20g_bp": d20, "gozlem": len(gunler), "isin": isinler,
+           "alarm": d20 is not None and d20 >= e["artis_20g_bp"], "esik_20g_bp": e["artis_20g_bp"],
+           "yontem": "Hazine ~5 yıl dolar eurobond (Ziraat, 3 tahvil ortancası) − ABD 5 yıllık faiz; CDS ile aynı riski ölçer"}
+    if NOW.date() - datetime.strptime(son_t, "%Y-%m-%d").date() > timedelta(days=5):
+        HEALTH["risk_primi_bayat"] = f"NOT: risk primi son verisi {son_t} — Ziraat eurobond verisi güncellenmiyor olabilir"
+    if out["alarm"]:
+        HEALTH["risk_primi_artis"] = (f"NOT: Türkiye dolar borç risk primi 20 iş gününde +{d20} baz puan arttı "
+                                      f"({son['prim_bp']} bp) — fırsat radarında TL stresi koşulu")
+    try:
+        cds = _cds_investing()
+        out["cds_gercek"] = {"deger": cds, "kaynak": "investing.com", "prim_farki_bp": round(cds - son["prim_bp"], 1)}
+    except Exception as ex:
+        out["cds_gercek"] = {"durum": f"erişilemedi ({type(ex).__name__})"}
+    return out
+
 def usdt_prim(R):
     """Kripto borsasında 1 USDT'nin TL fiyatı ÷ resmi dolar kuru − 1. Dövize kaçış talebinin erken uyarısı."""
     fiyat = kaynak = None
@@ -2610,7 +2734,9 @@ def firsat_radari(R):
     tl = {"usdt_primi_alarm": (T.get("usdt_prim") or {}).get("durum") == "ALARM",
           "dolar_makasi_dar": makas is not None and makas < e["tl_stres_makas"],
           "rezerv_dususu": rez is not None and rez <= e["tl_stres_rezerv_4h"],
-          "kur_sicramasi": kur20 is not None and kur20 >= e["tl_stres_kur_20g"]}
+          "kur_sicramasi": kur20 is not None and kur20 >= e["tl_stres_kur_20g"],
+          # 1 Ara: Türkiye dolar borç risk primi (CDS yerine) 20 iş gününde ≥ +75 bp
+          "risk_primi_artisi": bool((R.get("risk_primi") or {}).get("alarm"))}
     tl_n = sum(tl.values())
     a10 = kg("abd_10y", "aylik_degisim_pct")
     fed_gevseme = a10 is not None and a10 <= e["fed_gevseme_abd10y_aylik"]
@@ -2719,6 +2845,10 @@ def firsat_radari(R):
             koy("tahvil", f"tahvil_cik_{kod}", "AZALT/ÇIK", f"{kod}: faiz sabit kalırsa 3 ayda para piyasasının {f0} puan gerisinde (kalibre model)",
                 {"fark_3a_faiz_sabit": f0, "kalibre": kal, "basabas": (v.get("senaryo") or {}).get("basabas_verim_degisimi_puan")},
                 f"{kod}'u satıp para piyasasına dönmeyi değerlendir")
+        elif kod not in TAHVIL and kal and f0 >= e["tahvil_gir_fark_3a"] and tl_n:
+            # 1 Ara: TL stresi varken TL tahvil fonuna giriş önerilmez (faiz artırımı riski) — yalnızca not
+            HEALTH.setdefault("firsat_tahvil_tl_stres", "NOT: TL stresi var — tahvil fonu giriş sinyalleri bastırıldı:")
+            HEALTH["firsat_tahvil_tl_stres"] += f" {kod} (+{f0})"
         elif kod not in TAHVIL and kal and f0 >= e["tahvil_gir_fark_3a"]:
             koy("tahvil", f"tahvil_gir_{kod}", "AL/ARTIR", f"{kod}: faiz sabit kalsa bile 3 ayda para piyasasını {f0} puan geçiyor (kalibre model)",
                 {"fark_3a_faiz_sabit": f0}, f"{kod} künyesini incele; kademeli giriş değerlendir")
@@ -3099,6 +3229,8 @@ def main():
 
     R["usdt_prim"] = safe("usdt_prim_hesap", lambda: usdt_prim(R))      # 30 Eki
     R["gram_altin_canli"] = safe("gram_altin_canli", lambda: gram_altin_canli(R))   # 5 Kas (hata #29)
+    if is_gunu(NOW.date()):
+        R["risk_primi"] = safe("risk_primi", lambda: risk_primi_guvenli(R))            # 1 Ara (CDS yerine)
 
     # ---- TETİKLER ----
     T = {}
