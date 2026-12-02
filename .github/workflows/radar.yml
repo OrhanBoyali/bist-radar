@@ -31,7 +31,13 @@ jobs:
         with:
           python-version: "3.11"
       # 3 Eki: borsapy sürümü SABİT. Yeni sürüm testlerden geçirilip bilinçli olarak yükseltilir.
-      - run: pip install "borsapy==0.11.0" yfinance pandas requests
+      # 2 Ara: borsapy'nin istediği tradingview-screener PyPI'dan kaldırıldı → kurulum 3 sn'de düşüyordu.
+      # borsapy bağımlılıksız (--no-deps) kurulur, radarın gerçekten kullandığı paketler ayrıca kurulur.
+      # (openai, pymupdf4llm, typer, rich, pydantic: borsapy'nin radarın kullanmadığı kısımları için, gerekmez.)
+      - run: |
+          pip install --no-deps "borsapy==0.11.0"
+          pip install yfinance pandas requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl
+          python -c "import sys, types; sys.modules.setdefault('tradingview_screener', types.SimpleNamespace(Query=None, col=None)); import borsapy; print('borsapy açıldı')"
       - run: python bist_radar.py
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
