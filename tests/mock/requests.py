@@ -110,3 +110,18 @@ def get(url, params=None, headers=None, timeout=20):
                            "return_1y": 0.47, "aum": aum, "investor_count": 9970, "trading_status": durum,
                            "management_company": "Test Portföy"},
                   "portfolio": _portfoy(code)})
+
+
+def post(url, json=None, headers=None, timeout=20):
+    """2 Ara: TradingView tarama adresi sahtesi. Gerçek biçim: {"totalCount": n, "data": [{"s": "BIST:THYAO", "d": [ad, değişim]}]}.
+    580 hisse, %60'ı +1, kalanı −0,5; araya üye olmayan ve borsa dışı satırlar karışık."""
+    import os
+    if "scanner.tradingview.com" not in url:
+        raise ValueError(f"sahte post: bilinmeyen adres {url}")
+    if os.environ.get("RADAR_MOCK_TV_HATA"):
+        raise ConnectionError("HTTPSConnectionPool(host='scanner.tradingview.com', port=443): Max retries exceeded")
+    n = 580
+    data = [{"s": f"BIST:H{i}", "d": [f"H{i}", 1.0 if i < int(n * 0.6) else -0.5]} for i in range(n)]
+    data += [{"s": "BIST:DIGER1", "d": ["DIGER1", 3.0]}, {"s": "OTC:H1", "d": ["H1", 9.0]},
+             {"s": "BIST:H0V", "d": ["H0V", None]}]
+    return _Resp({"totalCount": len(data), "data": data})
