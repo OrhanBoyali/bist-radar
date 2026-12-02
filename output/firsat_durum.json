@@ -3,30 +3,36 @@
   "sinyal": "TL stresi var — altın sigortasını büyütme zamanı",
   "yon": "AL/ARTIR",
   "ilk": "2026-11-26",
-  "son": "2026-12-01"
+  "son": "2026-12-02"
  },
  "altin_basamak_1": {
-  "sinyal": "Gram altın zirveden %-21.49 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+  "sinyal": "Gram altın zirveden %-21.57 — 1. alım basamağı (≤%-18): hedef altın payı %20",
   "yon": "AL/ARTIR",
   "ilk": "2026-11-19",
-  "son": "2026-12-01"
+  "son": "2026-12-02"
+ },
+ "mevduat_teklif": {
+  "sinyal": "TL mevduat ortalaması (brüt %38.0) para piyasasını (brüt ~%34.07) 3.9 puan geçiyor ve bu kalıcı",
+  "yon": "DEĞERLENDİR",
+  "ilk": "2026-12-02",
+  "son": "2026-12-02"
  },
  "ppf_reel": {
   "sinyal": "Para piyasası enflasyonu yeterince geçmiyor: {'YLB': 'ACIL', 'ZBJ': 'ACIL', 'BGP': 'ACIL'}",
   "yon": "DEĞERLENDİR",
   "ilk": "2026-11-03",
-  "son": "2026-12-01"
+  "son": "2026-12-02"
  },
- "tahvil_gir_TDG": {
-  "sinyal": "TDG: faiz sabit kalsa bile 3 ayda para piyasasını 4.74 puan geçiyor (kalibre model)",
-  "yon": "AL/ARTIR",
-  "ilk": "2026-11-26",
-  "son": "2026-12-01"
- },
- "tahvil_gir_YFV": {
-  "sinyal": "YFV: faiz sabit kalsa bile 3 ayda para piyasasını 3.07 puan geçiyor (kalibre model)",
-  "yon": "AL/ARTIR",
-  "ilk": "2026-11-26",
-  "son": "2026-12-01"
+ "_kalkan": {
+  "tahvil_gir_TDG": {
+   "sinyal": "TDG: faiz sabit kalsa bile 3 ayda para piyasasını 4.74 puan geçiyor (kalibre model)",
+   "yon": "AL/ARTIR",
+   "kalkti": "2026-12-02"
+  },
+  "tahvil_gir_YFV": {
+   "sinyal": "YFV: faiz sabit kalsa bile 3 ayda para piyasasını 3.07 puan geçiyor (kalibre model)",
+   "yon": "AL/ARTIR",
+   "kalkti": "2026-12-02"
+  }
  }
 }
