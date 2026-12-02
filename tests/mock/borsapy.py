@@ -41,7 +41,7 @@ class Index:
             return df
         return _ohlc(seed=hash(self.s) % 100)
     @property
-    def component_symbols(self): return [f"H{i}" for i in range(30)]
+    def component_symbols(self): return [f"H{i}" for i in range(580 if self.s == "XUTUM" else 30)]   # 2 Ara: XUTUM ~580 üye
 class Screener:
     """15 Eki: İş Yatırım tarama ekranı sahtesi — gerçek: add_filter(criteria, min, max, required), run() → criteria_<id> sütunları."""
     def __init__(self): self._f = []
