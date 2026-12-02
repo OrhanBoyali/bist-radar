@@ -171,6 +171,21 @@ def haftalik_kapanis_birim():
     env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-10-26 11:17")
     return subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp()).stdout.split()
 
+def tv_paket_birim():
+    """2 Ara: tradingview-screener PyPI'dan kalktı. borsapy açılırken onu ister; paket yoksa radar yerine boş modül koyar,
+    borsapy yine açılır, paketin sınıfları kullanılınca anlaşılır bir hata verir."""
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, "borsapy"))
+    with open(os.path.join(d, "borsapy", "__init__.py"), "w") as f:
+        f.write("from tradingview_screener import Query, col\n")      # gerçek borsapy 0.11.0 gibi: açılışta ister
+    kod = ("import bist_radar as br\n"
+           "from tradingview_screener import Query\n"
+           "try:\n    Query(); q='calisti'\nexcept ImportError: q='ImportError'\n"
+           "print(br.HEALTH['borsapy_import'], br.TV_PAKET, br.bp is not None, q)")
+    env = dict(os.environ, PYTHONPATH=d + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-02 08:17")
+    r = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp())
+    return r.stdout.split()
+
 def abd_seans_birim():
     """5 Kas (hata #29): ABD verisi NY seansı açıkken kısmi sayılır (yaz/kış saati dahil); zoneinfo yoksa yedek kural aynı sonucu verir."""
     vakalar = [("2026-11-05 18:52", "2026-11-05"),   # NY 10:52 (EST) seans içi → kısmi
@@ -256,6 +271,34 @@ print(json.dumps([a["kod"] for a in br.tahvil_adaylari(df, k, set())["adaylar"]]
         return json.loads(out.strip().splitlines()[-1])
     except Exception:
         return ["HATA", out[-200:]]
+
+def risk_primi_bekleme_birim():
+    """2 Ara: Ziraat hata verince 3 saat yeniden denenmez (her istek 30 sn → çalışmayı uzatmasın)."""
+    kod = r"""
+import json, pandas as pd, bist_radar as br
+idx = pd.bdate_range(end="2026-12-01", periods=40)
+br._SERI["Y:abd_5y"] = pd.DataFrame({"Close": [4.0] * len(idx)}, index=idx)
+say = [0]
+_eski = br.bp.eurobonds
+def _say(*a, **k):
+    say[0] += 1
+    return _eski(*a, **k)
+br.bp.eurobonds = _say
+m = []
+for _ in range(2):
+    try:
+        br.risk_primi(br.R if hasattr(br, "R") else {})
+        m.append("OK")
+    except Exception as e:
+        m.append(str(e)[:80])
+print(json.dumps({"say": say[0], "m": m}, ensure_ascii=False))
+"""
+    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-02 08:17", RADAR_MOCK_EUROBOND_HATA="1")
+    out = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp()).stdout
+    try:
+        return json.loads(out.strip().splitlines()[-1])
+    except Exception:
+        return {"hata": out[-300:]}
 
 def sozlesme_kontrol():
     """9 Eki (hata #22): Sahte kütüphane gerçeğinden farklıysa testler geçer ama canlı kırılır.
@@ -446,8 +489,12 @@ def main():
     d_rpa = calistir(ek_env={"RADAR_MOCK_RISK_PRIMI_ARTIS": "1"})
     d_rph = calistir(ek_env={"RADAR_MOCK_EUROBOND_HATA": "1"})
     _tad = tahvil_aday_birim()
+    _rpb = risk_primi_bekleme_birim()
     # 5 Kas (hata #29): canlı gram altın + ABD seans içi işareti
     _abd = abd_seans_birim()
+    # 2 Ara: tradingview-screener kalktı → boş modül + genişlik doğrudan TradingView'dan
+    _tvp = tv_paket_birim()
+    d_tv_hata = calistir(ek_env={"RADAR_MOCK_TV_HATA": "1"})
     _gram = gram_canli_birim()
     d_ons = calistir(ek_env={"RADAR_MOCK_ONS_SICRAMA": "1"})
     d_ons_bozuk = calistir(ek_env={"RADAR_MOCK_ONS_BOZUK": "1"})
@@ -513,6 +560,12 @@ def main():
         (T.get("dolar_makasi_puan") is not None,                    "Dolar makası hesaplanır"),
         (bool(d.get("fon_akis")) and "YLB" in d["fon_akis"],        "Fon büyüklük/yatırımcı kaydı tutulur"),
         (d["genislik"].get("hisse_sayisi", 0) >= 100,               "Tüm piyasa genişliği tek taramayla gelir"),
+        (str(d["genislik"].get("kaynak", "")).startswith("TradingView tarama") and d["genislik"].get("hisse_sayisi") == 580
+         and d["genislik"].get("yukselen_orani_pct") == 60.0,     "Genişlik doğrudan TradingView'dan, sadece endeks üyeleriyle (580 hisse, %60)"),
+        ((d.get("genislik_bist30") or {}).get("hisse_sayisi") == 30,  "BIST 30 genişliği de aynı yoldan gelir (30 üye)"),
+        (_tvp == ["OK", "False", "True", "ImportError"],          "tradingview-screener yoksa borsapy yine açılır (boş modül), paket kullanılırsa anlaşılır hata"),
+        ("hata" in d_tv_hata["genislik"] and "genislik_tum_piyasa" in d_tv_hata["saglik"].get("hatali_moduller", {}),
+                                                                    "TradingView taraması düşerse genişlik 'alınamadı' olur ve sağlıkta görünür"),
         (T.get("reel_getiri_yontem", "").startswith("NET"),         "Reel getiri NET (stopaj sonrası) hesaplanır"),
         ("TIE" not in T.get("reel_getiri", {}),                     "Reel getiri sadece cephane fonlarına uygulanır"),
         # --- 7 Eki tahvil altyapısı: faiz duyarlılığı, senaryo, verim geçmişi ---
@@ -733,6 +786,8 @@ def main():
          and str(d_rph["saglik"]["hatali_moduller"].get("risk_primi_kaynak", "")).startswith("NOT")
          and not any(k.startswith("risk_primi") for k in d_rph["saglik"].get("issue_tetikleyen", [])),
                                                                     "Risk primi: Ziraat'e erişilemezse not düşer, bildirim açmaz (açık issue diğer sorunları gizlemesin)"),
+        (_rpb.get("say") == 1 and "erişilemedi" in (_rpb.get("m") or ["", ""])[0] and "beklemede" in (_rpb.get("m") or ["", ""])[1],
+                                                                    "Risk primi: Ziraat hata verince sonraki çalışmalar 3 saat ağa çıkmaz (çalışma süresi uzamasın)"),
         (_tad == ["TLX"],                                           "Tahvil adayları: döviz/yabancı fonlar ve özel sektör payı %10'u aşanlar modele girmez (TDG/YFV vakası)"),
         # --- 9 Kas: Brent çapraz kontrolü (borsapy bir gün geride) ---
         ("brent_kaynak_celiskisi" not in d_brent_gunici["saglik"]["hatali_moduller"]
