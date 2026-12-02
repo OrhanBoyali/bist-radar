@@ -311,6 +311,21 @@ def sonraki_is_gunu(d):
         d += timedelta(days=1)
     return d
 
+# 2 Ara: borsapy'nin bağımlılığı tradingview-screener PyPI'dan kaldırıldı (kurulum her çalışmada düştü).
+# borsapy artık --no-deps kuruluyor; bu paket yoksa yerine "boş" bir modül konur ki borsapy açılabilsin.
+# O paketi kullanan tek şey bp.scan'di; genişlik taraması aşağıda (breadth_scan) TradingView'a doğrudan soruyor.
+try:
+    import tradingview_screener  # noqa: F401
+    TV_PAKET = True
+except Exception:
+    import sys as _sys, types as _types
+    _tv = _types.ModuleType("tradingview_screener")
+    class _TVYok:
+        def __init__(self, *a, **k):
+            raise ImportError("tradingview-screener kurulu değil (PyPI'dan kaldırıldı)")
+    _tv.Query = _tv.col = _TVYok
+    _sys.modules["tradingview_screener"] = _tv
+    TV_PAKET = False
 try:
     import borsapy as bp
     HEALTH["borsapy_import"] = "OK"
@@ -591,14 +606,53 @@ def breadth_and_foreign():
             "yukselen_orani_pct": round(up / n * 100, 1) if n else None,
             "alinamayan": fails, "detay": detail}, foreign
 
+TV_TARAMA_URL = "https://scanner.tradingview.com/turkey/scan"
+
+def _tv_gunluk_degisim(index_code):
+    """2 Ara: TradingView'ın herkese açık tarama adresinden Borsa İstanbul hisselerinin bugünkü % değişimi,
+    endeksin üyeleriyle süzülmüş olarak (pandas Series, indeks = hisse kodu)."""
+    import requests
+    uyeler = set(bp.Index(index_code).component_symbols)
+    if not uyeler:
+        raise ValueError(f"{index_code} üye listesi boş")
+    govde = {"markets": ["turkey"], "symbols": {"query": {"types": []}, "tickers": []},
+             "options": {"lang": "en"}, "columns": ["name", "change"],
+             "filter": [{"left": "type", "operation": "in_range", "right": ["stock", "fund", "dr"]}],
+             "sort": {"sortBy": "name", "sortOrder": "asc"}, "range": [0, 3000]}
+    r = requests.post(TV_TARAMA_URL, json=govde, timeout=20,
+                      headers={"User-Agent": _UA, "Origin": "https://www.tradingview.com",
+                               "Referer": "https://www.tradingview.com/"})
+    r.raise_for_status()
+    out = {}
+    for satir in (r.json() or {}).get("data") or []:
+        s, d = str(satir.get("s", "")), satir.get("d") or []
+        kod = s.split(":")[-1]
+        if not s.startswith("BIST:") or kod not in uyeler or len(d) < 2:
+            continue
+        v = d[1]
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and abs(v) < 50:
+            out[kod] = float(v)
+    return pd.Series(out, dtype=float)
+
 def breadth_scan(index_code="XUTUM", min_rows=100):
-    """Tek sorguda genişlik. XUTUM = ordu (tüm piyasa), XU030 = generaller."""
-    df = bp.scan(index_code, "change_percent > -100", limit=800)
-    col = next((c for c in df.columns if "change" in str(c).lower()), None)
-    if col is None or len(df) < min_rows:
-        raise ValueError(f"tarama eksik: {len(df)} satır, sütunlar {list(df.columns)[:6]}")
-    ch = pd.to_numeric(df[col], errors="coerce").dropna()
-    return {"kaynak": f"borsapy scan ({index_code})", "hisse_sayisi": int(len(ch)),
+    """Tek sorguda genişlik. XUTUM = ordu (tüm piyasa), XU030 = generaller.
+    2 Ara: bp.scan'in dayandığı paket kaldırıldı → TradingView tarama adresine doğrudan soruluyor
+    (borsapy'nin yaptığının aynısı: Türkiye piyasası, günlük değişim, endeks üyeleriyle süzme).
+    Paket bir gün geri gelirse eski yol yedek olarak duruyor."""
+    kaynak = f"TradingView tarama ({index_code})"
+    try:
+        ch = _tv_gunluk_degisim(index_code)
+    except Exception as e:
+        if not TV_PAKET:
+            raise
+        df = bp.scan(index_code, "change_percent > -100", limit=800)
+        col = next((c for c in df.columns if "change" in str(c).lower()), None)
+        if col is None:
+            raise ValueError(f"doğrudan tarama: {str(e)[:120]}; borsapy scan: sütun yok") from None
+        ch, kaynak = pd.to_numeric(df[col], errors="coerce").dropna(), f"borsapy scan ({index_code})"
+    if len(ch) < min_rows:
+        raise ValueError(f"tarama eksik: {len(ch)} hisse (en az {min_rows} bekleniyordu)")
+    return {"kaynak": kaynak, "hisse_sayisi": int(len(ch)),
             "yukselen": int((ch > 0).sum()), "dusen": int((ch < 0).sum()),
             "tabana_kilitli": int((ch <= -9.5).sum()), "tavana_kilitli": int((ch >= 9.5).sum()),
             "yukselen_orani_pct": round(float((ch > 0).mean() * 100), 1),
@@ -2481,7 +2535,7 @@ def _usdt_paribu():
 # − ABD 5 yıllık faizi (Yahoo ^FVX). Seviyesi CDS'ten birkaç on baz puan farklı olabilir; yönü ve hızı aynıdır.
 RISK_PRIMI_FILE = "output/risk_primi_gecmis.json"
 RISK_PRIMI_ESIK = {"artis_20g_bp": 75.0, "hedef_vade_yil": 5.0, "vade_min_yil": 3.5, "vade_max_yil": 6.5, "isin_sayisi": 3,
-                   "yenile_saat": 6.0}
+                   "yenile_saat": 6.0, "hata_bekle_saat": 3.0, "butce_payi": 0.6}
 
 def _cds_investing():
     """Gerçek 5 yıllık CDS — en iyi gayret (investing.com çoğu zaman otomatik erişimi engeller; hata bildirim açmaz)."""
@@ -2530,38 +2584,55 @@ def risk_primi(R):
     except Exception:
         taze = False
     isinler = gec.get("isin") or []
+    # 2 Ara: Ziraat yanıt vermezse her istek 30 sn bekler (~75 istek) → çalışmayı uzatmasın: hata sonrası 3 saat bekle,
+    # süre bütçesinin %60'ı dolduysa ağa hiç çıkma (seri varsa eldekiyle devam)
     if not taze:
-        tablo = bp.eurobonds(currency="USD")
-        if tablo is None or len(tablo) == 0:
-            raise RuntimeError("Ziraat eurobond tablosu boş")
-        t = tablo.copy()
-        t["yil"] = pd.to_numeric(t["days_to_maturity"], errors="coerce") / 365.25
-        t = t[(t["yil"] >= e["vade_min_yil"]) & (t["yil"] <= e["vade_max_yil"])]
-        if len(t) == 0:
-            raise RuntimeError("3,5–6,5 yıl vadeli dolar eurobond bulunamadı")
-        t["uzak"] = (t["yil"] - e["hedef_vade_yil"]).abs()
-        yeni = list(t.sort_values("uzak")["isin"].head(int(e["isin_sayisi"])))
-        if sorted(yeni) != sorted(isinler):            # sepet değişti → seri yeniden kurulur
-            isinler, seri = yeni, {}
-        bas = (min(datetime.strptime(max(seri), "%Y-%m-%d").date() - timedelta(days=4), NOW.date())
-               if seri else NOW.date() - timedelta(days=35))
-        gun = {}
-        for i in isinler:
-            h = bp.Eurobond(i).history(start=bas.strftime("%Y-%m-%d"))
-            for d, x in h.iterrows():
-                ys = [float(v) for v in (x.get("bid_yield"), x.get("ask_yield")) if v is not None and pd.notna(v) and float(v) > 0]
-                if ys:
-                    gun.setdefault(pd.Timestamp(d).strftime("%Y-%m-%d"), []).append(sum(ys) / len(ys))
-        for d, ys in gun.items():
-            tr5 = float(np.median(ys))
-            u = us_g[us_g.index <= pd.Timestamp(d)]
-            if not len(u) or not 2.0 <= tr5 <= 25.0:
-                continue
-            us5 = float(u.iloc[-1])
-            if not 0.0 <= us5 <= 10.0:
-                continue
-            seri[d] = {"tr5": round(tr5, 3), "us5": round(us5, 3), "prim_bp": round((tr5 - us5) * 100, 1), "n": len(ys)}
-        son_cekim = NOW.isoformat()
+        try:
+            bekle = gec.get("son_hata") and (NOW - datetime.fromisoformat(gec["son_hata"])).total_seconds() < e["hata_bekle_saat"] * 3600
+        except Exception:
+            bekle = False
+        if bekle or gecen_dk() > SURE_BUTCE_DK * e["butce_payi"]:
+            if not seri:
+                raise RuntimeError("Ziraat: " + (f"son deneme başarısız ({gec.get('son_hata', '')[:16]}), {e['hata_bekle_saat']:g} saat beklemede"
+                                                if bekle else "süre bütçesi dolu, bu çalışmada denenmedi"))
+            taze = True
+    if not taze:
+      try:
+          tablo = bp.eurobonds(currency="USD")
+          if tablo is None or len(tablo) == 0:
+              raise RuntimeError("Ziraat eurobond tablosu boş")
+          t = tablo.copy()
+          t["yil"] = pd.to_numeric(t["days_to_maturity"], errors="coerce") / 365.25
+          t = t[(t["yil"] >= e["vade_min_yil"]) & (t["yil"] <= e["vade_max_yil"])]
+          if len(t) == 0:
+              raise RuntimeError("3,5–6,5 yıl vadeli dolar eurobond bulunamadı")
+          t["uzak"] = (t["yil"] - e["hedef_vade_yil"]).abs()
+          yeni = list(t.sort_values("uzak")["isin"].head(int(e["isin_sayisi"])))
+          if sorted(yeni) != sorted(isinler):            # sepet değişti → seri yeniden kurulur
+              isinler, seri = yeni, {}
+          bas = (min(datetime.strptime(max(seri), "%Y-%m-%d").date() - timedelta(days=4), NOW.date())
+                 if seri else NOW.date() - timedelta(days=35))
+          gun = {}
+          for i in isinler:
+              h = bp.Eurobond(i).history(start=bas.strftime("%Y-%m-%d"))
+              for d, x in h.iterrows():
+                  ys = [float(v) for v in (x.get("bid_yield"), x.get("ask_yield")) if v is not None and pd.notna(v) and float(v) > 0]
+                  if ys:
+                      gun.setdefault(pd.Timestamp(d).strftime("%Y-%m-%d"), []).append(sum(ys) / len(ys))
+          for d, ys in gun.items():
+              tr5 = float(np.median(ys))
+              u = us_g[us_g.index <= pd.Timestamp(d)]
+              if not len(u) or not 2.0 <= tr5 <= 25.0:
+                  continue
+              us5 = float(u.iloc[-1])
+              if not 0.0 <= us5 <= 10.0:
+                  continue
+              seri[d] = {"tr5": round(tr5, 3), "us5": round(us5, 3), "prim_bp": round((tr5 - us5) * 100, 1), "n": len(ys)}
+          son_cekim = NOW.isoformat()
+      except Exception:
+        os.makedirs("output", exist_ok=True)
+        json.dump({**gec, "son_hata": NOW.isoformat()}, open(RISK_PRIMI_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+        raise
     if not seri:
         raise RuntimeError("risk primi serisi oluşturulamadı")
     gunler = sorted(seri)[-260:]
