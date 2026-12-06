@@ -209,6 +209,31 @@ def abd_seans_birim():
                                     timeout=60, cwd=tempfile.mkdtemp()).stdout.split())
     return sonuc
 
+def ders_birim():
+    """6 Ara (tahmin turu dersleri): mevsimsel reel ölçü, beklenen fon getirisi, TL stresi sonrası bekleme."""
+    kod = r"""
+import json, bist_radar as br
+o = {}
+o["ocak"] = br.reel_durum(2.8, 8.9, 3.58, 5.6)
+o["kotu"] = br.reel_durum(2.0, 6.0, 2.5, 7.5)
+o["eski"] = br.reel_durum(2.8, None, 1.11, None)
+o["bek"] = [br.beklenen_ppf(39, 36), br.beklenen_ppf(None, 36), br.beklenen_ppf(39, None)]
+d, b1 = br.stres_sonrasi(1, None, "2026-12-07")
+d2, b2 = br.stres_sonrasi(0, d, "2026-12-20")
+d3, b3 = br.stres_sonrasi(0, d2, "2027-01-04")
+d4, b4 = br.stres_sonrasi(0, d3, "2027-03-10")
+d5, b5 = br.stres_sonrasi(1, d2, "2027-01-10")
+d6, b6 = br.stres_sonrasi(0, None, "2027-01-10")
+o["stres"] = [b1, b2, b3, b4, b5, b6, d5.get("stres_baslangic"), d3.get("son_stres_tarihi")]
+print(json.dumps(o))
+"""
+    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-07 10:17")
+    r = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp())
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:
+        return {"hata": (r.stderr or r.stdout)[-600:]}
+
 def borsa_refleks_birim():
     """5 Ara: borsa planı refleksi saf hesabı — kapalı/açık, tohum, adım, kapanış tarihi şartı, taban, asla yükselmez,
     ulaşılmış hedef, iz süren korumanın yükselmesi, başlangıç değişince sıfırlanma, toplu (kaçırılmış) adımlar."""
@@ -530,6 +555,10 @@ def main():
     _rf_dosya = json.load(open(os.path.join(EVREN["son"], "output", "borsa_refleks.json"), encoding="utf-8"))
     d_refleks_bozuk = calistir(kok={"ayarlar.json": _plan(refleks={"aktif": "evet", "baslangic": "2026-12-07"})})
     _rfb = borsa_refleks_birim()
+    _ders = ders_birim()
+    # 6 Ara: mevduat sinyali beklenen fon getirisini de geçmeli — mock AOFM ~%37 → beklenen ~%36,3
+    d_mev_yuksek = calistir(kok={"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 45.0, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)})
+    d_mev_sinir = calistir(kok={"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 38.5, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)})
     # 24 Eki (kullanıcı kararı A): koruma kuralına "panik haftası" istisnası
     _kor = _plan(koruma={"seviye": 12000})
     d_kor_ertele = calistir(kok={"ayarlar.json": _kor}, ek_env={"RADAR_MOCK_HAFTA_PANIK": "1"})
@@ -738,6 +767,30 @@ def main():
          and ((d_plan["tetikler"].get("borsa_plani") or {}).get("panik_dibi") or {}).get("durum") == "YOK",
                                                                     "Panik dibi: sert düşüş + yüksek hacim + ertesi gün dönüş → alarm; normal günde alarm yok"),
         # 5 Ara: borsa planı refleksi (kullanıcı kararı: hedef zamanla iner + iz süren koruma)
+        # 6 Ara: tahmin turu dersleri
+        (_ders.get("ocak", {}).get("durum") == "OK" and _ders.get("ocak", {}).get("reel_net_pct", 0) < 0
+         and _ders.get("ocak", {}).get("karar_olcusu", "").startswith("90"),
+                                                                    "Ocak zammı: 30 günlük ölçü eksi gösterse de karar 90 gün / 3 ay TÜFE ile verilir (boşuna alarm yok)"),
+        (_ders.get("kotu", {}).get("durum") == "ACIL",              "Gerçekten zayıf fon getirisi 90 günlük ölçüyle de ACİL olur"),
+        (_ders.get("eski", {}).get("durum") == "OK" and _ders.get("eski", {}).get("karar_olcusu", "").startswith("30"),
+                                                                    "90 gün verisi yoksa eski 30 gün ölçüsüne düşer ve bunu yazar"),
+        (_ders.get("bek") == [37.1, None, 38.3],                    "Beklenen fon getirisi = 0,6×AOFM + 0,4×AOFM(30g önce) − 0,7 (eksik veride güvenli)"),
+        ([b.get("durum") for b in (_ders.get("stres") or [{}] * 6)[:6]] == ["STRES", "BEKLE", "INDIR", "YOK", "STRES", "YOK"]
+         and (_ders.get("stres") or [None] * 8)[1].get("kalan_gun") == 15 and (_ders.get("stres") or [None] * 8)[6] == "2027-01-10"
+         and (_ders.get("stres") or [None] * 8)[7] == "2026-12-07",
+                                                                    "TL stresi bitince 28 gün beklenir, sonra 'indir' sinyali; 90 gün sonra düşer; yeniden stres sayacı sıfırlar"),
+        ((lambda v: v.get("ppf_beklenen_yillik") is not None and "fark_beklenen" in v)
+         ((d_mev_yuksek["tetikler"].get("firsat_radari") or {}).get("varliklar", {}).get("mevduat", {}).get("bekle", {}))
+         and any(x.get("anahtar") == "mevduat_teklif" and "beklenen" in x.get("sinyal", "")
+                 for x in (d_mev_yuksek["tetikler"].get("firsat_radari") or {}).get("varliklar", {}).get("mevduat", {}).get("sinyaller", [])),
+                                                                    "Yüksek teklif (%45) hem geçmiş hem beklenen fon getirisini 3 puan geçince mevduat sinyali çıkar"),
+        (not any(x.get("anahtar") == "mevduat_teklif"
+                 for x in (d_mev_sinir["tetikler"].get("firsat_radari") or {}).get("varliklar", {}).get("mevduat", {}).get("sinyaller", [])),
+                                                                    "Sınırdaki teklif (%38,5) beklenen fon getirisini 3 puan geçmiyorsa mevduat sinyali çıkmaz"),
+        (all("karar_olcusu" in v for v in d["tetikler"].get("reel_getiri", {}).values()) and d["tetikler"].get("tufe_3ay") is not None,
+                                                                    "Radar 3 aylık TÜFE'yi ve her fon için hangi ölçüyle karar verdiğini yazar"),
+        ((d["tetikler"].get("firsat_radari") or {}).get("ortak", {}).get("tl_stres", {}).get("sonrasi", {}).get("durum") in ("STRES", "YOK"),
+                                                                    "TL stresi sonrası durumu rapora girer"),
         (_rfb.get("kapali") == [{"azalt1": 12200, "azalt2": 12600, "plan1": 14000, "koruma": 10500}, None, []],
                                                                     "Refleks kapalıyken (aktif=false) kurallar eski sabit seviyelerinde kalır, iz koruma eklenmez"),
         (_rfb.get("tohum") == [{"azalt1": 12200, "azalt2": 12600, "plan1": 14000, "koruma": 10500, "iz_koruma": 10160.0}, "2027-01-18", 10922.0, []],
@@ -756,7 +809,7 @@ def main():
         (_rfb.get("toplu") == [2, 11490.0, "2027-04-12"],           "Kaçırılmış adımlar sırayla uygulanır (radar günlerce çalışmasa da takvim kaymaz)"),
         (_rfb.get("iz_yapildi") == [True],                          "İz koruma satışı yapıldı işaretlenince kural susar"),
         ((lambda bp_: (lambda kr: "iz_koruma" in kr and bp_.get("haftalik_kapanis") is not None
-                       and kr["iz_koruma"]["seviye"] == round(bp_["haftalik_kapanis"] * 0.93 / 10) * 10
+                       and kr["iz_koruma"]["seviye"] == round(bp_["haftalik_kapanis"] * (1 - float(_rf_gercek.get("iz_koruma_pct", 7.0)) / 100) / 10) * 10
                        and kr["iz_koruma"]["durum"] == "BEKLİYOR")({k["ad"]: k for k in bp_.get("kurallar") or []})
           )(d_refleks["tetikler"].get("borsa_plani") or {})
          and _rf_dosya.get("baslangic") == "2026-12-07" and _rf_dosya.get("en_yuksek_haftalik") is not None
