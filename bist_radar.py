@@ -233,7 +233,14 @@ def ayarlari_yukle():
             and num(k.get("seviye"), 1000, 100000) and isinstance(k.get("islem"), str)
             and isinstance(k.get("gerceklesti", False), bool) for k in v["kurallar"])
             and (v.get("zaman_duragi") is None or (isinstance(v["zaman_duragi"], dict) and isinstance(v["zaman_duragi"].get("tarih"), str)
-                                                   and len(v["zaman_duragi"]["tarih"]) == 10)),
+                                                   and len(v["zaman_duragi"]["tarih"]) == 10))
+            # 5 Ara: refleks (isteğe bağlı) — aktif bool, başlangıç tarihi, makul adım/oran/yüzde
+            and (v.get("refleks") is None or (isinstance(v["refleks"], dict) and isinstance(v["refleks"].get("aktif"), bool)
+                 and isinstance(v["refleks"].get("baslangic"), str) and len(v["refleks"]["baslangic"]) == 10
+                 and num(v["refleks"].get("hedef_adim_gun", 42), 7, 365) and num(v["refleks"].get("hedef_adim_oran", 0.34), 0.05, 0.9)
+                 and num(v["refleks"].get("hedef_taban_pct", 3), 0, 20) and num(v["refleks"].get("iz_koruma_pct", 7), 1, 30)
+                 and isinstance(v["refleks"].get("iz_koruma", {}), dict)
+                 and isinstance((v["refleks"].get("iz_koruma") or {}).get("gerceklesti", False), bool))),
         "panik_dibi": lambda v: isinstance(v, dict) and num(v.get("dusus_pct"), -20, 0) and num(v.get("hacim_kat"), 1, 10)
                                 and num(v.get("donus_pct"), 0, 20) and num(v.get("taban_min", 0), 0, 1000),
         "ozel_tahvil_esik": lambda v: isinstance(v, dict) and all(num(v.get(n, 1), 0.1, 100) for n in ("pay_pct", "artis_puan")),   # 20 Eki
@@ -3006,6 +3013,65 @@ def agir_slot():
 
 
 PANIK_VARSAYILAN = {"dusus_pct": -3.0, "hacim_kat": 1.8, "donus_pct": 1.5, "taban_min": 40}
+BORSA_REFLEKS_FILE = "output/borsa_refleks.json"
+REFLEKS_VARSAYILAN = {"hedef_adim_gun": 42, "hedef_adim_oran": 1 / 3, "hedef_taban_pct": 3.0, "iz_koruma_pct": 7.0,
+                      "iz_koruma_islem": "kalan TIE'nin tamamını sat (iz süren koruma)"}
+
+def borsa_refleks(plan, durum, kap, kap_t, hk, hk_t, bugun):
+    """5 Ara (kullanıcı kararı: hedef zamanla iner + iz süren koruma). Saf hesap: dosya/ağ yok.
+    - Hedef adımı: 'baslangic'tan her 'hedef_adim_gun' günde bir, ulaşılmamış satış hedefleri o günkü kapanışa olan
+      mesafenin 'hedef_adim_oran'ı kadar iner; hedef asla kapanışın %'hedef_taban_pct' üstünden aşağı inmez, asla yükselmez.
+    - İz süren koruma: başlangıçtan beri görülen en yüksek haftalık kapanışın %'iz_koruma_pct' altı (haftalık kapanış altı kuralı).
+    Dönüş: (etkin kurallar listesi, yeni durum, notlar)."""
+    rf = plan.get("refleks") or {}
+    kurallar = [dict(k) for k in (plan.get("kurallar") or [])]
+    if not rf.get("aktif"):
+        return kurallar, durum, []
+    e = {**REFLEKS_VARSAYILAN, **{k: v for k, v in rf.items() if k in REFLEKS_VARSAYILAN}}
+    bas = rf["baslangic"]
+    d = {"baslangic": bas, "adimlar": [], "en_yuksek_haftalik": None, "en_yuksek_tarih": None}
+    if isinstance(durum, dict) and durum.get("baslangic") == bas:      # başlangıç değişirse sıfırdan
+        d.update({k: durum.get(k, d[k]) for k in d})
+    notlar = []
+    # 1) iz süren koruma: başlangıçtan sonra biten haftaların en yüksek kapanışı (ilk çalışmada son biten hafta tohum)
+    if hk is not None and (d["en_yuksek_haftalik"] is None or hk > d["en_yuksek_haftalik"]):
+        d["en_yuksek_haftalik"], d["en_yuksek_tarih"] = float(hk), hk_t
+    # 2) hedef adımları (yalnız tamamlanmış günlük kapanış adım tarihinde/sonrasında ise)
+    t0 = datetime.strptime(bas, "%Y-%m-%d").date()
+    while kap is not None and kap_t:
+        sira = len(d["adimlar"]) + 1
+        adim_t = (t0 + timedelta(days=e["hedef_adim_gun"] * sira)).strftime("%Y-%m-%d")
+        if not (bugun >= adim_t and kap_t >= adim_t):
+            break
+        onceki = d["adimlar"][-1]["seviyeler"] if d["adimlar"] else {}
+        yeni = {}
+        for k in kurallar:
+            if k["tip"] != "gunluk_kapanis_ustu" or k.get("gerceklesti"):
+                continue
+            s0 = float(onceki.get(k["ad"], k["seviye"]))
+            if kap >= s0:                                   # zaten ulaşılmış: kural kendisi tetikler, dokunma
+                yeni[k["ad"]] = s0
+                continue
+            s1 = kap + (s0 - kap) * (1 - e["hedef_adim_oran"])
+            s1 = max(s1, kap * (1 + e["hedef_taban_pct"] / 100))
+            yeni[k["ad"]] = float(round(min(s0, s1) / 10) * 10)
+        d["adimlar"].append({"sira": sira, "tarih": adim_t, "uygulama": kap_t, "kapanis": kap, "seviyeler": yeni})
+        notlar.append(f"{sira}. hedef adımı ({adim_t}, kapanış {kap:,.0f}): "
+                      + ", ".join(f"{a} {onceki.get(a, next(k['seviye'] for k in kurallar if k['ad'] == a)):,.0f}→{v:,.0f}"
+                                  for a, v in yeni.items()))
+    son = d["adimlar"][-1]["seviyeler"] if d["adimlar"] else {}
+    for k in kurallar:
+        if k["ad"] in son:
+            k["seviye_ilk"], k["seviye"] = k["seviye"], son[k["ad"]]
+    if d["en_yuksek_haftalik"] is not None:
+        iz = rf.get("iz_koruma") or {}
+        kurallar.append({"ad": "iz_koruma", "tip": "haftalik_kapanis_alti",
+                         "seviye": float(round(d["en_yuksek_haftalik"] * (1 - e["iz_koruma_pct"] / 100) / 10) * 10),
+                         "islem": iz.get("islem") or e["iz_koruma_islem"], "gerceklesti": bool(iz.get("gerceklesti")),
+                         "dayanak": f"en yüksek haftalık kapanış {d['en_yuksek_haftalik']:,.0f} ({d['en_yuksek_tarih']}) − %{e['iz_koruma_pct']:g}"})
+    sonraki = (t0 + timedelta(days=e["hedef_adim_gun"] * (len(d["adimlar"]) + 1))).strftime("%Y-%m-%d")
+    d["sonraki_adim"] = sonraki
+    return kurallar, d, notlar
 
 def borsa_plani_kontrol(R, T):
     """17 Eki (kullanıcı kararı B): borsa pozisyonu satış/koruma kuralları + panik dibi alarmı.
@@ -3034,7 +3100,26 @@ def borsa_plani_kontrol(R, T):
         return ((x.get("degisim_pct") or 0) <= e["dusus_pct"] and (x.get("hacim_orani") or 0) >= e["hacim_kat"]
                 and (tb is None or tb >= e["taban_min"]))
     sbh = ((b.get("haftalik_kapanis") or {}).get("son_biten_hafta")) or {}
-    for k in plan.get("kurallar") or []:
+    # 5 Ara: refleks (hedef zamanla iner + iz süren koruma); durum dosyada, ayarlar.json'daki ilk seviyeler değişmez
+    kurallar = plan.get("kurallar") or []
+    if (plan.get("refleks") or {}).get("aktif"):
+        durum0 = None
+        if os.path.exists(BORSA_REFLEKS_FILE):
+            try:
+                durum0 = json.load(open(BORSA_REFLEKS_FILE, encoding="utf-8"))
+            except Exception as ex:
+                HEALTH["borsa_refleks_dosya"] = f"NOT: refleks durum dosyası okunamadı ({type(ex).__name__}) → sıfırdan"
+        kurallar, durum1, notlar = borsa_refleks(plan, durum0, kap, son.get("t"), hk, sbh.get("hafta_sonu"),
+                                                 NOW.strftime("%Y-%m-%d"))
+        if durum1 != durum0:
+            os.makedirs("output", exist_ok=True)
+            with open(BORSA_REFLEKS_FILE + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(durum1, f, ensure_ascii=False, indent=1)
+            os.replace(BORSA_REFLEKS_FILE + ".tmp", BORSA_REFLEKS_FILE)
+        for n in notlar:
+            HEALTH[f"borsa_refleks_adim_{n.split('.')[0]}"] = f"NOT: BORSA PLANI refleksi — {n}"
+        out["refleks"] = {"durum": durum1, "notlar": notlar}
+    for k in kurallar:
         ertele = None
         if k.get("gerceklesti"):
             durum = "YAPILDI"
@@ -3060,10 +3145,14 @@ def borsa_plani_kontrol(R, T):
                 ne = "günlük kapanış" if k["tip"] == "gunluk_kapanis_ustu" else "haftalık kapanış"
                 HEALTH[f"borsa_plani_{k['ad']}"] = (f"UYARI: BORSA PLANI — {ne} {ref} {'≥' if k['tip'] == 'gunluk_kapanis_ustu' else '<'} "
                                                     f"{k['seviye']} → {k['islem']}. Emri ilk iş günü 13:30'dan önce ver; "
-                                                    f"yapınca ayarlar.json'da bu kurala \"gerceklesti\": true yaz")
+                                                    + ("yapınca ayarlar.json'da borsa_plani → refleks → iz_koruma altına \"gerceklesti\": true yaz"
+                                                       if k["ad"] == "iz_koruma" else
+                                                       "yapınca ayarlar.json'da bu kurala \"gerceklesti\": true yaz"))
         ref = kap if k["tip"] == "gunluk_kapanis_ustu" else hk
         out["kurallar"].append({"ad": k["ad"], "tip": k["tip"], "seviye": k["seviye"], "islem": k["islem"], "durum": durum,
-                                "uzaklik_pct": pct(k["seviye"], ref) if ref else None, **({"erteleme": ertele} if ertele else {})})
+                                "uzaklik_pct": pct(k["seviye"], ref) if ref else None, **({"erteleme": ertele} if ertele else {}),
+                                **({"seviye_ilk": k["seviye_ilk"]} if "seviye_ilk" in k else {}),
+                                **({"dayanak": k["dayanak"]} if "dayanak" in k else {})})
     zd = plan.get("zaman_duragi") or {}
     if zd.get("tarih") and not zd.get("gerceklesti") and NOW.strftime("%Y-%m-%d") >= zd["tarih"]:
         HEALTH["borsa_plani_zaman_duragi"] = f"UYARI: BORSA PLANI — zaman durağı ({zd['tarih']}) geldi → {zd.get('islem', 'değerlendir')}"
