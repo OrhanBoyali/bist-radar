@@ -1,0 +1,339 @@
+{
+ "uretim": "2026-12-06 01:29 UTC",
+ "seriler": {
+  "ons_altin_usd": {
+   "kaynak": "yahoo:GC=F",
+   "aciklama": "Altın vadeli (USD/ons)",
+   "satir": 6592,
+   "ilk": "2000-08-30",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "usdtry_yahoo": {
+   "kaynak": "yahoo:TRY=X",
+   "aciklama": "USD/TRY (Yahoo)",
+   "satir": 5700,
+   "ilk": "2005-01-03",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "xu100": {
+   "kaynak": "yahoo:XU100.IS",
+   "aciklama": "BIST 100 (TL)",
+   "satir": 7351,
+   "ilk": "1997-07-01",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "xu030": {
+   "kaynak": "yahoo:XU030.IS",
+   "aciklama": "BIST 30 (TL)",
+   "satir": 7463,
+   "ilk": "1997-01-02",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "abd_10y": {
+   "kaynak": "yahoo:^TNX",
+   "aciklama": "ABD 10 yıllık faiz (×10)",
+   "satir": 16220,
+   "ilk": "1962-01-02",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "abd_5y": {
+   "kaynak": "yahoo:^FVX",
+   "aciklama": "ABD 5 yıllık faiz (×10)",
+   "satir": 16220,
+   "ilk": "1962-01-02",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "dolar_endeksi": {
+   "kaynak": "yahoo:DX-Y.NYB",
+   "aciklama": "Dolar endeksi (DXY)",
+   "satir": 14200,
+   "ilk": "1971-01-04",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "vix": {
+   "kaynak": "yahoo:^VIX",
+   "aciklama": "VIX oynaklık endeksi",
+   "satir": 9303,
+   "ilk": "1990-01-02",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "brent": {
+   "kaynak": "yahoo:BZ=F",
+   "aciklama": "Brent petrol (USD)",
+   "satir": 4818,
+   "ilk": "2007-07-30",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "sp500": {
+   "kaynak": "yahoo:^GSPC",
+   "aciklama": "S&P 500",
+   "satir": 24849,
+   "ilk": "1928-01-03",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "eem": {
+   "kaynak": "yahoo:EEM",
+   "aciklama": "Gelişen piyasalar ETF (USD)",
+   "satir": 5950,
+   "ilk": "2003-04-14",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "tur_etf": {
+   "kaynak": "yahoo:TUR",
+   "aciklama": "MSCI Türkiye ETF (USD)",
+   "satir": 4703,
+   "ilk": "2008-03-28",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "gumus_usd": {
+   "kaynak": "yahoo:SI=F",
+   "aciklama": "Gümüş vadeli (USD/ons)",
+   "satir": 6593,
+   "ilk": "2000-08-30",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "usdtry_tcmb": {
+   "kaynak": "evds:TP.DK.USD.S.YTL:daily",
+   "aciklama": "TP.DK.USD.S.YTL",
+   "satir": 5520,
+   "ilk": "2005-01-03",
+   "son": "2026-12-07",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "aofm": {
+   "kaynak": "evds:TP.APIFON4:daily",
+   "aciklama": "TP.APIFON4",
+   "satir": 4003,
+   "ilk": "2011-01-03",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "mevduat_1ay": {
+   "kaynak": "evds:TP.TRY.MT01:weekly",
+   "aciklama": "TP.TRY.MT01",
+   "satir": 1141,
+   "ilk": "2005-01-07",
+   "son": "2026-11-27",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "mevduat_3ay": {
+   "kaynak": "evds:TP.TRY.MT02:weekly",
+   "aciklama": "TP.TRY.MT02",
+   "satir": 1141,
+   "ilk": "2005-01-07",
+   "son": "2026-11-27",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "brut_rezerv": {
+   "kaynak": "evds:TP.AB.N07:weekly",
+   "aciklama": "TP.AB.N07",
+   "satir": 1091,
+   "ilk": "2006-01-06",
+   "son": "2026-11-27",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "tufe_2003": {
+   "kaynak": "evds:TP.FG.J0:monthly",
+   "aciklama": "TP.FG.J0",
+   "satir": 265,
+   "ilk": "2004-01-01",
+   "son": "2026-01-01",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "tufe_2025": {
+   "kaynak": "evds:TP.TUKFIY2025.GENEL:monthly",
+   "aciklama": "TP.TUKFIY2025.GENEL",
+   "satir": 23,
+   "ilk": "2025-01-01",
+   "son": "2026-11-01",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "pka_12ay_enflasyon": {
+   "kaynak": "evds:TP.ENFBEK.PKA12ENF:monthly",
+   "aciklama": "TP.ENFBEK.PKA12ENF",
+   "satir": 143,
+   "ilk": "2015-01-01",
+   "son": "2026-11-01",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "abd_reel_10y": {
+   "kaynak": "fred:DFII10",
+   "hata": "ReadTimeout: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)"
+  },
+  "abd_basabas_10y": {
+   "kaynak": "fred:T10YIE",
+   "hata": "ReadTimeout: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)"
+  },
+  "fed_faizi": {
+   "kaynak": "fred:DFF",
+   "hata": "ReadTimeout: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)"
+  },
+  "fon_YLB": {
+   "kaynak": "tefas:5y",
+   "aciklama": "YLB fon fiyatı",
+   "satir": 1258,
+   "ilk": "2021-12-06",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "fiyat"
+   ]
+  },
+  "fon_ZBJ": {
+   "kaynak": "tefas:5y",
+   "aciklama": "ZBJ fon fiyatı",
+   "satir": 1227,
+   "ilk": "2022-01-18",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "fiyat"
+   ]
+  },
+  "fon_BGP": {
+   "kaynak": "tefas:5y",
+   "aciklama": "BGP fon fiyatı",
+   "satir": 1258,
+   "ilk": "2021-12-06",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "fiyat"
+   ]
+  },
+  "fon_TIE": {
+   "kaynak": "tefas:5y",
+   "aciklama": "TIE fon fiyatı",
+   "satir": 1258,
+   "ilk": "2021-12-06",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "fiyat"
+   ]
+  },
+  "fon_AKU": {
+   "kaynak": "tefas:5y",
+   "aciklama": "AKU fon fiyatı",
+   "satir": 1258,
+   "ilk": "2021-12-06",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "fiyat"
+   ]
+  },
+  "gram_altin_doviz": {
+   "kaynak": "borsapy:doviz.com",
+   "aciklama": "Gram altın (doviz.com)",
+   "satir": 3308,
+   "ilk": "2016-12-08",
+   "son": "2026-12-05",
+   "sutunlar": [
+    "fiyat"
+   ]
+  }
+ }
+}
