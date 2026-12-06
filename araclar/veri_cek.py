@@ -283,11 +283,49 @@ def cot_altin():
     _kaydet("cot_altin", out, "cftc:72hh-3qpy:088691", "COT altın (COMEX): fon yöneticilerinin uzun/kısa/net pozisyonu [arşiv]")
 
 
+ONS_TON = 32150.7466                   # 1 metrik ton = 32.150,75 troy ons
+
+
+def _gld_metin_coz(metin):
+    """6 Ara: GLD arşivi CSV yerine PDF geldi. PDF metninde her tarihten sonraki sayılar bir kayıt sayılır;
+    'ons' (≥1 milyon) ile 'ton' (ons ÷ 32.150,75, %0,5 içinde) eşleşen çift bulunursa ton alınır (kendini doğrulayan okuma)."""
+    tarih_re = re.compile(r"\b(\d{1,2}-[A-Za-z]{3}-\d{2,4})\b")
+    parca = tarih_re.split(str(metin))
+    kayit = {}
+    for k in range(1, len(parca) - 1, 2):
+        t = pd.to_datetime(parca[k], format="%d-%b-%Y", errors="coerce")
+        if pd.isna(t):
+            t = pd.to_datetime(parca[k], format="%d-%b-%y", errors="coerce")
+        if pd.isna(t):
+            continue
+        sayilar = [float(x.replace(",", "")) for x in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d+", parca[k + 1])]
+        onslar = [x for x in sayilar if x >= 1e6]
+        for ons in onslar:
+            ton = next((x for x in sayilar if 100 <= x <= 5000 and abs(x - ons / ONS_TON) <= x * 0.005), None)
+            if ton is not None:
+                kayit[t] = ton
+                break
+    return pd.Series(kayit, dtype=float).sort_index()
+
+
 def gld_stok():
     import requests
     r = requests.get(GLD_URL, timeout=(15, 90), headers=UA)
     r.raise_for_status()
-    satirlar = r.text.lstrip("\ufeff").splitlines()
+    icerik = r.content or b""
+    if icerik[:5] == b"%PDF-":
+        try:
+            from pypdf import PdfReader
+        except ImportError:
+            raise ValueError("arşiv PDF olarak geliyor ama pypdf kurulu değil")
+        metin = "\n".join((sy.extract_text() or "") for sy in PdfReader(io.BytesIO(icerik)).pages)
+        s = _gld_metin_coz(metin)
+        if len(s) < 100:
+            open(os.path.join(KLASOR, "gld_tani.txt"), "w", encoding="utf-8").write(metin[:3000])
+            raise ValueError(f"GLD PDF'inden {len(s)} gün okunabildi (tanı: veri/gld_tani.txt, {len(metin)} karakter)")
+        _kaydet("gld_ton", s.to_frame("ton"), "spdr:GLD_US_archive(pdf)", "GLD altın fonunun elindeki altın (ton) [arşiv]")
+        return
+    satirlar = r.text.lstrip("﻿").splitlines()
     bas = next((i for i, x in enumerate(satirlar[:60]) if "date" in x.lower() and "tonnes" in x.lower()), None)
     if bas is None:
         raise ValueError(f"başlık satırı yok (ilk satır: {satirlar[0][:80] if satirlar else ''!r})")
@@ -303,9 +341,14 @@ def gld_stok():
 
 
 def _gdelt(mod, **ek):
+    """6 Ara: ilk gerçek çalışmada 429 (çok istek) → bekleyip 3 kez daha dener."""
     import requests
-    r = requests.get(GDELT_URL, timeout=(15, 90), headers=UA,
-                     params={"query": GDELT_SORGU, "mode": mod, "format": "json", **ek})
+    for k in range(4):
+        r = requests.get(GDELT_URL, timeout=(15, 90), headers=UA,
+                         params={"query": GDELT_SORGU, "mode": mod, "format": "json", **ek})
+        if r.status_code != 429:
+            break
+        time.sleep(BEKLE * 20 * (k + 1))
     r.raise_for_status()
     try:
         tl = (r.json().get("timeline") or [])
@@ -324,22 +367,13 @@ def _gdelt(mod, **ek):
 
 
 def gdelt_ton():
-    """GDELT haber tonu ve hacmi. API son 3 ayı verir → her ay eskiyle birleştirilir (arşiv birikir).
-    İlk denemede 2017'den itibaren istenir; olmazsa son 3 ay."""
+    """GDELT haber tonu ve hacmi. API yalnız son 3 ayı verir → her ay eskiyle birleştirilir (arşiv birikir)."""
     yol = os.path.join(KLASOR, "gdelt_tr_ekonomi.csv")
     eski = pd.read_csv(yol, index_col=0, parse_dates=True) if os.path.exists(yol) else pd.DataFrame()
     parca = {}
     for ad, mod in (("ton", "timelinetone"), ("hacim", "timelinevolraw")):
-        df = None
-        if eski.empty:
-            try:
-                df = _gdelt(mod, startdatetime="20170101000000", enddatetime=datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S"))
-            except Exception:
-                df = None
-            time.sleep(BEKLE * 6)                        # GDELT: 5 sn'de 1 istek
-        if df is None or len(df) < 30:
-            df = _gdelt(mod, timespan="3months")
-            time.sleep(BEKLE * 6)
+        time.sleep(BEKLE * 6)                            # GDELT: 5 sn'de en fazla 1 istek
+        df = _gdelt(mod, timespan="3months")
         parca[ad] = df["deger"]
         if ad == "hacim" and "toplam" in df:
             parca["hacim_toplam"] = df["toplam"]
@@ -349,48 +383,75 @@ def gdelt_ton():
     _kaydet("gdelt_tr_ekonomi", tum, "gdelt:doc2", f"Türkiye ekonomi haberleri: ortalama ton ve haber sayısı ({GDELT_SORGU}) [arşiv]")
 
 
+_KAP_FON = re.compile(r'fundOid\\?":\\?"([0-9A-Fa-f]{32})\\?".{0,120}?fundCode\\?":\\?"([A-Z0-9]{2,5})\\?".{0,800}?'
+                      r'fundMemberOid\\?":\\?"([0-9A-Fa-f]{32})\\?",\\?"fundMemberTitle\\?":\\?"([^"\\]+)', re.S)
+_KAP_BILDIRIM = re.compile(r'publishDate\\?":\\?"([^"\\]+)\\?".*?disclosureIndex\\?":(\d+).*?title\\?":\\?"([^"\\]+)', re.S)
+
+
+def _kap_bildirimler(requests, params):
+    rr = requests.get(KAP_BILDIRIM, params=params, timeout=(15, 60), headers=UA)
+    return rr.status_code, _KAP_BILDIRIM.findall(rr.text or "")
+
+
 def kap_fon_bildirim():
-    """KAP fon bildirimleri — ÖNCE KEŞİF: fon listesi sayfasında bizim fon kodlarının çevresinde KAP kimliği (OID) aranır,
-    bulunursa o fonun bildirim listesi okunur. Ne bulunduysa veri/kap_kesif.json'a yazılır (bir sonraki turda düzeltilir)."""
+    """KAP bildirimleri. 6 Ara ilk çalışma dersi: fon kodunun yanındaki İLK kimlik kurucu şirketinkiydi (AKU ve BGP aynı
+    kimliği aldı → Ak Portföy'ün şirket bildirimleri). Artık fon listesindeki kayıt çözülür: fundOid (fonun kendisi) ve
+    fundMemberOid (kurucu). Fon düzeyi bildirimler 'fon', kurucu şirketinkiler 'kurucu' kapsamıyla ayrı yazılır.
+    Fon düzeyi sorgu biçimi henüz doğrulanmadı → denenen yollar veri/kap_kesif.json'a yazılır."""
     import requests
     r = requests.get(KAP_FON_LISTE, timeout=(15, 60), headers=UA)
     html = r.text or ""
+    fonlar = {}
+    for fo, kod, ko, kad in _KAP_FON.findall(html):
+        if kod in FONLAR and kod not in fonlar:
+            fonlar[kod] = {"fon_oid": fo, "kurucu_oid": ko, "kurucu": kad}
     tani = {"zaman": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "liste_http": r.status_code,
-            "liste_uzunluk": len(html), "fonlar": {}}
+            "liste_uzunluk": len(html), "fonlar": fonlar, "fon_sorgusu": {}, "kurucu_sorgusu": {}}
     satir = []
-    for kod in FONLAR:
-        b = {"gorulme": len(re.findall(rf"(?<![A-Z0-9]){kod}(?![A-Z0-9])", html))}
-        for m in re.finditer(rf"(?<![A-Z0-9]){kod}(?![A-Z0-9])", html):
-            p = html[max(0, m.start() - 1500): m.end() + 1500]
-            oid = list(dict.fromkeys(re.findall(r"4028[0-9a-f]{28}", p)))
-            slug = list(dict.fromkeys(re.findall(r"fon-bilgileri/(?:ozet|genel)/([0-9a-z\-]+)", p)))
-            if oid or slug:
-                b.update({"oid": oid[:3], "slug": slug[:2], "ornek": p[1300:1800]})
-                break
-        for oid in (b.get("oid") or [])[:1]:
+    for kod, b in fonlar.items():
+        for ad, prm in (("member", {"member": b["fon_oid"]}), ("fund", {"fund": b["fon_oid"]})):
             try:
-                rr = requests.get(KAP_BILDIRIM, params={"member": oid}, timeout=(15, 60), headers=UA)
-                bul = re.findall(r'publishDate\\?":\\?"([^"\\]+)\\?".*?disclosureIndex\\?":(\d+).*?title\\?":\\?"([^"\\]+)', rr.text, re.S)
-                b["bildirim_http"], b["bildirim_sayisi"] = rr.status_code, len(bul)
-                satir += [{"tarih": t, "fon": kod, "bildirim_no": int(n), "baslik": bas} for t, n, bas in bul[:50]]
+                http, bul = _kap_bildirimler(requests, prm)
             except Exception as e:
-                b["bildirim_hata"] = f"{type(e).__name__}: {str(e)[:100]}"
+                tani["fon_sorgusu"].setdefault(kod, []).append(f"{ad}: {type(e).__name__}")
+                continue
+            tani["fon_sorgusu"].setdefault(kod, []).append(f"{ad}: HTTP {http}, {len(bul)} bildirim")
             time.sleep(BEKLE)
-        tani["fonlar"][kod] = b
+            if bul:
+                satir += [{"tarih": t, "kapsam": "fon", "fon": kod, "kurucu": b["kurucu"], "bildirim_no": int(n), "baslik": bas}
+                          for t, n, bas in bul[:60]]
+                break
+    for ko, kad in {b["kurucu_oid"]: b["kurucu"] for b in fonlar.values()}.items():
+        try:
+            http, bul = _kap_bildirimler(requests, {"member": ko})
+            tani["kurucu_sorgusu"][kad] = f"HTTP {http}, {len(bul)} bildirim"
+            satir += [{"tarih": t, "kapsam": "kurucu", "fon": "", "kurucu": kad, "bildirim_no": int(n), "baslik": bas}
+                      for t, n, bas in bul[:60]]
+        except Exception as e:
+            tani["kurucu_sorgusu"][kad] = f"{type(e).__name__}: {str(e)[:80]}"
+        time.sleep(BEKLE)
     json.dump(tani, open(os.path.join(KLASOR, "kap_kesif.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if not fonlar:
+        raise ValueError(f"fon listesinde kayıt çözülemedi (HTTP {r.status_code}, {len(html)} karakter; keşif: veri/kap_kesif.json)")
     if not satir:
-        raise ValueError(f"fon bildirimi okunamadı (keşif: veri/kap_kesif.json; liste HTTP {r.status_code}, {len(html)} karakter)")
+        raise ValueError("bildirim okunamadı (keşif: veri/kap_kesif.json)")
     yol = os.path.join(KLASOR, "kap_fon_bildirimleri.csv")
     df = pd.DataFrame(satir)
     if os.path.exists(yol):
-        df = pd.concat([pd.read_csv(yol), df], ignore_index=True)
-    df = df.drop_duplicates("bildirim_no", keep="last")
+        eski = pd.read_csv(yol, dtype={"fon": str}, keep_default_na=False)
+        if "kapsam" in eski.columns:                     # 6 Ara öncesi (yanlış etiketli) dosya birleştirilmez
+            df = pd.concat([eski, df], ignore_index=True)
+    df = df.drop_duplicates(["kapsam", "fon", "kurucu", "bildirim_no"], keep="last")
     df["t"] = pd.to_datetime(df["tarih"], format="%d.%m.%Y %H:%M:%S", errors="coerce")
     df = df.sort_values("t").drop(columns="t")
     df.to_csv(yol, index=False)
-    MANIFEST["kap_fon_bildirimleri"] = {"kaynak": "kap:bildirim-sorgu", "aciklama": "Portföy fonlarımızın KAP bildirimleri [arşiv]",
-                                        "satir": int(len(df)), "sutunlar": list(df.columns)}
-    print(f"✓ kap_fon_bildirimleri: {len(df)} satır")
+    fon_n = int((df["kapsam"] == "fon").sum())
+    MANIFEST["kap_fon_bildirimleri"] = {"kaynak": "kap:bildirim-sorgu", "satir": int(len(df)), "sutunlar": list(df.columns),
+                                        "aciklama": f"Portföy fonlarımızın ({fon_n}) ve kurucu şirketlerinin "
+                                                    f"({len(df) - fon_n}) KAP bildirimleri [arşiv]"}
+    if not fon_n:
+        MANIFEST["kap_fon_bildirimleri"]["not"] = "fon düzeyi sorgu sonuç vermedi — yalnız kurucu şirket bildirimleri (keşif dosyasına bak)"
+    print(f"✓ kap_fon_bildirimleri: {len(df)} satır (fon {fon_n})")
 
 
 def arsiv_cek():
