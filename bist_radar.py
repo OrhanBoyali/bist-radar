@@ -575,7 +575,8 @@ def fund_block(code):
     out_trend = trend
     out = {"fiyat": J(s.iloc[-1]), "fiyat_tarihi": last_d.strftime("%Y-%m-%d"), "akis": out_trend,
            "gunluk_getiri_pct": pct(s.iloc[-1], s.iloc[-2]) if len(s) > 1 else None,
-           "getiri_30g_pct": pct(s.iloc[-1], past.iloc[-1]) if len(past) else None}
+           "getiri_30g_pct": pct(s.iloc[-1], past.iloc[-1]) if len(past) else None,
+           "getiri_90g_pct": _getiri_gun(s, 90)}
     info = safe(f"fon_bilgi_{code}", lambda: tefas_cagri(lambda: f.info)) or {}
     keep = ("name", "fund_name", "title", "category", "category_rank", "daily_return",
             "buy_valor", "sell_valor", "risk", "risk_value", "fund_size", "investor_count")
@@ -943,6 +944,7 @@ def evds_resmi():
         if ad == "tufe_endeks" and len(ser) >= 13:
             o["aylik_pct"] = pct(ser.iloc[-1], ser.iloc[-2])
             o["yillik_pct"] = pct(ser.iloc[-1], ser.iloc[-13])
+            o["uc_aylik_pct"] = pct(ser.iloc[-1], ser.iloc[-4])        # 6 Ara: mevsimsellikten arınmış reel ölçü için
         if "rezerv" in ad and len(ser) >= 5:
             o["4hafta_degisim_pct"] = pct(ser.iloc[-1], ser.iloc[-5])
         if ad.startswith("yabanci_"):
@@ -1403,6 +1405,15 @@ def fonoloji_get(path, params=None, timeout=20):
         return r.json()
     raise FonolojiLimit("Fonoloji hız sınırı (429): denemeler tükendi")
 
+def _getiri_gun(ser, gun):
+    """6 Ara: son fiyatın 'gun' takvim günü önceki (ya da daha eski en yakın) fiyata göre % değişimi; veri yetmezse None."""
+    if ser is None or len(ser) < 2:
+        return None
+    gecmis = ser[ser.index <= ser.index[-1] - pd.Timedelta(days=gun)]
+    if not len(gecmis) or (ser.index[-1] - gecmis.index[-1]).days > gun + 10:
+        return None
+    return pct(ser.iloc[-1], gecmis.iloc[-1])
+
 def fonoloji_fund(code):
     """Tek fon: künye + son 1 yıllık fiyat/büyüklük/yatırımcı geçmişi. Kota: 2 kayıt."""
     d = fonoloji_get(f"/funds/{code}")
@@ -1425,6 +1436,7 @@ def fonoloji_fund(code):
             "fiyat": J(ser.iloc[-1]), "fiyat_tarihi": last_d.strftime("%Y-%m-%d"),
             "gunluk_getiri_pct": pct(ser.iloc[-1], ser.iloc[-2]) if len(ser) > 1 else None,
             "getiri_30g_pct": pct(ser.iloc[-1], past.iloc[-1]) if len(past) else None,
+            "getiri_90g_pct": _getiri_gun(ser, 90),
             "getiri_1y_pct": J(f["return_1y"] * 100) if f.get("return_1y") is not None else None,
             "akis": {"buyukluk_son": J(aum.iloc[-1]) if len(aum) else None,
                      "buyukluk_30g_degisim_pct": chg30(aum),
@@ -2790,11 +2802,59 @@ FIRSAT_ESIK = {
     "tl_stres_rezerv_4h": -5.0,          # brüt rezerv 4 haftada (%)
     "tl_stres_kur_20g": 4.0,             # USD/TL 1 ayda (%)
     "mevduat_fark_yillik": 3.0,          # mevduat (EVDS ortalama, brüt) − para piyasası (brüt, yıllık) puan
+    "ppf_aofm_agirlik": 0.6, "ppf_aofm_fark": 0.7,   # 6 Ara: beklenen fon getirisi = 0,6×AOFM + 0,4×AOFM(30g önce) − 0,7
+    "stres_sonrasi_bekle_gun": 28,       # 6 Ara: TL stresi bittikten sonra altını %20'ye indirmeden önce beklenecek takvim günü
+    "stres_sonrasi_azami_gun": 90,       # bu kadar gün sonra "stres sonrası" sinyali düşer
     "tahvil_cik_fark_3a": -2.0,          # kalibre senaryo: faiz sabitse 3 ayda para piyasasına fark (puan)
     "tahvil_gir_fark_3a": 0.5,
     "borsa_rsi": 30.0, "borsa_dolar_dipten": 3.0,
     "yurtdisi_nasdaq_zirveden": -15.0, "yurtdisi_sp500_zirveden": -12.0,
 }
+
+def reel_durum(brut30, brut90, tufe_ay, tufe_3ay):
+    """6 Ara (tahmin turu dersi): tek aylık TÜFE ile 30 günlük getiri karşılaştırması Ocak/Nisan zam aylarında boşuna
+    alarm üretir. Karar, varsa 90 günlük net getiri − son 3 ay TÜFE (aylık ortalama) ile verilir; yoksa eski 30 gün ölçüsü."""
+    net30 = brut30 * (1 - STOPAJ_PP)
+    r30 = round(net30 - tufe_ay, 2)
+    o = {"brut_30g_pct": brut30, "net_30g_pct": round(net30, 2), "reel_net_pct": r30,
+         "reel_brut_pct": round(brut30 - tufe_ay, 2)}
+    if brut90 is not None and tufe_3ay is not None:
+        r90 = round((brut90 * (1 - STOPAJ_PP) - tufe_3ay) / 3, 2)
+        o.update({"brut_90g_pct": brut90, "reel_net_90g_aylik_pct": r90, "karar_olcusu": "90 gün / 3 ay TÜFE"})
+        karar = r90
+    else:
+        o["karar_olcusu"] = "30 gün / aylık TÜFE (90 gün verisi yok)"
+        karar = r30
+    o["durum"] = "ACIL" if karar <= REEL_ACIL else ("ALARM" if karar < REEL_ALARM else "OK")
+    return o
+
+def beklenen_ppf(aofm, aofm_30g_once, agirlik=0.6, fark=0.7):
+    """6 Ara (tahmin turu): para piyasası getirisi fonlama faizini (AOFM) ~1 ay gecikmeyle izler:
+    yıllık brüt ≈ 0,6×AOFM(şimdi) + 0,4×AOFM(30 gün önce) − 0,7 (2024–26 fon verisiyle kalibre)."""
+    if aofm is None:
+        return None
+    eski = aofm_30g_once if aofm_30g_once is not None else aofm
+    return round(agirlik * aofm + (1 - agirlik) * eski - fark, 2)
+
+TL_STRES_FILE = "output/tl_stres_durum.json"
+
+def stres_sonrasi(tl_n, durum, bugun, bekle_gun=28, azami_gun=90):
+    """6 Ara (tahmin turu dersi): stres biter bitmez altını %20'ye indirip sonra fırsat basamağında geri almak
+    gereksiz alım-satım (makas) demek. Stres son görüldükten 'bekle_gun' gün sonra indirim sinyali; 'azami_gun' sonra düşer.
+    Saf hesap. Dönüş: (yeni durum, bilgi)."""
+    d = dict(durum) if isinstance(durum, dict) else {}
+    if tl_n:
+        if d.get("durum") != "STRES":
+            d["stres_baslangic"] = bugun
+        d.update({"durum": "STRES", "son_stres_tarihi": bugun})
+        return d, {"durum": "STRES", "gun": 0, "son_stres": bugun, "baslangic": d.get("stres_baslangic")}
+    son = d.get("son_stres_tarihi")
+    if not son:
+        return d, {"durum": "YOK"}
+    gun = (datetime.strptime(bugun, "%Y-%m-%d").date() - datetime.strptime(son, "%Y-%m-%d").date()).days
+    dur = "BEKLE" if gun < bekle_gun else ("INDIR" if gun <= azami_gun else "YOK")
+    d["durum"] = dur
+    return d, {"durum": dur, "gun": gun, "son_stres": son, "kalan_gun": max(0, bekle_gun - gun)}
 
 def _ppf_brut_yillik(T):
     v = [x.get("brut_30g_pct") for x in (T.get("reel_getiri") or {}).values() if x.get("brut_30g_pct") is not None]
@@ -2827,8 +2887,28 @@ def firsat_radari(R):
             return
         V.setdefault(varlik, {"sinyaller": []})["sinyaller"].append(
             {"anahtar": anahtar, "yon": yon, "sinyal": sinyal, "kosullar": kosullar, "oneri": oneri})
+    # 6 Ara: TL stresi sonrası bekleme (durum dosyada)
+    try:
+        sd0 = json.load(open(TL_STRES_FILE, encoding="utf-8")) if os.path.exists(TL_STRES_FILE) else None
+    except Exception:
+        sd0 = None
+    sd1, ss = stres_sonrasi(tl_n, sd0, NOW.strftime("%Y-%m-%d"), int(e["stres_sonrasi_bekle_gun"]), int(e["stres_sonrasi_azami_gun"]))
+    if sd1 != sd0 and sd1:
+        try:
+            os.makedirs("output", exist_ok=True)
+            with open(TL_STRES_FILE + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(sd1, f, ensure_ascii=False, indent=1)
+            os.replace(TL_STRES_FILE + ".tmp", TL_STRES_FILE)
+        except Exception as ex:
+            HEALTH["tl_stres_dosya"] = f"NOT: TL stresi durum dosyası yazılamadı ({type(ex).__name__})"
+    ortak["tl_stres"]["sonrasi"] = ss
     # ALTIN
     gz = T.get("gram_altin_zirveden_pct"); pf = POLITIKA_FAIZI.get("oran")
+    if ss.get("durum") == "INDIR":
+        koy("altin", "altin_stres_sonrasi", "AZALT/ÇIK",
+            f"TL stresi {ss['gun']} gündür yok (son görülme {ss['son_stres']}) — {int(e['stres_sonrasi_bekle_gun'])} gün sakin geçti",
+            ss, "Altın payın %20'nin üstündeyse (aktif fırsat basamağı varsa o basamağın payı) payı oraya indirmeyi "
+                "değerlendir; satarken önce banka altın hesabı")
     if tl_n:
         koy("altin", "altin_tl_sigorta", "AL/ARTIR", "TL stresi var — altın sigortasını büyütme zamanı", tl,
             "Altın payını %25-30'a çıkarmayı değerlendir (kademeli; banka altın hesabı ya da fiziki)")
@@ -2849,6 +2929,7 @@ def firsat_radari(R):
         koy("altin", "altin_zirve", "AZALT/ÇIK", f"Gram altın 1 yıllık zirvesine yakın (%{gz}), TL stresi yok",
             {"gram_zirveden": gz}, "Altın payı %20'nin üstündeyse bir kısmında kâr almayı değerlendir")
     V.setdefault("altin", {"sinyaller": []})["bekle"] = {"gram_zirveden_pct": gz, "gram_kaynak": T.get("gram_altin_kaynak"), "fed_gevseme": fed_gevseme, "tl_stres": tl_n,
+        "stres_sonrasi": ss,
         "basamaklar": [{"basamak": n, "zirveden": z, "hedef_pay": p, "ulasildi": gz is not None and gz <= z} for n, z, p in basamaklar],
         "ne_olursa": (f"TL stresi; ya da gram zirveden ≤%{e['altin_zirveden_al']} / %{e['altin_basamak_2']} / %{e['altin_basamak_3']} "
                       f"(altın payı %{e['altin_pay_1']} / %{e['altin_pay_2']} / %{e['altin_pay_3']}); ya da politika faizi ≤%{e['faiz_yeniden_degerlendir']}")}
@@ -2874,12 +2955,21 @@ def firsat_radari(R):
         mv, olgun_mv = gt["oran"], True
     else:
         mv_kaynak, mv_eski = "EVDS ortalaması (bankaların gerçek teklifi farklı olabilir)", None
-    if mv is not None and ppf is not None and olgun_mv and mv - ppf >= e["mevduat_fark_yillik"]:
+    # 6 Ara (tahmin turu dersi): son 30 günün fon getirisi geriye bakar; fonlama faizi değişince fon ~1 ay geç yetişir.
+    # 2 Ara'da geçmiş %34,4 iken beklenen ~%37 idi → mevduat avantajı 4 değil ~1,5 puandı. Sinyal ikisini de geçmeli.
+    ao = (R.get("tcmb") or {}).get("aofm") or {}
+    ppf_bek = beklenen_ppf(ao.get("oran"), ao.get("30g_once"), e["ppf_aofm_agirlik"], e["ppf_aofm_fark"])
+    ppf_ref = max([x for x in (ppf, ppf_bek) if x is not None], default=None)
+    if mv is not None and ppf_ref is not None and olgun_mv and mv - ppf_ref >= e["mevduat_fark_yillik"]:
         koy("mevduat", "mevduat_teklif", "DEĞERLENDİR",
-            f"TL mevduat ortalaması (brüt %{mv}) para piyasasını (brüt ~%{ppf}) {round(mv - ppf, 1)} puan geçiyor ve bu kalıcı",
-            {"mevduat_brut": mv, "ppf_brut_yillik": ppf}, "Bankalarından 32 günlük teklif al: teklif para piyasasının ~3 puan üstündeyse KALICI paranın bir kısmı için değerlendir (geçici para fonda kalır)")
+            f"TL mevduat (brüt %{mv}) para piyasasını hem son 30 günde (brüt ~%{ppf}) hem beklenen getiride "
+            f"(~%{ppf_bek}, fonlama faizine göre) en az {round(mv - ppf_ref, 1)} puan geçiyor",
+            {"mevduat_brut": mv, "ppf_brut_yillik": ppf, "ppf_beklenen_yillik": ppf_bek},
+            "Bankalarından 32 günlük teklif al: teklif para piyasasının ~3 puan üstündeyse KALICI paranın bir kısmı için değerlendir (geçici para fonda kalır)")
     V.setdefault("mevduat", {"sinyaller": []})["bekle"] = {"mevduat_brut": mv, "kaynak": mv_kaynak, "evds_ortalama": mv_eski,
-                                                           "ppf_brut_yillik": ppf, "fark": round(mv - ppf, 2) if mv is not None and ppf is not None else None}
+                                                           "ppf_brut_yillik": ppf, "ppf_beklenen_yillik": ppf_bek,
+                                                           "fark": round(mv - ppf, 2) if mv is not None and ppf is not None else None,
+                                                           "fark_beklenen": round(mv - ppf_bek, 2) if mv is not None and ppf_bek is not None else None}
     # PARA PİYASASI: reel getiri + rakip fon rotasyonu
     reel = T.get("reel_getiri") or {}
     kotu = {c: x["durum"] for c, x in reel.items() if x.get("durum") in ("ALARM", "ACIL")}
@@ -3601,6 +3691,7 @@ def main():
     if tu.get("aylik_pct") is not None:
         T["tufe_aylik"], T["tufe_kaynak"] = tu["aylik_pct"], f"TÜİK resmi (EVDS, {tu.get('tarih')})"
         T["tufe_yillik"] = tu.get("yillik_pct")
+        T["tufe_3ay"] = tu.get("uc_aylik_pct")
     else:
         tufe = find_monthly_cpi(R.get("enflasyon"))
         T["tufe_aylik"] = tufe if tufe is not None else TUFE_AYLIK_MANUEL
@@ -3641,12 +3732,7 @@ def main():
     reel = {}
     for c, fb in (R.get("fonlar") or {}).items():
         if c in CEPHANE and fb and fb.get("getiri_30g_pct") is not None:
-            brut = fb["getiri_30g_pct"]
-            net_getiri = brut * (1 - STOPAJ_PP)
-            r_net = round(net_getiri - T["tufe_aylik"], 2)
-            reel[c] = {"brut_30g_pct": brut, "net_30g_pct": round(net_getiri, 2),
-                       "reel_net_pct": r_net, "reel_brut_pct": round(brut - T["tufe_aylik"], 2),
-                       "durum": "ACIL" if r_net <= REEL_ACIL else ("ALARM" if r_net < REEL_ALARM else "OK")}
+            reel[c] = reel_durum(fb["getiri_30g_pct"], fb.get("getiri_90g_pct"), T["tufe_aylik"], T.get("tufe_3ay"))
     T["reel_getiri"] = reel
     reel_t = {}
     for c, fb in (R.get("fonlar") or {}).items():
@@ -3656,7 +3742,9 @@ def main():
                          "reel_net_pct": round(net_g - T["tufe_aylik"], 2), "durum": "BİLGİ (tahvil: kurallar pozisyon takibinde)"}
     T["reel_getiri_tahvil"] = reel_t
     T["pozisyon_takip"] = R.get("pozisyon_takip") or {}
-    T["reel_getiri_yontem"] = f"NET: getiri×(1-{STOPAJ_PP}) − aylık TÜFE; ALARM <{REEL_ALARM}, ACİL ≤{REEL_ACIL}"
+    T["reel_getiri_yontem"] = (f"NET: getiri×(1-{STOPAJ_PP}) − TÜFE. 6 Ara: karar 90 günlük fon getirisi − son 3 ay TÜFE "
+                               f"(aylık ortalama; Ocak/Nisan zam ayları tek başına alarm üretmesin), yoksa 30 gün − aylık TÜFE; "
+                               f"ALARM <{REEL_ALARM}, ACİL ≤{REEL_ACIL} (aylık %)")
     T["borsa_plani"] = safe("borsa_plani_hesap", lambda: borsa_plani_kontrol(R, T))
     # 30 Eki: piyasa takvimi, küresel para akışı, BIST dolar bazı, USDT primi, kalibrasyon
     T["piyasa_takvimi"] = safe("piyasa_takvimi_hesap", piyasa_takvimi)
