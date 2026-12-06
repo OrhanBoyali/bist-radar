@@ -1,0 +1,404 @@
+{
+ "uretim": "2026-12-06 01:07 UTC",
+ "sonuc": {
+  "kur20": {
+   "sabit": {
+    "tanim": "≥ +4%",
+    "yakalanan": 5,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": -18.2,
+    "kriz_disi_alarm": 49,
+    "kriz_disi_yillik": 2.24,
+    "kriz_disi_ornek": [
+     "2022-02-28",
+     "2022-05-11",
+     "2022-07-25",
+     "2023-09-22",
+     "2024-01-15",
+     "2024-03-08"
+    ],
+    "alarm_gunu": 1003,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "yakaladı",
+      "ilk_alarm": "2018-03-19",
+      "baslangica_gore_gun": -118
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2020-08-07",
+      "baslangica_gore_gun": 23
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-09-24",
+      "baslangica_gore_gun": 1
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-31",
+      "baslangica_gore_gun": 2
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-03-20",
+      "baslangica_gore_gun": 1
+     }
+    ],
+    "bugun_alarm": false,
+    "bugun_esik": 4.0
+   },
+   "olagan_disi_k2": {
+    "tanim": "son 252 gözlemin olağanı + 2 × oynaklık",
+    "yakalanan": 5,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 21.4,
+    "kriz_disi_alarm": 31,
+    "kriz_disi_yillik": 1.42,
+    "kriz_disi_ornek": [
+     "2022-01-21",
+     "2023-09-22",
+     "2026-05-07",
+     "2026-07-14",
+     "2026-07-31",
+     "2026-09-25"
+    ],
+    "alarm_gunu": 417,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "yakaladı",
+      "ilk_alarm": "2018-08-06",
+      "baslangica_gore_gun": 22
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2020-08-11",
+      "baslangica_gore_gun": 27
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-11-18",
+      "baslangica_gore_gun": 56
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-30",
+      "baslangica_gore_gun": 1
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-03-20",
+      "baslangica_gore_gun": 1
+     }
+    ],
+    "bugun_alarm": false,
+    "bugun_esik": 1.98
+   },
+   "olagan_disi_k2.5": {
+    "tanim": "son 252 gözlemin olağanı + 2.5 × oynaklık",
+    "yakalanan": 4,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 21.2,
+    "kriz_disi_alarm": 20,
+    "kriz_disi_yillik": 0.92,
+    "kriz_disi_ornek": [
+     "2018-05-17",
+     "2020-04-02",
+     "2022-01-24",
+     "2023-09-22",
+     "2023-10-09",
+     "2026-05-26"
+    ],
+    "alarm_gunu": 273,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "yakaladı",
+      "ilk_alarm": "2018-08-10",
+      "baslangica_gore_gun": 26
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-11-18",
+      "baslangica_gore_gun": 56
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-31",
+      "baslangica_gore_gun": 2
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-03-20",
+      "baslangica_gore_gun": 1
+     }
+    ],
+    "bugun_alarm": false,
+    "bugun_esik": 2.1
+   },
+   "olagan_disi_k3": {
+    "tanim": "son 252 gözlemin olağanı + 3 × oynaklık",
+    "yakalanan": 4,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 23.2,
+    "kriz_disi_alarm": 14,
+    "kriz_disi_yillik": 0.64,
+    "kriz_disi_ornek": [
+     "2015-02-10",
+     "2016-12-02",
+     "2018-05-23",
+     "2022-01-24",
+     "2023-09-22",
+     "2026-05-26"
+    ],
+    "alarm_gunu": 200,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "yakaladı",
+      "ilk_alarm": "2018-08-13",
+      "baslangica_gore_gun": 29
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-11-23",
+      "baslangica_gore_gun": 61
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-31",
+      "baslangica_gore_gun": 2
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-03-20",
+      "baslangica_gore_gun": 1
+     }
+    ],
+    "bugun_alarm": false,
+    "bugun_esik": 2.22
+   },
+   "_bugun_deger": 1.66,
+   "_bugun_tarih": "2026-12-04",
+   "_veri": "2005-01-31 → 2026-12-04 (5678 gözlem)"
+  },
+  "rezerv4": {
+   "sabit": {
+    "tanim": "≤ -5%",
+    "yakalanan": 5,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 39.2,
+    "kriz_disi_alarm": 28,
+    "kriz_disi_yillik": 1.35,
+    "kriz_disi_ornek": [
+     "2023-03-03",
+     "2023-04-21",
+     "2026-03-13",
+     "2026-06-05",
+     "2026-09-18",
+     "2026-11-20"
+    ],
+    "alarm_gunu": 78,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "yakaladı",
+      "ilk_alarm": "2018-06-29",
+      "baslangica_gore_gun": -16
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2020-11-13",
+      "baslangica_gore_gun": 121
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-12-24",
+      "baslangica_gore_gun": 92
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-12",
+      "baslangica_gore_gun": -17
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-04-04",
+      "baslangica_gore_gun": 16
+     }
+    ],
+    "bugun_alarm": true,
+    "bugun_esik": -5.0
+   },
+   "olagan_disi_k2": {
+    "tanim": "son 104 gözlemin olağanı − 2 × oynaklık",
+    "yakalanan": 4,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 43.2,
+    "kriz_disi_alarm": 20,
+    "kriz_disi_yillik": 0.96,
+    "kriz_disi_ornek": [
+     "2017-02-24",
+     "2017-12-22",
+     "2020-03-27",
+     "2026-03-13",
+     "2026-06-12",
+     "2026-11-20"
+    ],
+    "alarm_gunu": 56,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "yakaladı",
+      "ilk_alarm": "2018-09-28",
+      "baslangica_gore_gun": 75
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-12-24",
+      "baslangica_gore_gun": 92
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-12",
+      "baslangica_gore_gun": -17
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-04-11",
+      "baslangica_gore_gun": 23
+     }
+    ],
+    "bugun_alarm": true,
+    "bugun_esik": -11.33
+   },
+   "olagan_disi_k2.5": {
+    "tanim": "son 104 gözlemin olağanı − 2.5 × oynaklık",
+    "yakalanan": 3,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 32.7,
+    "kriz_disi_alarm": 10,
+    "kriz_disi_yillik": 0.48,
+    "kriz_disi_ornek": [
+     "2013-10-04",
+     "2014-02-07",
+     "2014-04-04",
+     "2017-12-22",
+     "2018-10-05",
+     "2026-03-13"
+    ],
+    "alarm_gunu": 26,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-12-24",
+      "baslangica_gore_gun": 92
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "yakaladı",
+      "ilk_alarm": "2023-05-12",
+      "baslangica_gore_gun": -17
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "yakaladı",
+      "ilk_alarm": "2025-04-11",
+      "baslangica_gore_gun": 23
+     }
+    ],
+    "bugun_alarm": false,
+    "bugun_esik": -14.71
+   },
+   "olagan_disi_k3": {
+    "tanim": "son 104 gözlemin olağanı − 3 × oynaklık",
+    "yakalanan": 1,
+    "sinanan_donem": 5,
+    "ortalama_gecikme_gun": 92.0,
+    "kriz_disi_alarm": 5,
+    "kriz_disi_yillik": 0.24,
+    "kriz_disi_ornek": [
+     "2011-10-28",
+     "2012-01-20",
+     "2013-07-19",
+     "2014-04-04",
+     "2026-03-20"
+    ],
+    "alarm_gunu": 10,
+    "donemler": [
+     {
+      "donem": "Ağustos 2018 kur krizi",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "2020 sonbaharı rezerv erimesi ve kur kayması",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "Eylül–Aralık 2021 faiz indirimi sonrası TL çöküşü",
+      "durum": "yakaladı",
+      "ilk_alarm": "2021-12-24",
+      "baslangica_gore_gun": 92
+     },
+     {
+      "donem": "Haziran 2023 seçim sonrası kur ayarlaması",
+      "durum": "kaçırdı"
+     },
+     {
+      "donem": "Mart 2025 şoku",
+      "durum": "kaçırdı"
+     }
+    ],
+    "bugun_alarm": false,
+    "bugun_esik": -18.1
+   },
+   "_bugun_deger": -12.01,
+   "_bugun_tarih": "2026-11-27",
+   "_veri": "2006-02-03 → 2026-11-27 (1087 gözlem)"
+  }
+ }
+}
