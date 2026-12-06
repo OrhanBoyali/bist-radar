@@ -103,6 +103,19 @@
       "tarih": "2027-03-31",
       "islem": "pozisyon aynı dönemde para piyasasını geçmediyse kalanı sat",
       "gerceklesti": false
+    },
+    "refleks": {
+      "_not": "5 Ara kullanıcı kararı: hedefler zamanla iner + iz süren koruma. aktif=false → eski sabit seviyeler. Ulaşılmamış satış hedefleri her hedef_adim_gun günde bir o günkü kapanışa olan mesafenin hedef_adim_oran'ı kadar iner (kapanışın %hedef_taban_pct üstünden aşağı inmez). iz_koruma: başlangıçtan beri en yüksek haftalık kapanışın %iz_koruma_pct altı. Durum: output/borsa_refleks.json. iz_koruma satışı yapılınca iz_koruma.gerceklesti=true.",
+      "aktif": true,
+      "baslangic": "2026-12-07",
+      "hedef_adim_gun": 42,
+      "hedef_adim_oran": 0.3333,
+      "hedef_taban_pct": 3.0,
+      "iz_koruma_pct": 7.0,
+      "iz_koruma": {
+        "islem": "kalan TIE'nin tamamını sat (iz süren koruma)",
+        "gerceklesti": false
+      }
     }
   },
   "_panik_dibi_not": "Panik dibi alarmı: bir gün dusus_pct'den sert düşüş + 20 günlük ortalamanın hacim_kat katı hacim (+ arşivde taban sayısı ≥ taban_min), ertesi gün donus_pct'den güçlü yükseliş → bildirim. Otomatik alım yok, konuşulur.",
