@@ -1,5 +1,5 @@
 {
- "uretim": "2026-12-06 13:26 UTC",
+ "uretim": "2026-12-06 13:49 UTC",
  "seriler": {
   "ons_altin_usd": {
    "kaynak": "yahoo:GC=F",
@@ -401,13 +401,9 @@
     "fon_net_pay_pct"
    ]
   },
-  "gld_ton": {
-   "kaynak": "arsiv",
-   "hata": "ValueError: GLD PDF'inden 0 gün okunabildi (tanı: veri/gld_tani.txt, 389331 karakter)"
-  },
   "gdelt_tr_ekonomi": {
    "kaynak": "arsiv",
-   "hata": "ValueError: zaman serisi yok: '{}'"
+   "hata": "ValueError: GDELT sonuç vermedi: (turkey OR turkish) (lira OR inflation OR economy OR \"central bank\"): 429 Client Error: Too Many Requests for url: https://api.gdeltproject.org/api/v2/doc/doc?query=%28turkey+OR+t"
   },
   "kap_fon_bildirimleri": {
    "kaynak": "kap:bildirim-sorgu",
