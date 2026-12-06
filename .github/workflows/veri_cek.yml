@@ -1,10 +1,12 @@
-name: Tahmin verisi (tek seferlik)
+name: Tahmin verisi (aylık)
 
 # 6 Ara: 3-6-9 ay birikim tahmini için uzun geçmiş piyasa verisi. Elle çalıştırılır:
-# Actions → "Tahmin verisi (tek seferlik)" → Run workflow. Radarın kendisine dokunmaz.
+# Actions → "Tahmin verisi (aylık)" → Run workflow (elle) ya da her ayın 2'si kendiliğinden. Radarın kendisine dokunmaz.
 # Çıktı: veri/*.csv + veri/manifest.json — yalnız herkese açık piyasa verisi, kişisel adet/tutar yok.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 3 2 * *"   # 6 Ara: her ayın 2'si 06:23 (TR) — aylık yeniden tahmin ve karne için taze veri
 
 permissions:
   contents: write
