@@ -209,6 +209,52 @@ def abd_seans_birim():
                                     timeout=60, cwd=tempfile.mkdtemp()).stdout.split())
     return sonuc
 
+def borsa_refleks_birim():
+    """5 Ara: borsa planı refleksi saf hesabı — kapalı/açık, tohum, adım, kapanış tarihi şartı, taban, asla yükselmez,
+    ulaşılmış hedef, iz süren korumanın yükselmesi, başlangıç değişince sıfırlanma, toplu (kaçırılmış) adımlar."""
+    kod = r"""
+import json, bist_radar as br
+K = [{"ad":"azalt1","tip":"gunluk_kapanis_ustu","seviye":12200,"islem":"a"},
+     {"ad":"azalt2","tip":"gunluk_kapanis_ustu","seviye":12600,"islem":"b"},
+     {"ad":"plan1","tip":"gunluk_kapanis_ustu","seviye":14000,"islem":"c","gerceklesti":True},
+     {"ad":"koruma","tip":"haftalik_kapanis_alti","seviye":10500,"islem":"k","gerceklesti":True}]
+RF = {"aktif":True,"baslangic":"2026-12-07","hedef_adim_gun":42,"hedef_adim_oran":0.3333,"hedef_taban_pct":3.0,"iz_koruma_pct":7.0}
+P = {"kurallar":K,"refleks":RF}
+def sev(kr): return {k["ad"]:k["seviye"] for k in kr}
+o = {}
+kr,d,n = br.borsa_refleks({"kurallar":K,"refleks":{**RF,"aktif":False}}, None, 10922, "2026-12-04", 10922, "2026-12-04", "2026-12-05")
+o["kapali"] = [sev(kr), d, n]
+kr,d0,n = br.borsa_refleks(P, None, 10922, "2026-12-04", 10922, "2026-12-04", "2026-12-05")
+o["tohum"] = [sev(kr), d0["sonraki_adim"], d0["en_yuksek_haftalik"], n]
+kr,d,n = br.borsa_refleks(P, d0, 10922, "2027-01-15", 10922, "2027-01-15", "2027-01-18")
+o["kapanis_eski"] = [sev(kr)["azalt1"], len(d["adimlar"])]
+kr,d1,n = br.borsa_refleks(P, d0, 10922, "2027-01-18", 10922, "2027-01-15", "2027-01-18")
+o["adim1"] = [sev(kr), [k.get("seviye_ilk") for k in kr if k["ad"]=="azalt1"], len(n), d1["sonraki_adim"]]
+kr,d1b,n = br.borsa_refleks(P, d1, 10950, "2027-01-19", 10950, "2027-01-15", "2027-01-19")
+o["tekrar_yok"] = [len(d1b["adimlar"]), sev(kr)["azalt1"], n]
+kr,d2,n = br.borsa_refleks(P, d1, 11600, "2027-03-01", 11600, "2027-02-26", "2027-03-01")
+o["adim2_taban"] = sev(kr)
+kr,d3,n = br.borsa_refleks(P, d1, 12100, "2027-03-01", 12100, "2027-02-26", "2027-03-01")
+o["ulasilmis"] = sev(kr)["azalt1"]
+kr,d4,n = br.borsa_refleks(P, d0, 12000, "2027-01-08", 12000, "2027-01-08", "2027-01-09")
+o["iz_yukselir"] = sev(kr)["iz_koruma"]
+kr,d5,n = br.borsa_refleks(P, d4, 11000, "2027-01-15", 11000, "2027-01-15", "2027-01-16")
+o["iz_inmez"] = sev(kr)["iz_koruma"]
+kr,d6,n = br.borsa_refleks({"kurallar":K,"refleks":{**RF,"baslangic":"2027-02-01"}}, d1, 11000, "2027-02-05", 11000, "2027-02-05", "2027-02-06")
+o["sifir"] = [len(d6["adimlar"]), d6["en_yuksek_haftalik"], sev(kr)["azalt1"]]
+kr,d7,n = br.borsa_refleks(P, None, 10922, "2027-03-02", 10922, "2027-02-26", "2027-03-02")
+o["toplu"] = [len(d7["adimlar"]), sev(kr)["azalt1"], d7["sonraki_adim"]]
+kr,d8,n = br.borsa_refleks({"kurallar":K,"refleks":{**RF,"iz_koruma":{"gerceklesti":True}}}, None, 10922, "2026-12-04", 10922, "2026-12-04", "2026-12-05")
+o["iz_yapildi"] = [k["gerceklesti"] for k in kr if k["ad"]=="iz_koruma"]
+print(json.dumps(o))
+"""
+    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK)
+    r = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp())
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:
+        return {"hata": (r.stderr or r.stdout)[-600:]}
+
 def gram_canli_birim():
     """5 Kas (hata #29): canlı gram = ons × kur / 31,1035 × kalibrasyon; zirve eski tepeden; saçma değerde borsapy'ye dönülür."""
     kod = r"""
@@ -465,9 +511,12 @@ def main():
     # 17 Eki: borsa planı (kullanıcı kararı B) + panik dibi alarmı
     _gercek_ayar = json.load(open(os.path.join(KOK, "ayarlar.json"), encoding="utf-8"))
     _bp = _gercek_ayar["borsa_plani"]
-    def _plan(**degis):
+    def _plan(refleks=None, **degis):
         import copy
         bp_ = copy.deepcopy(_bp)
+        bp_.pop("refleks", None)            # 5 Ara: eski testler refleksiz; refleks testi açıkça verir
+        if refleks:
+            bp_["refleks"] = refleks
         for k in bp_["kurallar"]:
             k["gerceklesti"] = False       # 1 Ara: gerçek ayarda koruma "yapıldı"; testler mekanizmayı sıfırdan dener
             k.update(degis.get(k["ad"], {}))
@@ -475,6 +524,12 @@ def main():
     d_plan = calistir(kok={"ayarlar.json": _plan()})
     d_plan2 = calistir(kok={"ayarlar.json": _plan(azalt1={"gerceklesti": True}, azalt2={"gerceklesti": True}, koruma={"seviye": 20000})})
     d_panik = calistir(kok={"ayarlar.json": _plan()}, ek_env={"RADAR_MOCK_PANIK": "1"})
+    # 5 Ara: refleks (hedef zamanla iner + iz süren koruma) — gerçek ayardaki blokla uçtan uca
+    _rf_gercek = _bp.get("refleks") or {}
+    d_refleks = calistir(kok={"ayarlar.json": _plan(refleks={**_rf_gercek, "aktif": True})})
+    _rf_dosya = json.load(open(os.path.join(EVREN["son"], "output", "borsa_refleks.json"), encoding="utf-8"))
+    d_refleks_bozuk = calistir(kok={"ayarlar.json": _plan(refleks={"aktif": "evet", "baslangic": "2026-12-07"})})
+    _rfb = borsa_refleks_birim()
     # 24 Eki (kullanıcı kararı A): koruma kuralına "panik haftası" istisnası
     _kor = _plan(koruma={"seviye": 12000})
     d_kor_ertele = calistir(kok={"ayarlar.json": _kor}, ek_env={"RADAR_MOCK_HAFTA_PANIK": "1"})
@@ -682,6 +737,33 @@ def main():
          and "panik_dibi" in d_panik["saglik"].get("issue_tetikleyen", [])
          and ((d_plan["tetikler"].get("borsa_plani") or {}).get("panik_dibi") or {}).get("durum") == "YOK",
                                                                     "Panik dibi: sert düşüş + yüksek hacim + ertesi gün dönüş → alarm; normal günde alarm yok"),
+        # 5 Ara: borsa planı refleksi (kullanıcı kararı: hedef zamanla iner + iz süren koruma)
+        (_rfb.get("kapali") == [{"azalt1": 12200, "azalt2": 12600, "plan1": 14000, "koruma": 10500}, None, []],
+                                                                    "Refleks kapalıyken (aktif=false) kurallar eski sabit seviyelerinde kalır, iz koruma eklenmez"),
+        (_rfb.get("tohum") == [{"azalt1": 12200, "azalt2": 12600, "plan1": 14000, "koruma": 10500, "iz_koruma": 10160.0}, "2027-01-18", 10922.0, []],
+                                                                    "Refleks ilk gün: hedefler aynı; iz koruma = son haftalık kapanışın %7 altı (10.922 → 10.160); ilk adım 18 Oca"),
+        (_rfb.get("kapanis_eski") == [12200, 0],                    "Adım günü gelse de o güne ait tamamlanmış kapanış yoksa hedef inmez (eski veriyle adım atılmaz)"),
+        ((_rfb.get("adim1") or [None])[0] == {"azalt1": 11770.0, "azalt2": 12040.0, "plan1": 14000, "koruma": 10500, "iz_koruma": 10160.0}
+         and (_rfb.get("adim1") or [0, 0, 0, 0])[1:] == [[12200], 1, "2027-03-01"],
+                                                                    "1. adım: ulaşılmamış hedefler kapanışa mesafenin 1/3'ü kadar iner (12.200→11.770, 12.600→12.040); yapılmış kurallara dokunulmaz"),
+        (_rfb.get("tekrar_yok") == [1, 11770.0, []],                "Aynı adım ikinci kez uygulanmaz (saatlik çalışmalar hedefi tekrar tekrar indirmez)"),
+        ((_rfb.get("adim2_taban") or {}).get("azalt1") == 11770.0 and (_rfb.get("adim2_taban") or {}).get("azalt2") == 11950.0,
+                                                                    "Taban: hedef kapanışın %3 üstünden aşağı inmez; hedef asla yükselmez (11.600'de: 11.770 kalır, 12.040→11.950)"),
+        (_rfb.get("ulasilmis") == 11770.0,                          "Kapanış hedefin üstündeyse hedef değiştirilmez (kural kendisi tetiklenir)"),
+        (_rfb.get("iz_yukselir") == 11160.0 and _rfb.get("iz_inmez") == 11160.0,
+                                                                    "İz süren koruma: borsa 12.000'e çıkınca koruma 11.160'a kayar; sonra düşse de koruma aşağı inmez"),
+        (_rfb.get("sifir") == [0, 11000.0, 12200],                  "Başlangıç tarihi değişirse refleks sıfırdan başlar (eski adımlar taşınmaz)"),
+        (_rfb.get("toplu") == [2, 11490.0, "2027-04-12"],           "Kaçırılmış adımlar sırayla uygulanır (radar günlerce çalışmasa da takvim kaymaz)"),
+        (_rfb.get("iz_yapildi") == [True],                          "İz koruma satışı yapıldı işaretlenince kural susar"),
+        ((lambda bp_: (lambda kr: "iz_koruma" in kr and bp_.get("haftalik_kapanis") is not None
+                       and kr["iz_koruma"]["seviye"] == round(bp_["haftalik_kapanis"] * 0.93 / 10) * 10
+                       and kr["iz_koruma"]["durum"] == "BEKLİYOR")({k["ad"]: k for k in bp_.get("kurallar") or []})
+          )(d_refleks["tetikler"].get("borsa_plani") or {})
+         and _rf_dosya.get("baslangic") == "2026-12-07" and _rf_dosya.get("en_yuksek_haftalik") is not None
+         and "borsa_plani_iz_koruma" not in d_refleks["saglik"]["tum_moduller"],
+                                                                    "Refleks uçtan uca: iz koruma rapora girer, durum dosyası (output/borsa_refleks.json) yazılır, ilk gün alarm yok"),
+        ("borsa_plani" in str(d_refleks_bozuk["saglik"]["hatali_moduller"].get("ayarlar")),
+                                                                    "Bozuk refleks ayarı (aktif 'evet') reddedilir ve sağlıkta görünür"),
         ({k["ad"]: k for k in ((d_kor_ertele["tetikler"].get("borsa_plani") or {}).get("kurallar") or [])}.get("koruma", {}).get("durum") == "ERTELENDİ (panik haftası)"
          and "borsa_plani_koruma_ertelendi" in d_kor_ertele["saglik"].get("issue_tetikleyen", [])
          and "borsa_plani_koruma" not in d_kor_ertele["saglik"]["tum_moduller"],
