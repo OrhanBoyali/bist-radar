@@ -16,8 +16,9 @@ def _portfoy(code):
     return {"stock": 0, "cash": 100}
 
 class _Resp:
-    def __init__(self, data, status=200, headers=None, text=""):
+    def __init__(self, data, status=200, headers=None, text="", content=None):
         self._d, self.status_code, self.headers, self.text = data, status, (headers or {}), text
+        self.content = content if content is not None else (text.encode("utf-8") if text else b"")
     def json(self): return self._d
     def raise_for_status(self):
         if self.status_code >= 400: raise RuntimeError(f"HTTP {self.status_code}")
@@ -53,6 +54,27 @@ def get(url, params=None, headers=None, timeout=20):
     if _kod and _kod in (os.environ.get("RADAR_MOCK_FONO_TIMEOUT") or "").split(",") and _kod not in _ZA:
         _ZA.add(_kod)                                                                          # 15 Eki: tek seferlik zaman aşımı
         raise TimeoutError("HTTPSConnectionPool(host='fonoloji.com', port=443): Read timed out. (read timeout=20)")
+    if "tcmb.gov.tr" in url and "1+Hafta+Repo" in url:
+        # 6 Ara: TCMB 1 hafta repo tablosu (eskiden yeniye). Varsayılan: ERİŞİLEMEZ (eski testler elle değeri kullanır).
+        # RADAR_MOCK_TCMB=eski → son satır 23.10.2026 %36 · =yeni → dünün tarihiyle %34,5 · =bozuk → tablosuz sayfa
+        m = os.environ.get("RADAR_MOCK_TCMB")
+        if not m:
+            raise ConnectionError("HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded")
+        if m == "bozuk":
+            return _Resp({}, 200, {}, "<html><body>Bakım çalışması</body></html>")
+        satir = [("20.05.2010", "7,00"), ("12.12.2025", "38,00"), ("23.01.2026", "37,00"), ("23.10.2026", "36,00")]
+        if m == "yeni":
+            from datetime import datetime as _dt, timedelta as _td
+            an = _dt.strptime(os.environ.get("RADAR_TEST_NOW", "2026-12-04 09:17"), "%Y-%m-%d %H:%M")
+            satir.append(((an - _td(days=1)).strftime("%d.%m.%Y"), "34,50"))
+        govde = "".join(f"<tr><td>{t}</td><td>-</td><td>{o}</td></tr>" for t, o in satir)
+        return _Resp({}, 200, {}, f"<html><body><table><tr><th>Tarih</th><th>Borç Alma</th><th>Borç Verme</th></tr>{govde}</table></body></html>")
+    if "tcmb.gov.tr" in url and "/RT" in url:
+        # 6 Ara: haftalık rezerv tablosu (PDF). Varsayılan: 404. RADAR_MOCK_RT_PDF=<dosya> → o PDF döner.
+        f = os.environ.get("RADAR_MOCK_RT_PDF")
+        if f and os.path.exists(f):
+            return _Resp({}, 200, {"content-type": "application/pdf"}, "", open(f, "rb").read())
+        return _Resp({}, 404, {}, "Not Found")
     if "doviz.com/tahvil" in url:
         return _Resp({}, 200, {}, _DOVIZ_SAYFA.get(os.environ.get("RADAR_MOCK_DOVIZ_SAYFA") or "bot"))
     # 30 Eki: kripto borsaları (USDT/TL primi). Gerçek biçim: BtcTurk {"data":[{pair, pairNormalized, last, ...}]},

@@ -234,6 +234,90 @@ print(json.dumps(o))
     except Exception:
         return {"hata": (r.stderr or r.stdout)[-600:]}
 
+def veri_kaynak_birim():
+    """6 Ara (veri kaynakları kademe 1–2): TCMB faiz tablosu okuma, politika faizi kararı (değişiklik / sabit tutma /
+    okunamadı / elle daha yeni), haftalık rezerv tablosu metni, swap hariç rezerv ve DTH göstergesi, kur çapraz kontrolü."""
+    kod = r"""
+import json, bist_radar as br, pandas as pd, numpy as np
+from datetime import date
+o = {}
+o["sayi"] = [br._tr_sayi(x) for x in ("38,00", "36.00", "-29.066", "(1.234,5)", "-", "0", "136.657", "abc")]
+o["tarih"] = [str(br._tr_tarih(x)) for x in ("23.10.2026", "12.12.25", "2026-10-23")]
+html = ("<table><tr><th>Tarih</th><th>Borç Alma</th><th>Borç Verme</th></tr>"
+        "<tr><td>20.05.2010</td><td>-</td><td>7,00</td></tr><tr><td>12.12.2025</td><td>-</td><td>38,00</td></tr>"
+        "<tr><td>23.10.2026</td><td>-</td><td>36,00</td></tr><tr><td>23.01.2026</td><td>-</td><td>37,00</td></tr></table>")
+t = br.tcmb_repo_tablosu(html)
+o["tablo"] = [len(t), str(t[-1][0]), t[-1][1], str(t[0][0])]
+tk = ["2026-10-22", "2026-12-10", "2027-01-21", "2027-03-18"]
+M1 = {"oran": 37.0, "karar_tarihi": "2026-09-10", "sonraki_ppk": "2026-10-22"}
+M2 = {"oran": 36.0, "karar_tarihi": "2026-10-22", "sonraki_ppk": "2026-12-10"}
+O1 = {"oran": 36.0, "yururluk": "2026-10-23", "kaynak": "TCMB"}
+def k(m, oto, g):
+    s, n = br.politika_karar(m, oto, tk, g)
+    return [s["oran"], s["karar_tarihi"], s["sonraki_ppk"], s["kaynak"], [x[0] for x in n], " ".join(x[1] for x in n)]
+o["degisim"] = k(M1, O1, date(2026, 12, 4))
+o["bekle"] = k(M2, O1, date(2026, 12, 11))
+o["sabit"] = k(M2, O1, date(2026, 12, 15))
+o["sessiz"] = k(M2, O1, date(2026, 12, 31))
+o["yok"] = k(M2, None, date(2026, 12, 15))
+o["elle_yeni"] = k({"oran": 35.0, "karar_tarihi": "2026-12-10", "sonraki_ppk": "2027-01-21"}, O1, date(2026, 12, 15))
+o["yarin"] = k(M2, {"oran": 34.5, "yururluk": "2026-12-11", "kaynak": "TCMB"}, date(2026, 12, 10))
+rt = ("ULUSLARARASI REZERVLER VE DÖVİZ LİKİDİTESİ (milyon ABD doları) 27.11.2026\n"
+      "I. Resmi rezerv varlıkları ve diğer döviz varlıkları (yaklaşık piyasa değeri)\n A. Resmi rezerv varlıkları 136.657\n"
+      " (1) Döviz rezervleri 124.868\n (4) Altın 11.789\n"
+      "II. Döviz cinsinden öngörülen kısa vadeli net akışlar Toplam 1 aya kadar 1-3 ay 3 ay-1 yıl\n"
+      " 1. Döviz kredi, menkul kıymet ve mevduatları -38.486 -4.899 -9.100 -24.487\n"
+      " 2. Forward ve futures'larda döviz cinsinden yurt içi paraya karşı toplam açık ve fazla pozisyonlar "
+      "(swapların vadeli bacağı dahil)\n (a) Açık pozisyonlar -29.066 -12.753 0 -16.313\n (b) Fazla pozisyonlar 0 0 0 0")
+o["rt"] = br.rt_metin_coz(rt)
+o["rt_bozuk"] = br.rt_metin_coz("Forward ve futures açık pozisyonlar toplam -29.066 bilgi yok")
+o["rt_yok"] = br.rt_metin_coz("tablo bulunamadı")
+R = {"evds_resmi": {"net_uluslararasi_rezerv": {"son": 1371396618.0, "tarih": "2026-11-27"}, "usd_tcmb": {"son": 50.9},
+                    "dth_yurtici": {"son_mlr_usd": 223.9, "4hafta_degisim_mlr_usd": 5.4, "tarih": "2026-11-27"}},
+     "rezerv_rt": {"tablo_tarihi": "2026-11-27", "swap_acik_mn_usd": 29066.0, "rezerv_toplam_mn_usd": 136657.0}}
+g, gecmis = br.tl_stres_gosterge(R, {"2026-10-30": {"swap_haric_mlr_usd": 1.0}})
+o["gosterge"] = [g["swap_haric_net_rezerv"]["swap_haric_mlr_usd"], g["swap_haric_net_rezerv"]["4hafta_degisim_mlr_usd"],
+                 g["swap_haric_net_rezerv"]["net_mlr_usd"], g["dth"]["uyari_isareti"], sorted(gecmis), "tetik DEĞİL" in g["not"]]
+g2, _ = br.tl_stres_gosterge({"evds_resmi": {}}, {})
+o["gosterge_bos"] = sorted(g2)
+idx = pd.bdate_range(end="2026-12-04", periods=40)
+br._SERI["doviz_usd"] = pd.DataFrame({"Close": np.linspace(45.0, 49.0, 40)}, index=idx)
+br.HEALTH.clear()
+kc = br.kur_capraz({"kuresel": {"usdtry_yahoo": {"son_fiyat": 50.0, "aylik_degisim_pct": 1.0}}, "doviz_altin": {"USD": {"last": 49.0}}})
+o["kur"] = [kc["seviye_fark_pct"], kc["20g_fark_puan"], kc["tl_stres_20g_pct"], kc["tl_stres_kaynak"], sorted(br.HEALTH)]
+br.HEALTH.clear()
+kc2 = br.kur_capraz({"kuresel": {"usdtry_yahoo": {"hata": "yok"}}, "doviz_altin": {"USD": {"last": 49.0}}})
+o["kur_yedek"] = [kc2["tl_stres_20g_pct"], kc2["tl_stres_kaynak"], sorted(br.HEALTH)]
+br.HEALTH.clear()
+kc3 = br.kur_capraz({"kuresel": {"usdtry_yahoo": {"son_fiyat": 49.1, "aylik_degisim_pct": 4.4}}, "doviz_altin": {"USD": {"last": 49.0}}})
+o["kur_uyumlu"] = sorted(br.HEALTH)
+print(json.dumps(o, ensure_ascii=False, default=str))
+"""
+    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-04 10:17")
+    r = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp())
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception:
+        return {"hata": (r.stderr or r.stdout)[-800:]}
+
+def rt_pdf_yap(yol):
+    """6 Ara: test için haftalık rezerv tablosu PDF'i (reportlab yoksa None → PDF testi atlanır)."""
+    try:
+        from reportlab.pdfgen import canvas
+    except Exception:
+        return None
+    c = canvas.Canvas(yol)
+    satirlar = ["ULUSLARARASI REZERVLER VE DOVIZ LIKIDITESI (milyon ABD dolari) 27.11.2026",
+                "A. Resmi rezerv varliklari 136.657", "(1) Doviz rezervleri 124.868",
+                "II. Doviz cinsinden ongorulen kisa vadeli net akislar Toplam 1 aya kadar 1-3 ay 3 ay-1 yil",
+                "1. Doviz kredi, menkul kiymet ve mevduatlari -38.486 -4.899 -9.100 -24.487",
+                "2. Forward ve futures'larda doviz cinsinden yurt ici paraya karsi acik ve fazla pozisyonlar",
+                "(a) Acik pozisyonlar -29.066 -12.753 0 -16.313", "(b) Fazla pozisyonlar 0 0 0 0"]
+    for i, x in enumerate(satirlar):
+        c.drawString(40, 800 - 18 * i, x)
+    c.save()
+    return yol
+
 def borsa_refleks_birim():
     """5 Ara: borsa planı refleksi saf hesabı — kapalı/açık, tohum, adım, kapanış tarihi şartı, taban, asla yükselmez,
     ulaşılmış hedef, iz süren korumanın yükselmesi, başlangıç değişince sıfırlanma, toplu (kaçırılmış) adımlar."""
@@ -556,6 +640,16 @@ def main():
     d_refleks_bozuk = calistir(kok={"ayarlar.json": _plan(refleks={"aktif": "evet", "baslangic": "2026-12-07"})})
     _rfb = borsa_refleks_birim()
     _ders = ders_birim()
+    # 6 Ara: veri kaynakları kademe 1–2 (politika faizi otomatik, kur/BIST çapraz, DTH, swap hariç rezerv)
+    _vk = veri_kaynak_birim()
+    d_tcmb_yeni = calistir(ek_env={"RADAR_MOCK_TCMB": "yeni"})
+    d_tcmb_bozuk = calistir(ek_env={"RADAR_MOCK_TCMB": "bozuk"})
+    _rt_pdf = rt_pdf_yap(os.path.join(tempfile.mkdtemp(), "rt.pdf"))
+    d_rt = calistir(ek_env={"RADAR_MOCK_RT_PDF": _rt_pdf}) if _rt_pdf else None
+    _rt_gecmis_var = bool(d_rt) and os.path.exists(os.path.join(EVREN["son"], "output", "rezerv_gecmis.json"))
+    calistir(ek_env={"RADAR_TEST_NOW": _AN[:10] + " 18:55"})
+    _ars = os.path.join(EVREN["son"], "output", "gunluk_arsiv.csv")
+    _ars_bas = open(_ars, encoding="utf-8").readline() if os.path.exists(_ars) else ""
     # 6 Ara: mevduat sinyali beklenen fon getirisini de geçmeli — mock AOFM ~%37 → beklenen ~%36,3
     d_mev_yuksek = calistir(kok={"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 45.0, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)})
     d_mev_sinir = calistir(kok={"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 38.5, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)})
@@ -1142,6 +1236,53 @@ def main():
         ((T.get("fon_akis_sektor") or {}).get("para_piyasasi", {}).get("referans_fon_sayisi", 0) > 0,
                                                                     "Göreli akış: sektör referansı en büyük rakiplerden hesaplanır"),
         (d["fonlar"]["YLB"].get("bilgi", {}).get("sell_valor") == 0, "Fonoloji: valör künyeden okunur"),
+        # --- 6 Ara: veri kaynakları kademe 1–2 ---
+        (_vk.get("sayi") == [38.0, 36.0, -29066.0, -1234.5, None, 0.0, 136657.0, None], "Kaynak: Türkçe sayı biçimleri doğru okunur"),
+        (_vk.get("tablo") == [4, "2026-10-23", 36.0, "2010-05-20"], "TCMB faiz tablosu: en yeni tarihli satır seçilir (borsapy'nin %7 hatası)"),
+        ((_vk.get("degisim") or [0] * 6)[:4] == [36.0, "2026-10-23", "2026-12-10", "OTOMATİK (TCMB)"] and _vk["degisim"][4] == ["NOT"],
+                                                                    "Politika faizi: TCMB'deki yeni karar elle değerin yerine geçer, sonraki PPK takvimden"),
+        ((_vk.get("bekle") or [0] * 6)[4] == ["NOT"] and "henüz" in _vk["bekle"][5],
+                                                                    "Politika faizi: PPK'dan sonraki ilk iş günü tablo beklenir (uyarı yok)"),
+        ((_vk.get("sabit") or [0] * 6)[2] == "2027-01-21" and "sabit tutma" in _vk["sabit"][3] and _vk["sabit"][4] == ["NOT"],
+                                                                    "Politika faizi: 2 iş günü sonra yeni satır yoksa sabit tutma kabul edilir, sonraki PPK ilerler"),
+        ((_vk.get("sessiz") or [0] * 6)[4] == [],                  "Politika faizi: sabit tutma notu 5 iş günü sonra susar"),
+        ((_vk.get("yok") or [0] * 6)[4] == ["UYARI"],              "Politika faizi: TCMB okunamazsa PPK sonrası eski uyarı sürer"),
+        ((_vk.get("elle_yeni") or [0] * 6)[:2] == [35.0, "2026-12-10"] and _vk["elle_yeni"][4] == [],
+                                                                    "Politika faizi: elle girilen değer daha yeniyse o kullanılır"),
+        ((_vk.get("yarin") or [0] * 6)[0] == 34.5 and "itibaren" in _vk["yarin"][5],
+                                                                    "Politika faizi: PPK günü yeni oran hemen kullanılır (yarından geçerli notu)"),
+        ((_vk.get("rt") or {}).get("swap_acik_mn_usd") == 29066.0 and _vk["rt"].get("dogrulandi") is True
+         and _vk["rt"].get("rezerv_toplam_mn_usd") == 136657.0,    "Rezerv tablosu: swap toplamı vade dilimleriyle doğrulanarak okunur"),
+        ((_vk.get("rt_bozuk") or {}).get("dogrulandi") is False and _vk.get("rt_yok") == {},
+                                                                    "Rezerv tablosu: doğrulanamayan okuma işaretlenir, satır yoksa boş döner"),
+        (_vk.get("gosterge") == [-2.2, -3.2, 26.9, True, ["2026-10-30", "2026-11-27"], True],
+                                                                    "Swap hariç net rezerv: net − swap, 4 haftalık değişim, DTH işareti; tetik değil"),
+        (_vk.get("gosterge_bos") == ["not"],                       "Swap hariç net rezerv: veri yoksa çökmeden boş gösterge"),
+        ((_vk.get("kur") or [0] * 5)[:4] == [2.04, -3.6, 1.0, "Yahoo"] and _vk["kur"][4] == ["kur_capraz", "kur_capraz_20g"],
+                                                                    "Kur çapraz: seviye ve 20 günlük fark NOT düşer, TL stresi Yahoo'yu kullanır"),
+        ((_vk.get("kur_yedek") or [0] * 3)[:2] == [4.6, "doviz.com (yedek)"] and _vk["kur_yedek"][2] == ["kur_yedek"],
+                                                                    "Kur çapraz: Yahoo yoksa TL stresi kur ayağı doviz.com'dan"),
+        (_vk.get("kur_uyumlu") == [],                              "Kur çapraz: kaynaklar uyumluysa not yok"),
+        (d_tcmb_yeni["tcmb"]["politika_faizi"]["oran"] == 34.5 and d_tcmb_yeni["tetikler"].get("politika_faizi") == 34.5
+         and d_tcmb_yeni["ayarlar"]["politika_faizi"]["oran"] == 37.0
+         and "politika_faizi_guncelle" not in d_tcmb_yeni["saglik"]["tum_moduller"],
+                                                                    "Uçtan uca: TCMB'deki yeni faiz bütün hesaplara geçer, elle değer raporda ayrı görünür"),
+        (str(d_tcmb_bozuk["saglik"]["tum_moduller"].get("politika_tcmb", "")).startswith("NOT")
+         and "politika_tcmb" not in d_tcmb_bozuk["saglik"]["issue_tetikleyen"]
+         and "politika_faizi_guncelle" in d_tcmb_bozuk["saglik"]["issue_tetikleyen"],
+                                                                    "Uçtan uca: TCMB sayfası bozuksa bildirim açılmaz; PPK geçtiyse eski uyarı sürer"),
+        ((((d["tetikler"].get("tl_stres_gosterge") or {}).get("dth") or {}).get("4hafta_degisim_mlr_usd") == 6.0)
+         and "gostergeler" in (((d["tetikler"].get("firsat_radari") or {}).get("ortak") or {}).get("tl_stres") or {}),
+                                                                    "Uçtan uca: DTH göstergesi hesaplanır ve TL stresi bölümünde görünür"),
+        (not any(k.startswith(("evds_dth", "evds_usd", "rezerv_rt", "politika_tcmb", "fx_usd_gecmis", "yahoo_bist_capraz",
+                               "kur_capraz", "bist_capraz", "swap_haric")) for k in d["saglik"]["issue_tetikleyen"]),
+                                                                    "Uçtan uca: yeni kaynakların hiçbiri bildirim (Issue) açmaz"),
+        (d_rt is None or (((d_rt.get("rezerv_rt") or {}).get("swap_acik_mn_usd") == 29066.0)
+                          and (((d_rt["tetikler"].get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("swap_haric_mlr_usd") == -1.0)
+                          and _rt_gecmis_var),
+                                                                    "Uçtan uca: haftalık rezerv PDF'i okunur, swap hariç net rezerv hesaplanır ve geçmişe yazılır"),
+        (all(c in _ars_bas for c in ("dth_mlr_usd", "swap_haric_net_mlr_usd", "kur_capraz_fark_pct", "politika_kaynak")),
+                                                                    "Arşiv: yeni göstergeler günlük arşive yazılır"),
     ]
     gecen = 0
     for i, (kosul, aciklama) in enumerate(testler, 1):

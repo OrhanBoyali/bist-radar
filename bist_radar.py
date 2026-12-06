@@ -57,7 +57,7 @@ HEALTH = {}
 def _gizle(metin):
     """Hata mesajlarında gizli anahtar değerlerini maskeler (depo ve Issue'lar herkese açık)."""
     metin = str(metin)
-    for ad in ("FONOLOJI_KEY", "EVDS_API_KEY", "GH_TOKEN", "GITHUB_TOKEN"):
+    for ad in ("FONOLOJI_KEY", "EVDS_API_KEY", "FRED_API_KEY", "GH_TOKEN", "GITHUB_TOKEN"):
         v = os.environ.get(ad) or ""
         if len(v) >= 6:
             metin = metin.replace(v, "***")
@@ -72,7 +72,7 @@ SURE_BUTCE_DK = float(os.environ.get("RADAR_BUTCE_DK") or 25)
 SURE_SERT_DK = float(os.environ.get("RADAR_SERT_DK") or 34)
 SURELER, CALISAN = {}, [None]
 _SERI = {}          # 30 Eki: ham günlük seriler (BIST dolar bazı vb. için) — sadece bu çalışma
-AGIR_MODULLER = ("rakip_tarama", "tahvil_analiz", "verim_evds", "gram_altin_gecmis")
+AGIR_MODULLER = ("rakip_tarama", "tahvil_analiz", "verim_evds", "gram_altin_gecmis", "rezerv_rt")
 
 class SureAsimi(BaseException):
     """Sert süre sınırı. BaseException: safe() bunu yutmaz, ana akışa kadar çıkar."""
@@ -283,7 +283,8 @@ BORSA = [k for k, v in _FONLAR.items() if v == "borsa"]
 TAHVIL = [k for k, v in _FONLAR.items() if v == "tahvil"]          # 7 Eki: tahvil fonları (YOT)
 POZISYON_KURALLARI = AYAR.get("pozisyon_kurallari") or {}
 LEVELS = {**LEVELS, **(AYAR.get("seviyeler") or {})}
-POLITIKA_FAIZI = AYAR.get("politika_faizi") or POLITIKA_FAIZI
+POLITIKA_FAIZI = dict(AYAR.get("politika_faizi") or POLITIKA_FAIZI)
+POLITIKA_MANUEL = dict(POLITIKA_FAIZI)   # 6 Ara: elle girilen değer; POLITIKA_FAIZI çalışmada TCMB tablosuyla güncellenir
 STOPAJ_PP = AYAR.get("stopaj_ppf", STOPAJ_PP)
 REEL_ALARM = AYAR.get("reel_alarm", REEL_ALARM)
 REEL_ACIL = AYAR.get("reel_acil", REEL_ACIL)
@@ -754,15 +755,128 @@ def foreign_trend(today):
         res["not"] = "1 haftalık geçmiş birikiyor"
     return res
 
-def tcmb_block():
-    """borsapy.TCMB() yanlış okuyor (7,0) → kullanılmıyor. Manuel politika faizi + EVDS AOFM."""
-    out = {"politika_faizi": {**POLITIKA_FAIZI, "kaynak": "MANUEL (PPK sonrası güncellenir)"}}
+# ---- 6 Ara: veri kaynakları kademe 1–2 (kullanıcı onayı) ---------------------------------------------------------
+# (a) Politika faizi TCMB'nin "1 Hafta Repo" tablosundan otomatik. borsapy.TCMB() tablonun İLK satırını alıyordu;
+#     tablo eskiden yeniye sıralı → 2010'un %7'si (bu yüzden kullanılmıyordu). Burada en YENİ tarihli satır alınır.
+#     Tablo yalnız DEĞİŞİKLİKLERİ yazar: "sabit tutma" kararında yeni satır yok → PPK'dan 2 iş günü sonra satır yoksa
+#     faiz sabit kabul edilir (NOT). Sayfa okunamazsa elle girilen değer (ayarlar.json) kullanılır, eski UYARI sürer.
+TCMB_REPO_URL = ("https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/"
+                 "Para+Politikasi/Merkez+Bankasi+Faiz+Oranlari/1+Hafta+Repo")
+POLITIKA_BEKLE_IS_GUNU, POLITIKA_NOT_IS_GUNU = 2, 5
+
+def safe_not(name, fn, ek=""):
+    """safe() gibi; ama başarısızlık bildirim (Issue) açmaz → NOT. Destekleyici/ikinci kaynaklar için."""
+    r = safe(name, fn)
+    if r is None and str(HEALTH.get(name, "")).startswith("HATA"):
+        HEALTH[name] = "NOT: " + HEALTH[name][6:] + (f" — {ek}" if ek else "")
+    return r
+
+def _tr_sayi(t):
+    """'38,00' → 38.0 · '-29.066' → -29066.0 · '(1.234,5)' → -1234.5 · '-' → None."""
+    t = str(t).strip().replace("\xa0", "").replace("%", "").replace(" ", "")
+    if not t or t in ("-", "−", "–", "—"):
+        return None
+    neg = t[0] in "-−–" or (t.startswith("(") and t.endswith(")"))
+    t = t.strip("()-−–+")
+    if "," in t:
+        t = t.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(\.\d{3})+", t):
+        t = t.replace(".", "")
     try:
-        days = (datetime.strptime(POLITIKA_FAIZI["sonraki_ppk"], "%Y-%m-%d").date() - NOW.date()).days
-        out["ppk_kalan_gun"] = days
-        if days < 0:
-            HEALTH["politika_faizi_guncelle"] = (f"UYARI: {POLITIKA_FAIZI['sonraki_ppk']} PPK geçti; "
-                                                  "ayarlar.json → politika_faizi güncellenmeli.")
+        v = float(t)
+    except ValueError:
+        return None
+    return -v if neg else v
+
+def _tr_tarih(t):
+    t = str(t).strip()
+    for f in ("%d.%m.%Y", "%d.%m.%y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(t, f).date()
+        except ValueError:
+            pass
+    return None
+
+def tcmb_repo_tablosu(html):
+    """TCMB '1 Hafta Repo' sayfası: Tarih | Borç Alma | Borç Verme. Dönüş: [(tarih, oran)] eskiden yeniye."""
+    from bs4 import BeautifulSoup
+    satir = []
+    for tr in BeautifulSoup(html, "html.parser").find_all("tr"):
+        td = [c.get_text(" ", strip=True) for c in tr.find_all("td")]
+        if len(td) < 2:
+            continue
+        d = _tr_tarih(td[0])
+        if not d:
+            continue
+        v = next((x for x in reversed([_tr_sayi(c) for c in td[1:]]) if x is not None), None)   # borç verme sütunu
+        if v is not None and 1 <= v <= 100:
+            satir.append((d, v))
+    return sorted(satir)
+
+def politika_tcmb():
+    import requests
+    r = requests.get(TCMB_REPO_URL, timeout=(10, 25), headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    satir = tcmb_repo_tablosu(r.text)
+    if len(satir) < 3:
+        raise ValueError(f"TCMB repo tablosu okunamadı ({len(satir)} satır, sayfa {len(r.text)} karakter)")
+    d, v = satir[-1]
+    if not 5 <= v <= 80:
+        raise ValueError(f"makul olmayan politika faizi {v} ({d})")
+    return {"oran": v, "yururluk": d.strftime("%Y-%m-%d"), "satir": len(satir), "kaynak": "TCMB 1 hafta repo tablosu",
+            "onceki": {"oran": satir[-2][1], "yururluk": satir[-2][0].strftime("%Y-%m-%d")}}
+
+def politika_karar(manuel, oto, ppk_takvimi, bugun, bekle=POLITIKA_BEKLE_IS_GUNU, not_gun=POLITIKA_NOT_IS_GUNU):
+    """Saf hesap (dosya/ağ yok). manuel: {oran, karar_tarihi, sonraki_ppk}; oto: politika_tcmb() ya da None.
+    Dönüş: (seçilen kayıt, [(seviye, mesaj)]). Daha yeni tarihli kayıt kazanır (eşitse TCMB)."""
+    bs, notlar = bugun.strftime("%Y-%m-%d"), []
+    takvim = sorted(ppk_takvimi or [])
+    sec = {"oran": manuel.get("oran"), "karar_tarihi": manuel.get("karar_tarihi"), "sonraki_ppk": manuel.get("sonraki_ppk"),
+           "kaynak": "MANUEL (ayarlar.json)"}
+    if oto and oto.get("yururluk") and oto["yururluk"] >= str(manuel.get("karar_tarihi") or ""):
+        sec.update({"oran": oto["oran"], "karar_tarihi": oto["yururluk"], "kaynak": f"OTOMATİK ({oto.get('kaynak', 'TCMB')})",
+                    "sonraki_ppk": next((p for p in takvim if p >= oto["yururluk"]), manuel.get("sonraki_ppk"))})
+        if oto["oran"] != manuel.get("oran"):
+            notlar.append(("NOT", f"Politika faizi TCMB'den otomatik alındı: %{oto['oran']:g} ({oto['yururluk']} yürürlük); "
+                                  f"ayarlar.json'daki %{manuel.get('oran'):g} eski — elle güncellemen gerekmiyor"))
+        if oto["yururluk"] > bs:
+            notlar.append(("NOT", f"Yeni politika faizi %{oto['oran']:g} {oto['yururluk']} tarihinden itibaren geçerli"))
+    p = sec.get("sonraki_ppk")
+    if p and p < bs:
+        try:
+            p_d = datetime.strptime(p, "%Y-%m-%d").date()
+        except ValueError:
+            return sec, notlar + [("UYARI", f"sonraki_ppk tarihi okunamadı ({p}) — format YYYY-AA-GG olmalı")]
+        gecen = sum(1 for i in range(1, (bugun - p_d).days + 1) if is_gunu(p_d + timedelta(days=i)))
+        if oto is None:
+            notlar.append(("UYARI", f"{p} PPK geçti; TCMB faiz tablosu okunamadı → ayarlar.json politika_faizi güncellenmeli."))
+        elif gecen >= bekle:
+            sec.update({"karar_tarihi": p, "kaynak": sec["kaynak"] + " + sabit tutma varsayımı",
+                        "sonraki_ppk": next((x for x in takvim if x > p), None)})
+            if gecen <= not_gun:
+                notlar.append(("NOT", f"{p} PPK sonrası TCMB tablosunda yeni satır yok → faiz %{sec['oran']:g}'da SABİT "
+                                      "tutulmuş kabul edildi (haberle teyit et)"))
+        else:
+            notlar.append(("NOT", f"{p} PPK kararı TCMB tablosuna henüz yansımadı; {bekle} iş günü beklenir"))
+    return sec, notlar
+
+def politika_guncelle():
+    """Çalışmanın başında: TCMB tablosunu okur, POLITIKA_FAIZI'ni (yerinde) günceller — aşağıdaki her hesap bunu kullanır."""
+    oto = safe_not("politika_tcmb", politika_tcmb, "elle girilen politika faizi kullanılıyor")
+    sec, notlar = politika_karar(POLITIKA_MANUEL, oto, PPK_TAKVIMI, NOW.date())
+    POLITIKA_FAIZI.clear()
+    POLITIKA_FAIZI.update(sec)
+    for seviye, mesaj in notlar:
+        anahtar = "politika_faizi_guncelle" if seviye == "UYARI" else "politika_faizi_oto"
+        HEALTH[anahtar] = (HEALTH[anahtar] + " | " if anahtar in HEALTH else f"{seviye}: ") + mesaj
+    return {"secilen": dict(sec), "tcmb": oto, "manuel": dict(POLITIKA_MANUEL), "notlar": [m for _, m in notlar]}
+
+def tcmb_block():
+    """Politika faizi: politika_guncelle() (TCMB tablosu, yoksa ayarlar.json) + EVDS AOFM."""
+    out = {"politika_faizi": dict(POLITIKA_FAIZI)}
+    try:
+        if POLITIKA_FAIZI.get("sonraki_ppk"):
+            out["ppk_kalan_gun"] = (datetime.strptime(POLITIKA_FAIZI["sonraki_ppk"], "%Y-%m-%d").date() - NOW.date()).days
     except Exception as e:
         HEALTH["politika_faizi_tarih"] = f"UYARI: sonraki_ppk tarihi okunamadı ({str(e)[:60]}) — format YYYY-AA-GG olmalı"
     if not os.environ.get("EVDS_API_KEY"):
@@ -869,8 +983,13 @@ EVDS_SERILER = {   # 22 Eyl keşfiyle doğrulandı — (kod, frekans). Frekans A
     "pka_12ay_enflasyon": ("TP.ENFBEK.PKA12ENF", "monthly"),
     "brut_doviz_rezerv": ("TP.AB.N07", "weekly"),
     "net_uluslararasi_rezerv": ("TP.AB.N06", "weekly"),
+    # 6 Ara (e): yurt içi yerleşiklerin döviz mevduatı (milyon $, haftalık; endeks24 kaynak gösterimi) ve TCMB resmi kuru
+    "dth_yurtici": ("TP.HPBITABLO4.2", "weekly"),
+    "usd_tcmb": ("TP.DK.USD.S.YTL", "daily"),
 }
+EVDS_DENEME = {"dth_yurtici", "usd_tcmb"}        # 6 Ara: yeni seriler — kod/birim teyit edilene kadar hata bildirim açmaz
 EVDS_ESKI_ESIK = {"haftalik": 21, "aylik": 70}   # bu kadar gün yeni veri yoksa uyarı
+DTH_ARALIK_MN_USD = (50_000, 600_000)            # makullük: yurt içi yerleşik DTH (milyon $)
 
 def _evds_frame(code, yil=2, freq=None):
     start = (NOW - timedelta(days=365 * yil)).strftime("%Y-%m-%d")
@@ -936,11 +1055,25 @@ def pka_kur_beklentisi():
 def evds_resmi():
     out = {}
     for ad, (code, freq) in EVDS_SERILER.items():
-        ser = safe(f"evds_{ad}", lambda code=code, freq=freq: _evds_frame(code, freq=freq))
+        if ad in EVDS_DENEME:
+            ser = safe_not(f"evds_{ad}", lambda code=code, freq=freq: _evds_frame(code, freq=freq), "yeni seri (gösterge)")
+        else:
+            ser = safe(f"evds_{ad}", lambda code=code, freq=freq: _evds_frame(code, freq=freq))
         if ser is None:
             out[ad] = {"kod": code, "hata": "alınamadı"}
             continue
         o = {"kod": code, **_ozet(ser)}
+        if ad == "dth_yurtici":
+            son = float(ser.iloc[-1])
+            if not DTH_ARALIK_MN_USD[0] <= son <= DTH_ARALIK_MN_USD[1]:
+                HEALTH["evds_dth_birim"] = (f"NOT: DTH serisi ({code}) beklenen aralıkta değil ({son:,.0f}; milyon $ bekleniyordu) "
+                                            "— gösterge kullanılmadı")
+                out[ad] = {**o, "birim_supheli": True}
+                continue
+            o["son_mlr_usd"] = round(son / 1000, 1)
+            if len(ser) >= 5:
+                o["4hafta_degisim_mlr_usd"] = round((son - float(ser.iloc[-5])) / 1000, 1)
+                o["4hafta_degisim_pct"] = pct(ser.iloc[-1], ser.iloc[-5])
         if ad == "tufe_endeks" and len(ser) >= 13:
             o["aylik_pct"] = pct(ser.iloc[-1], ser.iloc[-2])
             o["yillik_pct"] = pct(ser.iloc[-1], ser.iloc[-13])
@@ -951,7 +1084,8 @@ def evds_resmi():
             o["son_4_hafta_toplam"] = J(ser.tail(4).sum())
         esik = EVDS_ESKI_ESIK["aylik"] if ad in ("tufe_endeks", "pka_12ay_enflasyon") else EVDS_ESKI_ESIK["haftalik"]
         if o["veri_yasi_gun"] > esik:
-            HEALTH[f"evds_{ad}"] = f"UYARI: son veri {o['veri_yasi_gun']} gün önce ({code}) — seri güncellenmiyor olabilir"
+            HEALTH[f"evds_{ad}"] = (("NOT" if ad in EVDS_DENEME else "UYARI")
+                                    + f": son veri {o['veri_yasi_gun']} gün önce ({code}) — seri güncellenmiyor olabilir")
         out[ad] = o
     out["pka_kur_beklentisi"] = safe("evds_pka_kur", pka_kur_beklentisi) or {"hata": "alınamadı"}
     out["pka_faiz_beklentisi"] = safe("evds_pka_faiz", pka_faiz_beklentisi) or {"hata": "alınamadı"}
@@ -960,6 +1094,106 @@ def evds_resmi():
 
 # ---- RAKİP FON TARAMASI (28 Eyl) -------------------------------------------
 TASFIYE_KURUCULAR = AYAR.get("tasfiye_kurucular") or ["TERA", "PUSULA", "HEDEF", "ATLAS", "A1 CAPITAL", "A1 PORTFOY", "PARDUS", "BULLS"]
+# ---- 6 Ara (e): swap hariç net rezerv + döviz mevduatı (DTH) — GÖSTERGE, tetik değil -----------------------------------
+# Swap stoku: TCMB'nin haftalık "Uluslararası Rezervler ve Döviz Likiditesi" tablosu (RT<cuma>TR.pdf), Bölüm II-2
+# "forward ve futures … (swapların vadeli bacağı dahil) açık pozisyon" toplamı (milyon $). Net rezerv: EVDS TP.AB.N06
+# (bin TL) ÷ TCMB kuru. Sonuç = net rezerv − swap. Haber ajanslarının "swap hariç net rezerv"inden farklı tanımla
+# hesaplanır (seviyesi kıyaslanmaz, YÖNÜ izlenir). Eşik sınamasından geçmediği için TL stresi kararını değiştirmez.
+RT_URL = "https://www.tcmb.gov.tr/wps/wcm/connect/cc755e33-b5c0-4632-bfe4-2434d35da011/RT{t}TR.pdf?MOD=AJPERES"
+REZERV_GECMIS_FILE = "output/rezerv_gecmis.json"
+REZERV_TANI_FILE = "output/rezerv_tani.json"
+_RT_SAYI = r"[-−–]?\(?\d{1,3}(?:\.\d{3})+(?:,\d+)?\)?|[-−–]?\d+(?:,\d+)?"
+
+def rt_metin_coz(metin):
+    """Saf hesap: RT tablosunun düz metninden (milyon $) resmi rezerv toplamı ve forward/swap açık pozisyonu.
+    Açık pozisyon satırı 'toplam + 3 vade dilimi' biçimindedir; toplam = dilimlerin toplamıysa 'dogrulandi'."""
+    t = re.sub(r"[ \t\u00a0]+", " ", str(metin))
+    out = {}
+    m = re.search(r"resm[iî] rezerv varl[ıi]klar[ıi]", t, re.I)
+    if m:
+        aday = [x for x in (_tr_sayi(v) for v in re.findall(_RT_SAYI, t[m.end(): m.end() + 400])) if x is not None]
+        aday = [abs(x) for x in aday if 20_000 <= abs(x) <= 400_000]
+        if aday:
+            out["rezerv_toplam_mn_usd"] = aday[0]
+    yedek = None
+    for m in re.finditer(r"forward", t, re.I):
+        sayilar = [x for x in (_tr_sayi(v) for v in re.findall(_RT_SAYI, t[m.end(): m.end() + 800])) if x is not None]
+        for i in range(len(sayilar) - 3):
+            a, b, c, d = sayilar[i:i + 4]
+            if 1_000 <= abs(a) <= 200_000 and abs(a - (b + c + d)) <= max(2.0, abs(a) * 0.001):
+                out.update({"swap_acik_mn_usd": abs(a), "vade_mn_usd": {"1_aya_kadar": abs(b), "1_3_ay": abs(c), "3_12_ay": abs(d)},
+                            "dogrulandi": True})
+                return out
+        if yedek is None:
+            buyuk = [abs(x) for x in sayilar if 1_000 <= abs(x) <= 200_000]
+            yedek = buyuk[0] if buyuk else None
+    if yedek is not None:
+        out.update({"swap_acik_mn_usd": yedek, "dogrulandi": False})
+    return out
+
+def rezerv_rt():
+    """Son 5 cumanın RT tablosunu yeniden eskiye dener (yayın ~1 hafta gecikmeli). Ağ hatasında hemen vazgeçer."""
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        raise ValueError("pypdf kurulu değil (radar.yml kurulum satırı)")
+    import io
+    import requests
+    cuma = NOW.date() - timedelta(days=(NOW.weekday() - 4) % 7)
+    denenen = []
+    for k in range(5):
+        g = cuma - timedelta(days=7 * k)
+        r = requests.get(RT_URL.format(t=g.strftime("%Y%m%d")), timeout=(10, 30), headers={"User-Agent": "Mozilla/5.0"})
+        denenen.append(f"{g:%d.%m}:{r.status_code}")
+        icerik = r.content or b""
+        if r.status_code != 200 or not icerik[:5] == b"%PDF-":
+            continue
+        metin = "\n".join((sy.extract_text() or "") for sy in PdfReader(io.BytesIO(icerik)).pages)
+        o = rt_metin_coz(metin)
+        if not o.get("swap_acik_mn_usd") or not o.get("dogrulandi"):
+            i = metin.lower().find("forward")
+            os.makedirs("output", exist_ok=True)
+            json.dump({"zaman": NOW.strftime("%Y-%m-%d %H:%M"), "tablo": g.strftime("%Y-%m-%d"), "okunan": o,
+                       "uzunluk": len(metin), "forward_cevresi": metin[max(0, i - 200): i + 900] if i >= 0 else metin[:1200]},
+                      open(REZERV_TANI_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            if not o.get("swap_acik_mn_usd"):
+                raise ValueError(f"{g} tablosu açıldı ama swap satırı okunamadı (tanı: {REZERV_TANI_FILE})")
+            HEALTH["rezerv_rt_dogrulama"] = (f"NOT: {g} rezerv tablosunda swap toplamı vade dilimleriyle doğrulanamadı "
+                                             f"(okunan {o['swap_acik_mn_usd']:,.0f} mn $; tanı: {REZERV_TANI_FILE})")
+        return {"tablo_tarihi": g.strftime("%Y-%m-%d"), "kaynak": "TCMB haftalık rezerv ve döviz likiditesi tablosu", **o}
+    raise ValueError("son 5 haftanın rezerv tablosu alınamadı: " + ", ".join(denenen))
+
+def tl_stres_gosterge(R, gecmis=None):
+    """DTH ve swap hariç net rezervin özeti. 'gecmis': {tablo_tarihi: kayıt} (dosyadan); dönüşte güncellenmiş hali."""
+    ev = R.get("evds_resmi") or {}
+    out = {"not": "Gösterge — tetik DEĞİL: eşik sınamasından geçene kadar TL stresi kararını değiştirmez"}
+    dth = ev.get("dth_yurtici") or {}
+    if dth.get("son_mlr_usd") is not None:
+        out["dth"] = {"son_mlr_usd": dth["son_mlr_usd"], "4hafta_degisim_mlr_usd": dth.get("4hafta_degisim_mlr_usd"),
+                      "tarih": dth.get("tarih"), "okuma": "artış = yerleşikler dövize kaçıyor (dolarizasyon)",
+                      "uyari_isareti": bool((dth.get("4hafta_degisim_mlr_usd") or 0) >= 5)}
+    rt = R.get("rezerv_rt") or {}
+    net = ev.get("net_uluslararasi_rezerv") or {}
+    kur = (ev.get("usd_tcmb") or {}).get("son") or (((R.get("doviz_altin") or {}).get("USD") or {}).get("last"))
+    gecmis = dict(gecmis or {})
+    if rt.get("swap_acik_mn_usd") and net.get("son") and kur and kur > 1:
+        net_mlr = round(float(net["son"]) * 1000 / float(kur) / 1e9, 1)
+        swap_mlr = round(rt["swap_acik_mn_usd"] / 1000, 1)
+        sh = round(net_mlr - swap_mlr, 1)
+        if -150 <= sh <= 200:
+            kayit = {"net_mlr_usd": net_mlr, "swap_mlr_usd": swap_mlr, "swap_haric_mlr_usd": sh, "net_tarih": net.get("tarih"),
+                     "rezerv_toplam_mlr_usd": round(rt["rezerv_toplam_mn_usd"] / 1000, 1) if rt.get("rezerv_toplam_mn_usd") else None}
+            gecmis[rt["tablo_tarihi"]] = kayit
+            t0 = datetime.strptime(rt["tablo_tarihi"], "%Y-%m-%d").date()
+            eski = [(k, v) for k, v in sorted(gecmis.items()) if datetime.strptime(k, "%Y-%m-%d").date() <= t0 - timedelta(days=27)]
+            out["swap_haric_net_rezerv"] = {**kayit, "tablo_tarihi": rt["tablo_tarihi"], "kur": kur,
+                                            "4hafta_degisim_mlr_usd": round(sh - eski[-1][1]["swap_haric_mlr_usd"], 1) if eski else None,
+                                            "yontem": "EVDS net uluslararası rezerv (TP.AB.N06) ÷ TCMB kuru − RT tablosu swap açık pozisyonu",
+                                            "okuma": "düşüş = TCMB'nin kendi dövizi eriyor; seviye haber rakamlarıyla kıyaslanmaz"}
+        else:
+            HEALTH["swap_haric_makul_degil"] = f"NOT: swap hariç net rezerv makul değil ({sh} mlr $) — gösterge kullanılmadı"
+    return out, gecmis
+
 def _tr_up(x):
     x = str(x).upper()
     for a, b in (("İ", "I"), ("Ş", "S"), ("Ğ", "G"), ("Ü", "U"), ("Ö", "O"), ("Ç", "C")):
@@ -1825,6 +2059,14 @@ def gunluk_arsiv(R):
         "gram_altin_canli": (R.get("gram_altin_canli") or {}).get("canli"),   # 5 Kas: gram_altin bir gün geriden gelir
         "risk_primi_bp": (R.get("risk_primi") or {}).get("prim_bp"),          # 1 Ara: CDS yerine
         "vix": T.get("vix"), "nasdaq_zirveden": T.get("nasdaq_zirveden_pct"),
+        # 6 Ara: yeni göstergeler (eşik sınaması için arşivlenir)
+        "politika_kaynak": POLITIKA_FAIZI.get("kaynak"),
+        "dth_mlr_usd": ((T.get("tl_stres_gosterge") or {}).get("dth") or {}).get("son_mlr_usd"),
+        "dth_4h_mlr_usd": ((T.get("tl_stres_gosterge") or {}).get("dth") or {}).get("4hafta_degisim_mlr_usd"),
+        "swap_mlr_usd": ((T.get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("swap_mlr_usd"),
+        "swap_haric_net_mlr_usd": ((T.get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("swap_haric_mlr_usd"),
+        "kur_capraz_fark_pct": (T.get("kur_capraz") or {}).get("seviye_fark_pct"),
+        "bist_capraz_fark_pct": (T.get("bist_capraz") or {}).get("fark_pct"),
         **{f"sinif_{k}": v for k, v in _sinif_arsiv(R).items()},
     }
     for c in FUNDS:
@@ -2522,6 +2764,65 @@ def bist_dolar():
             "durum": ("52 HAFTANIN DİBİNE YAKIN (dolar bazında ucuz)" if dipten is not None and dipten <= 5 else
                       ("52 HAFTANIN ZİRVESİNE YAKIN" if pct(son, y.max()) is not None and pct(son, y.max()) >= -5 else "ARADA"))}
 
+# ---- 6 Ara (c): ikinci kaynak çapraz kontrolleri ---------------------------------------------------------------------
+# Kur: Yahoo (TRY=X) ↔ doviz.com (borsapy) — seviye ve 20 iş günü değişimi. TL stresinin kur ayağı Yahoo'ya bağlıydı;
+# Yahoo düşerse doviz.com'un 20 günlük değişimi yedek olur (eşik aynı, eşik sınaması Yahoo/TCMB verisiyle yapıldı).
+# BIST 100: borsapy ↔ Yahoo (XU100.IS) aynı tamamlanmış günün kapanışı. Çelişki bildirim açmaz (NOT) — raporda görünür.
+KUR_SEVIYE_ESIK_PCT, KUR_20G_ESIK_PUAN, BIST_CAPRAZ_ESIK_PCT = 1.5, 2.0, 1.0
+
+def kur_capraz(R):
+    k = (R.get("kuresel") or {}).get("usdtry_yahoo") or {}
+    dv = (R.get("doviz_altin") or {}).get("USD")
+    y_son, y20 = k.get("son_fiyat"), k.get("aylik_degisim_pct")
+    d_son = dv.get("last") if isinstance(dv, dict) else None
+    d20, d_tarih = None, None
+    h = _SERI.get("doviz_usd")
+    if h is not None:
+        c = _gun_seri(h)
+        c = c[c > 1]
+        if len(c) > 22:
+            d20, d_tarih = pct(c.iloc[-1], c.iloc[-22]), c.index[-1].strftime("%Y-%m-%d")
+    out = {"yahoo": {"son": y_son, "20g_pct": y20, "tarih": k.get("son_bar_tarihi")},
+           "doviz_com": {"son": d_son, "20g_pct": d20, "tarih": d_tarih}}
+    if y_son and d_son:
+        f = round((y_son / d_son - 1) * 100, 2)
+        out["seviye_fark_pct"] = f
+        if abs(f) > KUR_SEVIYE_ESIK_PCT:
+            HEALTH["kur_capraz"] = (f"NOT: USD/TRY kaynakları %{f} ayrışıyor (Yahoo {y_son} ↔ doviz.com {d_son}) — "
+                                    "birinde hatalı veri olabilir; TL stresi kararında haberle teyit et")
+    if y20 is not None and d20 is not None:
+        f20 = round(y20 - d20, 2)
+        out["20g_fark_puan"] = f20
+        if abs(f20) > KUR_20G_ESIK_PUAN:
+            HEALTH["kur_capraz_20g"] = (f"NOT: kurun 20 günlük değişimi kaynaklarda farklı (Yahoo %{y20} ↔ doviz.com %{d20}) — "
+                                        "TL stresi kur ayağı Yahoo'yu kullanıyor")
+    out["tl_stres_20g_pct"] = y20 if y20 is not None else d20
+    out["tl_stres_kaynak"] = "Yahoo" if y20 is not None else ("doviz.com (yedek)" if d20 is not None else "yok")
+    if y20 is None and d20 is not None:
+        HEALTH["kur_yedek"] = f"NOT: Yahoo kuru alınamadı → TL stresi kur ayağı doviz.com'dan (%{d20}, 20 gün)"
+    return out
+
+def bist_capraz(R):
+    b = R.get("bist100") or {}
+    x = _SERI.get("XU100")
+    if x is None or "borsapy" not in str(b.get("kaynak", "")):
+        return {"not": "BIST 100 birincil kaynaktan gelmedi (Yahoo yedeği kullanılıyor) — karşılaştırma yok"}
+    y = norm_ohlc(yf.download(YAHOO_INDEX["XU100"], period="20d", interval="1d", auto_adjust=False, progress=False))
+    bx, by = _gun_seri(x), _gun_seri(y)
+    ortak = [d for d in bx.index.intersection(by.index) if d.date() < NOW.date()]
+    if not ortak:
+        return {"not": "iki kaynakta ortak tamamlanmış gün yok"}
+    d = max(ortak)
+    fb, fy = float(bx[d]), float(by[d])
+    fark = round((fy / fb - 1) * 100, 2)
+    out = {"tarih": d.strftime("%Y-%m-%d"), "borsapy": round(fb, 2), "yahoo": round(fy, 2), "fark_pct": fark,
+           "esik_pct": BIST_CAPRAZ_ESIK_PCT, "borsapy_son_gun": bx.index[-1].strftime("%Y-%m-%d"),
+           "yahoo_son_gun": by.index[-1].strftime("%Y-%m-%d")}
+    if abs(fark) > BIST_CAPRAZ_ESIK_PCT:
+        HEALTH["bist_capraz_fark"] = (f"NOT: BIST 100 {out['tarih']} kapanışı kaynaklarda %{fark} farklı (borsapy {fb:,.0f} ↔ "
+                                      f"Yahoo {fy:,.0f}) — borsa planı seviyelerinde haberle teyit et")
+    return out
+
 USDT_FILE = "output/usdt_prim_gecmis.json"
 USDT_ESIK = {"uyari_pct": 3.0, "artis_puan": 1.5}
 _UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -2869,6 +3170,8 @@ def firsat_radari(R):
     ka = (T.get("kuresel_akis") or {})
     # ortak göstergeler
     makas, rez, kur20 = T.get("dolar_makasi_puan"), T.get("brut_rezerv_4hafta_pct"), kg("usdtry_yahoo", "aylik_degisim_pct")
+    if kur20 is None:                     # 6 Ara (c): Yahoo yoksa doviz.com'un 20 günlük değişimi
+        kur20 = (T.get("kur_capraz") or {}).get("tl_stres_20g_pct")
     tl = {"usdt_primi_alarm": (T.get("usdt_prim") or {}).get("durum") == "ALARM",
           "dolar_makasi_dar": makas is not None and makas < e["tl_stres_makas"],
           "rezerv_dususu": rez is not None and rez <= e["tl_stres_rezerv_4h"],
@@ -2878,7 +3181,8 @@ def firsat_radari(R):
     tl_n = sum(tl.values())
     a10 = kg("abd_10y", "aylik_degisim_pct")
     fed_gevseme = a10 is not None and a10 <= e["fed_gevseme_abd10y_aylik"]
-    ortak = {"tl_stres": {"kosullar": tl, "sayi": tl_n, "durum": "GÜÇLÜ" if tl_n >= 2 else ("VAR" if tl_n else "YOK")},
+    ortak = {"tl_stres": {"kosullar": tl, "sayi": tl_n, "durum": "GÜÇLÜ" if tl_n >= 2 else ("VAR" if tl_n else "YOK"),
+                          "gostergeler": T.get("tl_stres_gosterge"), "kur_20g_kaynak": (T.get("kur_capraz") or {}).get("tl_stres_kaynak")},
              "fed_gevseme_beklentisi": {"abd10y_1a_pct": a10, "durum": fed_gevseme}}
     V = {}
     def koy(varlik, anahtar, yon, sinyal, kosullar, oneri):
@@ -3286,9 +3590,10 @@ def main():
         time.sleep(float(os.environ["RADAR_TEST_YAVAS"]))
     if os.environ.get("RADAR_TEST_COKME"):
         raise RuntimeError("test amaçlı kontrollü çökme")
-    R = {"ayarlar": {"kaynak": AYAR_KAYNAK, "fonlar": _FONLAR, "seviyeler": LEVELS, "politika_faizi": POLITIKA_FAIZI},
+    R = {"ayarlar": {"kaynak": AYAR_KAYNAK, "fonlar": _FONLAR, "seviyeler": LEVELS, "politika_faizi": dict(POLITIKA_MANUEL)},
          "surum": "v3", "uretim_zamani_tr": NOW.strftime("%Y-%m-%d %H:%M:%S"),
          "not": "Kişisel veri yok. BIST verisi ~15 dk gecikmeli. Günlük göstergeler tamamlanmış barlarla."}
+    R["politika_faizi_oto"] = politika_guncelle()     # 6 Ara (a): her hesaptan önce — TCMB tablosu, yoksa ayarlar.json
 
     R["bist100"] = index_block("XU100")
     R["bist30"] = index_block("XU030")
@@ -3417,6 +3722,10 @@ def main():
                         R["evds_resmi"] = {**R["evds_resmi"], "tufe_endeks": {"kod": "TP.TUKFIY2025.GENEL", **_ozet(ser),
                                            "aylik_pct": pct(ser.iloc[-1], ser.iloc[-2]), "yillik_pct": pct(ser.iloc[-1], ser.iloc[-13])}}
                         R["tufe_ek_cekim"] = NOW.strftime("%Y-%m-%d %H:%M")
+        if gunluk_saat or "rezerv_rt" not in prev:      # 6 Ara (e): haftalık tablo → günde 2 kez yeter
+            R["rezerv_rt"] = safe_not("rezerv_rt", rezerv_rt, "swap hariç rezerv göstergesi bu turda güncellenmedi") or prev.get("rezerv_rt")
+        else:
+            R["rezerv_rt"] = prev.get("rezerv_rt")
         R["enflasyon"] = safe("enflasyon", lambda: J(bp.Inflation().latest()))
         R["tahvil"] = safe("tahvil", lambda: J(bp.bonds()))
         _v2 = next((x.get("yield") for x in (R["tahvil"] or []) if isinstance(x, dict) and str(x.get("maturity")) == "2Y"), None)
@@ -3446,6 +3755,10 @@ def main():
             if os.environ.get("EVDS_API_KEY"):
                 R["verim_evds"] = safe("verim_evds", lambda: {k: v for k, v in verim_gecmisi_evds().items() if k != "seri"})
         R["doviz_altin"] = {k: safe(f"fx_{k}", lambda k=k: J(bp.FX(k).current)) for k in FX_LIST}
+        _du = safe_not("fx_usd_gecmis", lambda: norm_ohlc(bp.FX("USD").history(period="3mo")),
+                       "kur çapraz kontrolü yalnız Yahoo ile")            # 6 Ara (c): kurun ikinci kaynağı
+        if _du is not None:
+            _SERI["doviz_usd"] = _du
         R["takvim_tr"] = safe("takvim_tr", lambda: J(bp.economic_calendar(period="1w", country="TR").head(25)))
         R["takvim_abd_onemli"] = safe("takvim_abd", lambda: J(
             bp.EconomicCalendar().events(period="1w", country="US", importance="high").head(15)))
@@ -3595,6 +3908,10 @@ def main():
             T["aofm"] = a
             T["aofm_eksi_politika"] = round(a - pf, 2)
             T["ortulu_para_politikasi"] = ("SIKILAŞMA" if a - pf > 1 else ("GEVŞEME" if a - pf < -1 else "NÖTR"))
+            T["politika_faizi_kaynak"] = POLITIKA_FAIZI.get("kaynak")
+            if abs(a - pf) > 5:       # 6 Ara (a): kaçırılmış bir faiz kararının izi olabilir
+                HEALTH["politika_aofm_fark"] = (f"NOT: fonlama maliyeti %{a} politika faizinden (%{pf:g}) {a - pf:+.1f} puan farklı — "
+                                                f"politika faizi güncel olmayabilir (kaynak: {POLITIKA_FAIZI.get('kaynak')})")
             a30 = (tc.get("aofm") or {}).get("30g_once")
             if a30 is not None:
                 d30 = round(a - a30, 2)
@@ -3745,6 +4062,22 @@ def main():
     T["reel_getiri_yontem"] = (f"NET: getiri×(1-{STOPAJ_PP}) − TÜFE. 6 Ara: karar 90 günlük fon getirisi − son 3 ay TÜFE "
                                f"(aylık ortalama; Ocak/Nisan zam ayları tek başına alarm üretmesin), yoksa 30 gün − aylık TÜFE; "
                                f"ALARM <{REEL_ALARM}, ACİL ≤{REEL_ACIL} (aylık %)")
+    # 6 Ara (c, e): ikinci kaynak kontrolleri ve TL stresi göstergeleri (DTH, swap hariç net rezerv)
+    T["kur_capraz"] = safe("kur_capraz_hesap", lambda: kur_capraz(R))
+    T["bist_capraz"] = safe_not("yahoo_bist_capraz", lambda: bist_capraz(R), "BIST çapraz kontrolü bu turda yapılamadı") if yf else None
+    def _gosterge():
+        try:
+            g0 = json.load(open(REZERV_GECMIS_FILE, encoding="utf-8")) if os.path.exists(REZERV_GECMIS_FILE) else {}
+        except Exception:
+            g0 = {}
+        o, g1 = tl_stres_gosterge(R, g0)
+        if g1 != g0:
+            os.makedirs("output", exist_ok=True)
+            with open(REZERV_GECMIS_FILE + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(dict(sorted(g1.items())[-120:]), f, ensure_ascii=False, indent=1)
+            os.replace(REZERV_GECMIS_FILE + ".tmp", REZERV_GECMIS_FILE)
+        return o
+    T["tl_stres_gosterge"] = safe("tl_stres_gosterge_hesap", _gosterge)
     T["borsa_plani"] = safe("borsa_plani_hesap", lambda: borsa_plani_kontrol(R, T))
     # 30 Eki: piyasa takvimi, küresel para akışı, BIST dolar bazı, USDT primi, kalibrasyon
     T["piyasa_takvimi"] = safe("piyasa_takvimi_hesap", piyasa_takvimi)

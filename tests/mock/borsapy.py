@@ -134,7 +134,12 @@ class FX:
             if os.environ.get("RADAR_MOCK_BRENT_GECKAPANIS"):
                 d["last"] = 105.0                                    # 24 Kas: gün içi bir anın fiyatı (kapanış 109,96)
         return d
-    def history(self, period="1y"): return _ohlc(250, 7500, 6800)
+    def history(self, period="1y"):
+        if self.k == "USD":          # 6 Ara: kur geçmişi (doviz.com) — 20 günde ~%0,7 artış, son değer 48,83
+            idx = pd.bdate_range(end=_son_is_gunu(), periods=70)
+            c = np.linspace(47.2, 48.83, len(idx))
+            return pd.DataFrame({"Open": c, "High": c + 0.05, "Low": c - 0.05, "Close": c, "Volume": 0}, index=idx)
+        return _ohlc(250, 7500, 6800)
 def economic_calendar(**k): return pd.DataFrame({"Date": ["2026-09-24"], "Event": ["test"]})
 class EconomicCalendar:
     def events(self, **k): return pd.DataFrame({"Date": ["2026-09-24"], "Event": ["test"]})
@@ -151,6 +156,10 @@ def evds_series(code, start=None, frequency=None, period=None):
     val = {"TP.APIFON4": 37.0, "TP.MKNETHAR.M7": 277.67, "TP.TUKFIY2025.GENEL": None,
            "TP.TRY.MT01": 39.0, "TP.TRY.MT02": 39.5, "TP.PKAUO.PF12": 30.0}.get(code, 100.0)
     if code == "TP.TUKFIY2025.GENEL": v = 100 * (1.0184 ** np.arange(n))
+    elif code == "TP.HPBITABLO4.2":       # 6 Ara: yurt içi yerleşik DTH (milyon $), son 4 haftada +6 milyar $
+        v = np.r_[np.full(n - 4, 214_000.0), np.linspace(216_000.0, 220_000.0, 4)]
+    elif code == "TP.AB.N06": v = np.full(n, 1_371_396_618.0)    # net uluslararası rezerv (bin TL)
+    elif code == "TP.DK.USD.S.YTL": v = np.full(n, 48.8)
     elif code == "TP.APIFON4": v = np.r_[np.full(n - 20, 40.0), np.full(20, 37.0)]
     else: v = np.full(n, val)
     return pd.DataFrame({code: v}, index=idx)

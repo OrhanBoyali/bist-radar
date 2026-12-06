@@ -39,26 +39,89 @@ class FX:
         return pd.DataFrame({"Close": np.linspace(1000, 2000, 100)}, index=i)
 '''
 SAHTE_REQ = r'''
+import json as _j, os
 class _R:
-    def __init__(self, t): self.text = t
-    def raise_for_status(self): pass
+    def __init__(self, t="", veri=None, durum=200):
+        self.text, self._v, self.status_code = t, veri, durum
+    def raise_for_status(self):
+        if self.status_code >= 400: raise RuntimeError(f"HTTP {self.status_code}")
+    def json(self):
+        if self._v is None: raise ValueError("JSON değil")
+        return self._v
 def get(url, params=None, timeout=None, headers=None):
-    return _R("observation_date,X\n2020-01-01,1.5\n2020-01-02,.\n2020-01-03,1.7\n")
+    p = params or {}
+    if "fred.stlouisfed.org" in url:
+        if os.environ.get("VERI_MOCK_FRED_HATA"): raise TimeoutError("fred.stlouisfed.org Read timed out")
+        return _R("observation_date,X\n2020-01-01,1.5\n2020-01-02,.\n2020-01-03,1.7\n")
+    if "api.stlouisfed.org" in url:
+        assert p.get("api_key"), "anahtar yok"
+        return _R(veri={"observations": [{"date": "2020-01-0%d" % i, "value": "." if i == 2 else str(1.0 + i / 10)} for i in range(1, 6)]})
+    if "home.treasury.gov" in url:
+        yil = int(p["field_tdr_date_value"])
+        if yil < 2024: return _R("Date,1 Mo\n", durum=200)                 # eski yıllarda sütun yok → atlanır
+        reel = "real" in p["type"]
+        kol = "10 YR" if reel else "10 Yr"
+        satir = "\n".join(f"{m:02d}/{d:02d}/{yil},{(1.8 if reel else 4.1) + d / 100:.2f}" for m in (1, 2) for d in range(1, 29))
+        return _R("﻿Date,5 YR,%s\n" % kol + "\n".join(x.replace(",", ",1.0,", 1) for x in satir.splitlines()) + "\n")
+    if "newyorkfed" in url:
+        return _R(veri={"refRates": [{"effectiveDate": f"2024-03-{d:02d}", "percentRate": 5.33, "type": "EFFR"} for d in range(1, 32)]})
+    if "publicreporting.cftc.gov" in url:
+        import datetime as _dt
+        return _R(veri=[{"report_date_as_yyyy_mm_dd": (_dt.date(2025, 1, 7) + _dt.timedelta(days=7 * i)).isoformat() + "T00:00:00.000",
+                         "open_interest_all": "400000", "m_money_positions_long_all": str(150000 + i * 100),
+                         "m_money_positions_short_all": "30000"} for i in range(60)])
+    if "spdrgoldshares" in url:
+        on = "SPDR Gold Trust,,\nArchive,,\n"
+        bas = "Date,GLD Close,Total Net Asset Value Tonnes in the Trust as at 4.15 p.m. NYT\n"
+        import pandas as pd
+        gov = "".join(f"{d.strftime('%d-%b-%Y')},200,{('HOLIDAY' if i == 3 else f'{870 + i / 10:,.2f}')}\n"
+                      for i, d in enumerate(pd.bdate_range("2024-01-02", periods=150)))
+        return _R(on + bas + gov)
+    if "gdeltproject" in url:
+        if p.get("startdatetime"): return _R("Your search must be within the last 3 months.")
+        import pandas as pd
+        gunler = pd.date_range("2026-09-01", periods=90)
+        if p["mode"] == "timelinetone":
+            d = [{"date": g.strftime("%Y%m%dT000000Z"), "value": -1.5} for g in gunler]
+        else:
+            d = [{"date": g.strftime("%Y%m%dT000000Z"), "value": 120, "norm": 90000} for g in gunler]
+        return _R(veri={"query_details": {}, "timeline": [{"series": "x", "data": d}]})
+    if "kap.org.tr" in url and "YatirimFonlari" in url:
+        return _R('<html>...{\\"fundCode\\":\\"AKU\\",\\"title\\":\\"AK PORTFÖY BIST 30\\",\\"mkkMemberOid\\":\\"4028328d86d233be01886cb75f1e0e0e\\"}'
+                  '... BGP ... TIE yalnız ad</html>')
+    if "bildirim-sorgu-sonuc" in url:
+        return _R('x publishDate\\":\\"29.11.2026 10:21:18\\",\\"disclosureIndex\\":1530826,\\"title\\":\\"Fon Sürekli Bilgilendirme Formu\\" '
+                  'y publishDate\\":\\"02.12.2026 18:00:01\\",\\"disclosureIndex\\":1531001,\\"title\\":\\"İzahname Değişikliği\\"')
+    return _R("observation_date,X\n2020-01-01,1.5\n")
 '''
+
+
+def _calistir(mock, ek=None, tohum=None):
+    calisma = tempfile.mkdtemp()
+    for ad, icerik in (tohum or {}).items():            # önceden birikmiş arşiv (GDELT birleştirme testi)
+        os.makedirs(os.path.join(calisma, "veri"), exist_ok=True)
+        open(os.path.join(calisma, "veri", ad), "w", encoding="utf-8").write(icerik)
+    env = dict(os.environ, PYTHONPATH=mock, EVDS_API_KEY="SIR123", FONOLOJI_KEY="FONSIR", VERI_TEST_HIZLI="1")
+    env.update(ek or {})
+    r = subprocess.run([sys.executable, os.path.join(KOK, "araclar", "veri_cek.py")], cwd=calisma, env=env,
+                       capture_output=True, text=True, timeout=180)
+    man_yol = os.path.join(calisma, "veri", "manifest.json")
+    man_metin = open(man_yol, encoding="utf-8").read() if os.path.exists(man_yol) else ""
+    man = json.loads(man_metin)["seriler"] if man_metin else {}
+    dosyalar = set(os.listdir(os.path.join(calisma, "veri"))) if os.path.isdir(os.path.join(calisma, "veri")) else set()
+    oku = lambda ad: open(os.path.join(calisma, "veri", ad), encoding="utf-8").read() if ad in dosyalar else ""
+    return r, man, man_metin, dosyalar, oku
 
 
 def main():
     mock = tempfile.mkdtemp()
     for ad, icerik in (("yfinance.py", SAHTE_YF), ("borsapy.py", SAHTE_BP), ("requests.py", SAHTE_REQ)):
         open(os.path.join(mock, ad), "w").write(icerik)
-    calisma = tempfile.mkdtemp()
-    env = dict(os.environ, PYTHONPATH=mock, EVDS_API_KEY="SIR123", FONOLOJI_KEY="FONSIR")
-    r = subprocess.run([sys.executable, os.path.join(KOK, "araclar", "veri_cek.py")], cwd=calisma, env=env,
-                       capture_output=True, text=True, timeout=120)
-    man_yol = os.path.join(calisma, "veri", "manifest.json")
-    man_metin = open(man_yol, encoding="utf-8").read() if os.path.exists(man_yol) else ""
-    man = json.loads(man_metin)["seriler"] if man_metin else {}
-    dosyalar = set(os.listdir(os.path.join(calisma, "veri"))) if os.path.isdir(os.path.join(calisma, "veri")) else set()
+    r, man, man_metin, dosyalar, oku = _calistir(mock, tohum={"gdelt_tr_ekonomi.csv": "tarih,ton,hacim\n2026-05-01,-2.0,80\n2026-05-02,-2.1,81\n"})
+    r2, man2, man_metin2, _, _ = _calistir(mock, {"FRED_API_KEY": "FREDSIR987"})
+    r3, man3, _, _, _ = _calistir(mock, {"VERI_MOCK_FRED_HATA": "1"})
+    gdelt = oku("gdelt_tr_ekonomi.csv")
+    kap = oku("kap_fon_bildirimleri.csv")
     sonuc = [
         (r.returncode == 0, "Betik hatasız biter (bazı seriler düşse de)"),
         ("ons_altin_usd.csv" in dosyalar and man.get("ons_altin_usd", {}).get("satir") == 65,
@@ -70,6 +133,27 @@ def main():
         (all(f"fon_{k}.csv" in dosyalar for k in ("YLB", "ZBJ", "BGP", "TIE", "AKU")), "Beş fonun fiyat geçmişi yazılır"),
         ("gram_altin_doviz.csv" in dosyalar, "Karşılaştırma için doviz.com gram altın yazılır"),
         (not any(k in man_metin for k in ("adet", "128126", "61544")), "Manifest'te kişisel adet/tutar yok"),
+        # --- 6 Ara (b): FRED anahtarı + yedekler ---
+        (man2.get("abd_reel_10y", {}).get("kaynak") == "fred-api:DFII10" and man2.get("abd_reel_10y", {}).get("satir") == 4,
+         "FRED anahtarı varsa resmi API kullanılır, eksik gözlem atılır"),
+        ("FREDSIR987" not in man_metin2, "FRED anahtarı manifest'e sızmaz"),
+        (man3.get("abd_reel_10y", {}).get("kaynak") == "hazine:reel_10y" and man3["abd_reel_10y"].get("satir") == 168,
+         "FRED düşerse 10 yıllık reel faiz ABD Hazinesi'nden (yıllar birleşir, sütunsuz yıllar atlanır)"),
+        (man3.get("abd_basabas_10y", {}).get("kaynak") == "hazine:nominal_10y-reel_10y" and man3["abd_basabas_10y"].get("satir") == 168,
+         "FRED düşerse başabaş enflasyon = Hazine nominal − reel"),
+        (man3.get("fed_faizi", {}).get("kaynak") == "nyfed:effr" and "onceki_denemeler" in man3.get("fed_faizi", {}),
+         "FRED düşerse Fed fon faizi New York Fed'den; denenen yollar manifest'te"),
+        (r2.returncode == 0 and r3.returncode == 0, "Anahtarlı ve FRED'siz çalışmalar da hatasız biter"),
+        # --- 6 Ara (g, h): arşiv kaynakları ---
+        ("cot_altin.csv" in dosyalar and "fon_net" in oku("cot_altin.csv") and man.get("cot_altin", {}).get("satir") == 60,
+         "Arşiv: CFTC COT altın net pozisyonu yazılır"),
+        ("gld_ton.csv" in dosyalar and man.get("gld_ton", {}).get("satir") == 149,
+         "Arşiv: GLD altın stoku (ton) yazılır; tatil satırı atılır, başlık öncesi satırlar atlanır"),
+        ("fed_vadeli.csv" in dosyalar, "Arşiv: Fed fon vadelisi (ZQ=F) yazılır"),
+        ("hacim" in gdelt.splitlines()[0] and "2026-05-01" in gdelt and man.get("gdelt_tr_ekonomi", {}).get("satir") == 92,
+         "Arşiv: GDELT ton/hacim yazılır, 2017 isteği reddedilince son 3 aya düşer, eski arşivle birleşir"),
+        ("1531001" in kap and "AKU" in kap and "kap_kesif.json" in dosyalar,
+         "Arşiv: KAP keşfi fon kimliğini bulur, bildirimleri yazar; keşif dosyası her zaman yazılır"),
     ]
     ok = 0
     for i, (g, ad) in enumerate(sonuc, 1):
