@@ -8,8 +8,9 @@ Her seri ayrı denenir; biri düşerse diğerleri yazılır, manifest'te 'hata' 
   (b) FRED: FRED_API_KEY varsa resmi API, yoksa/olmazsa fredgraph CSV; ikisi de düşerse yedek: ABD Hazinesi
       (reel faiz, başabaş = nominal − reel) ve New York Fed (fon faizi).
   (g, h) YALNIZ ARŞİV — radara bağlı değil, önce işe yarayıp yaramadıkları sınanacak:
-      CFTC COT altın (fon yöneticilerinin net pozisyonu), GLD altın stoku (ton), Fed fon vadelisi (ZQ=F),
-      GDELT Türkiye ekonomi haber tonu ve hacmi (birikerek), KAP fon bildirimleri (önce keşif).
+      CFTC COT altın (fon yöneticilerinin net pozisyonu), Fed fon vadelisi (ZQ=F),
+      GDELT Türkiye ekonomi haber tonu ve hacmi (birikerek), KAP kurucu şirket bildirimleri.
+      6 Ara: GLD altın stoku çıkarıldı — arşiv adresi artık CSV değil, kasadaki külçe listesini (PDF) veriyor.
 """
 import io
 import json
@@ -256,9 +257,10 @@ def fred_cek():
 
 # ---- 6 Ara (g, h): ARŞİV kaynakları — radara bağlı değil -------------------------------------------------------------
 COT_URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"     # CFTC ayrıştırılmış rapor (yalnız vadeli)
-GLD_URL = "https://www.spdrgoldshares.com/assets/dynamic/GLD/GLD_US_archive_EN.csv"
 GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 GDELT_SORGU = '(turkey OR turkish) (lira OR inflation OR economy OR "central bank")'
+GDELT_YEDEK_SORGU = ("turkey economy", "turkish lira")    # 6 Ara: ana sorgu boş ({}) döndü → daha basit sorgular
+ESKI_DOSYALAR = ("gld_tani.txt", "gld_ton.csv")             # 6 Ara: çıkarılan kaynakların artıkları silinir
 KAP_FON_LISTE = "https://www.kap.org.tr/tr/YatirimFonlari/YF"
 KAP_BILDIRIM = "https://www.kap.org.tr/tr/bildirim-sorgu-sonuc"
 
@@ -283,69 +285,12 @@ def cot_altin():
     _kaydet("cot_altin", out, "cftc:72hh-3qpy:088691", "COT altın (COMEX): fon yöneticilerinin uzun/kısa/net pozisyonu [arşiv]")
 
 
-ONS_TON = 32150.7466                   # 1 metrik ton = 32.150,75 troy ons
-
-
-def _gld_metin_coz(metin):
-    """6 Ara: GLD arşivi CSV yerine PDF geldi. PDF metninde her tarihten sonraki sayılar bir kayıt sayılır;
-    'ons' (≥1 milyon) ile 'ton' (ons ÷ 32.150,75, %0,5 içinde) eşleşen çift bulunursa ton alınır (kendini doğrulayan okuma)."""
-    tarih_re = re.compile(r"\b(\d{1,2}-[A-Za-z]{3}-\d{2,4})\b")
-    parca = tarih_re.split(str(metin))
-    kayit = {}
-    for k in range(1, len(parca) - 1, 2):
-        t = pd.to_datetime(parca[k], format="%d-%b-%Y", errors="coerce")
-        if pd.isna(t):
-            t = pd.to_datetime(parca[k], format="%d-%b-%y", errors="coerce")
-        if pd.isna(t):
-            continue
-        sayilar = [float(x.replace(",", "")) for x in re.findall(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d+|\d+", parca[k + 1])]
-        onslar = [x for x in sayilar if x >= 1e6]
-        for ons in onslar:
-            ton = next((x for x in sayilar if 100 <= x <= 5000 and abs(x - ons / ONS_TON) <= x * 0.005), None)
-            if ton is not None:
-                kayit[t] = ton
-                break
-    return pd.Series(kayit, dtype=float).sort_index()
-
-
-def gld_stok():
-    import requests
-    r = requests.get(GLD_URL, timeout=(15, 90), headers=UA)
-    r.raise_for_status()
-    icerik = r.content or b""
-    if icerik[:5] == b"%PDF-":
-        try:
-            from pypdf import PdfReader
-        except ImportError:
-            raise ValueError("arşiv PDF olarak geliyor ama pypdf kurulu değil")
-        metin = "\n".join((sy.extract_text() or "") for sy in PdfReader(io.BytesIO(icerik)).pages)
-        s = _gld_metin_coz(metin)
-        if len(s) < 100:
-            open(os.path.join(KLASOR, "gld_tani.txt"), "w", encoding="utf-8").write(metin[:3000])
-            raise ValueError(f"GLD PDF'inden {len(s)} gün okunabildi (tanı: veri/gld_tani.txt, {len(metin)} karakter)")
-        _kaydet("gld_ton", s.to_frame("ton"), "spdr:GLD_US_archive(pdf)", "GLD altın fonunun elindeki altın (ton) [arşiv]")
-        return
-    satirlar = r.text.lstrip("﻿").splitlines()
-    bas = next((i for i, x in enumerate(satirlar[:60]) if "date" in x.lower() and "tonnes" in x.lower()), None)
-    if bas is None:
-        raise ValueError(f"başlık satırı yok (ilk satır: {satirlar[0][:80] if satirlar else ''!r})")
-    df = pd.read_csv(io.StringIO("\n".join(satirlar[bas:])), skipinitialspace=True)
-    tc = next(c for c in df.columns if str(c).strip().lower() == "date")
-    kc = next(c for c in df.columns if "tonnes" in str(c).lower())
-    idx = pd.to_datetime(df[tc].astype(str).str.strip(), format="%d-%b-%Y", errors="coerce")
-    if idx.isna().mean() > 0.5:                         # biçim değişmişse genel okuma (gün önce)
-        idx = pd.to_datetime(df[tc].astype(str).str.strip(), dayfirst=True, errors="coerce")
-    ton = pd.to_numeric(df[kc].astype(str).str.replace(",", "").str.strip(), errors="coerce")
-    s = _seri_temizle(pd.Series(ton.values, index=idx), en_az=100)
-    _kaydet("gld_ton", s.to_frame("ton"), "spdr:GLD_US_archive", "GLD altın fonunun elindeki altın (ton) [arşiv]")
-
-
-def _gdelt(mod, **ek):
+def _gdelt(mod, sorgu=GDELT_SORGU, **ek):
     """6 Ara: ilk gerçek çalışmada 429 (çok istek) → bekleyip 3 kez daha dener."""
     import requests
     for k in range(4):
         r = requests.get(GDELT_URL, timeout=(15, 90), headers=UA,
-                         params={"query": GDELT_SORGU, "mode": mod, "format": "json", **ek})
+                         params={"query": sorgu, "mode": mod, "format": "json", **ek})
         if r.status_code != 429:
             break
         time.sleep(BEKLE * 20 * (k + 1))
@@ -370,17 +315,31 @@ def gdelt_ton():
     """GDELT haber tonu ve hacmi. API yalnız son 3 ayı verir → her ay eskiyle birleştirilir (arşiv birikir)."""
     yol = os.path.join(KLASOR, "gdelt_tr_ekonomi.csv")
     eski = pd.read_csv(yol, index_col=0, parse_dates=True) if os.path.exists(yol) else pd.DataFrame()
-    parca = {}
-    for ad, mod in (("ton", "timelinetone"), ("hacim", "timelinevolraw")):
-        time.sleep(BEKLE * 6)                            # GDELT: 5 sn'de en fazla 1 istek
-        df = _gdelt(mod, timespan="3months")
-        parca[ad] = df["deger"]
-        if ad == "hacim" and "toplam" in df:
-            parca["hacim_toplam"] = df["toplam"]
+    if not eski.empty and "sorgu" in eski.columns:
+        eski = eski.drop(columns="sorgu")
+    denenen, secilen, parca = [], None, {}
+    for sorgu in (GDELT_SORGU,) + GDELT_YEDEK_SORGU:     # aynı sorgu iki modda da kullanılır (seri tutarlı kalsın)
+        try:
+            parca = {}
+            for ad, mod in (("ton", "timelinetone"), ("hacim", "timelinevolraw")):
+                time.sleep(BEKLE * 6)                    # GDELT: 5 sn'de en fazla 1 istek
+                df = _gdelt(mod, sorgu, timespan="3months")
+                parca[ad] = df["deger"]
+                if ad == "hacim" and "toplam" in df:
+                    parca["hacim_toplam"] = df["toplam"]
+            secilen = sorgu
+            break
+        except Exception as e:
+            denenen.append(f"{sorgu}: {str(e)[:120]}")
+    if secilen is None:
+        raise ValueError("GDELT sonuç vermedi: " + " | ".join(denenen))
     yeni = pd.DataFrame(parca)
     tum = yeni.combine_first(eski) if not eski.empty else yeni
     tum = tum[[c for c in ("ton", "hacim", "hacim_toplam") if c in tum.columns]]
-    _kaydet("gdelt_tr_ekonomi", tum, "gdelt:doc2", f"Türkiye ekonomi haberleri: ortalama ton ve haber sayısı ({GDELT_SORGU}) [arşiv]")
+    _kaydet("gdelt_tr_ekonomi", tum, "gdelt:doc2", f"Türkiye ekonomi haberleri: ortalama ton ve haber sayısı ({secilen}) [arşiv]")
+    MANIFEST["gdelt_tr_ekonomi"]["sorgu"] = secilen
+    if denenen:
+        MANIFEST["gdelt_tr_ekonomi"]["onceki_denemeler"] = denenen
 
 
 _KAP_FON = re.compile(r'fundOid\\?":\\?"([0-9A-Fa-f]{32})\\?".{0,120}?fundCode\\?":\\?"([A-Z0-9]{2,5})\\?".{0,800}?'
@@ -455,8 +414,11 @@ def kap_fon_bildirim():
 
 
 def arsiv_cek():
-    for ad, fn in (("cot_altin", cot_altin), ("gld_ton", gld_stok), ("gdelt_tr_ekonomi", gdelt_ton),
-                   ("kap_fon_bildirimleri", kap_fon_bildirim)):
+    for ad in ESKI_DOSYALAR:
+        yol = os.path.join(KLASOR, ad)
+        if os.path.exists(yol):
+            os.remove(yol)
+    for ad, fn in (("cot_altin", cot_altin), ("gdelt_tr_ekonomi", gdelt_ton), ("kap_fon_bildirimleri", kap_fon_bildirim)):
         try:
             fn()
         except Exception as e:
