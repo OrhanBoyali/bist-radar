@@ -34,7 +34,7 @@ jobs:
           else
             pip install --no-deps "borsapy==0.11.0"
           fi
-          pip install yfinance pandas numpy requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl
+          pip install yfinance pandas numpy requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl pypdf
       - run: python tests/test_veri_cek.py
       - run: python araclar/veri_cek.py
         env:
