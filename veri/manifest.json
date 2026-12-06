@@ -1,5 +1,5 @@
 {
- "uretim": "2026-12-06 13:10 UTC",
+ "uretim": "2026-12-06 13:26 UTC",
  "seriler": {
   "ons_altin_usd": {
    "kaynak": "yahoo:GC=F",
@@ -403,22 +403,25 @@
   },
   "gld_ton": {
    "kaynak": "arsiv",
-   "hata": "ValueError: başlık satırı yok (ilk satır: '%PDF-1.5')"
+   "hata": "ValueError: GLD PDF'inden 0 gün okunabildi (tanı: veri/gld_tani.txt, 389331 karakter)"
   },
   "gdelt_tr_ekonomi": {
    "kaynak": "arsiv",
-   "hata": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.gdeltproject.org/api/v2/doc/doc?query=%28turkey+OR+turkish%29+%28lira+OR+inflation+OR+economy+OR+%22central+bank%22%29&mode=timelinetone&format"
+   "hata": "ValueError: zaman serisi yok: '{}'"
   },
   "kap_fon_bildirimleri": {
    "kaynak": "kap:bildirim-sorgu",
-   "aciklama": "Portföy fonlarımızın KAP bildirimleri [arşiv]",
-   "satir": 91,
+   "satir": 198,
    "sutunlar": [
     "tarih",
+    "kapsam",
     "fon",
+    "kurucu",
     "bildirim_no",
     "baslik"
-   ]
+   ],
+   "aciklama": "Portföy fonlarımızın (0) ve kurucu şirketlerinin (198) KAP bildirimleri [arşiv]",
+   "not": "fon düzeyi sorgu sonuç vermedi — yalnız kurucu şirket bildirimleri (keşif dosyasına bak)"
   }
  }
 }

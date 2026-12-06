@@ -1,67 +1,60 @@
 {
- "zaman": "2026-12-06 13:10 UTC",
+ "zaman": "2026-12-06 13:26 UTC",
  "liste_http": 200,
  "liste_uzunluk": 5735325,
  "fonlar": {
-  "YLB": {
-   "gorulme": 3,
-   "oid": [
-    "4028328d9b5e6825019b6fb56e984d46",
-    "4028e4a240f2ef4701412bf6a5580565",
-    "4028328d812b6c2f018186ac80e66a37"
-   ],
-   "slug": [],
-   "ornek": "Fonu\\\",\\\"umbMemberOid\\\":\\\"4028e4a240f2ef4701412bf6a5580565\\\",\\\"umbMemberTitle\\\":\\\"YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundOid\\\":\\\"33E5FED7E4E300EAE0530A4A622B2AEA\\\",\\\"fundId\\\":\\\"214\\\",\\\"fundCode\\\":\\\"YLB\\\",\\\"fundName\\\":\\\"YAPI KREDİ PORTFÖY PARA PİYASASI FONU\\\",\\\"fundType\\\":\\\"YF\\\",\\\"fundClass\\\":\\\"DG\\\",\\\"fundState\\\":\\\"Y\\\",\\\"fundExpiry\\\":\\\"VS\\\",\\\"fundMemberOid\\\":\\\"4028e4a240f2ef4701412bf6a5580565\\\",\\\"fundMemberTitle\\\":\\\"YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundCompanyCode\\\":\\\"2318\\\",\\\"umbMemberType",
-   "bildirim_http": 200,
-   "bildirim_sayisi": 0
-  },
-  "ZBJ": {
-   "gorulme": 3,
-   "oid": [
-    "4028e4a240f2ef470141165ee57503fa",
-    "4028328c9f0a0859019f13dc669e23cc",
-    "4028328d8f3f7793018fc4b6733d047a"
-   ],
-   "slug": [],
-   "ornek": "ye Fonu\\\",\\\"umbMemberOid\\\":\\\"4028e4a240f2ef470141165ee57503fa\\\",\\\"umbMemberTitle\\\":\\\"ZİRAAT PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundOid\\\":\\\"4028328c7da7e73c017e24e78e0a77fd\\\",\\\"fundId\\\":\\\"3728\\\",\\\"fundCode\\\":\\\"ZBJ\\\",\\\"fundName\\\":\\\"ZİRAAT PORTFÖY BAŞAK PARA PİYASASI (TL) FONU\\\",\\\"fundType\\\":\\\"YF\\\",\\\"fundClass\\\":\\\"DG\\\",\\\"fundState\\\":\\\"Y\\\",\\\"fundExpiry\\\":\\\"VS\\\",\\\"fundMemberOid\\\":\\\"4028e4a240f2ef470141165ee57503fa\\\",\\\"fundMemberTitle\\\":\\\"ZİRAAT PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundCompanyCode\\\":\\\"2335\\\",\\\"umbMemberT",
-   "bildirim_http": 200,
-   "bildirim_sayisi": 49
+  "AKU": {
+   "fon_oid": "33E5FED7E65700EAE0530A4A622B2AEA",
+   "kurucu_oid": "4028e4a240e8d16e0140e8f3623d0043",
+   "kurucu": "AK PORTFÖY YÖNETİMİ A.Ş."
   },
   "BGP": {
-   "gorulme": 3,
-   "oid": [
-    "4028e4a240e8d16e0140e8f3623d0043",
-    "4028328c93c3b40d0193f80c75a20512",
-    "4028328c6cd92f59016d48acaafa5e75"
-   ],
-   "slug": [],
-   "ornek": "EMSİYE FONU\\\",\\\"umbMemberOid\\\":\\\"4028e4a240e8d16e0140e8f3623d0043\\\",\\\"umbMemberTitle\\\":\\\"AK PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundOid\\\":\\\"4028328c6cd92f59016d48acaafa5e75\\\",\\\"fundId\\\":\\\"3071\\\",\\\"fundCode\\\":\\\"BGP\\\",\\\"fundName\\\":\\\"AK PORTFÖY ÜÇÜNCÜ PARA PİYASASI (TL) FONU\\\",\\\"fundType\\\":\\\"YF\\\",\\\"fundClass\\\":\\\"DG\\\",\\\"fundState\\\":\\\"Y\\\",\\\"fundExpiry\\\":\\\"VS\\\",\\\"fundMemberOid\\\":\\\"4028e4a240e8d16e0140e8f3623d0043\\\",\\\"fundMemberTitle\\\":\\\"AK PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundCompanyCode\\\":\\\"2283\\\",\\\"umbMemberTypes\\\":",
-   "bildirim_http": 200,
-   "bildirim_sayisi": 42
+   "fon_oid": "4028328c6cd92f59016d48acaafa5e75",
+   "kurucu_oid": "4028e4a240e8d16e0140e8f3623d0043",
+   "kurucu": "AK PORTFÖY YÖNETİMİ A.Ş."
   },
   "TIE": {
-   "gorulme": 3,
-   "oid": [
-    "4028328c7707357b0177afeb48512498",
-    "4028e4a141733b5601417434d6a42b9f",
-    "4028328d7610639801764779f6ae23f5"
-   ],
-   "slug": [],
-   "ornek": "Şemsiye Fonu\\\",\\\"umbMemberOid\\\":\\\"4028e4a141733b5601417434d6a42b9f\\\",\\\"umbMemberTitle\\\":\\\"İŞ PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundOid\\\":\\\"33E5FED7E83700EAE0530A4A622B2AEA\\\",\\\"fundId\\\":\\\"313\\\",\\\"fundCode\\\":\\\"TIE\\\",\\\"fundName\\\":\\\"İŞ PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)\\\",\\\"fundType\\\":\\\"YF\\\",\\\"fundClass\\\":\\\"HS\\\",\\\"fundState\\\":\\\"Y\\\",\\\"fundExpiry\\\":\\\"VS\\\",\\\"fundMemberOid\\\":\\\"4028e4a141733b5601417434d6a42b9f\\\",\\\"fundMemberTitle\\\":\\\"İŞ PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundCompanyCo",
-   "bildirim_http": 200,
-   "bildirim_sayisi": 0
+   "fon_oid": "33E5FED7E83700EAE0530A4A622B2AEA",
+   "kurucu_oid": "4028e4a141733b5601417434d6a42b9f",
+   "kurucu": "İŞ PORTFÖY YÖNETİMİ A.Ş."
   },
-  "AKU": {
-   "gorulme": 3,
-   "oid": [
-    "4028e4a240e8d16e0140e8f3623d0043",
-    "4028328c8d6db292018dd01056274eb9",
-    "4028328c9ec11d3d019ed087a6bc4455"
-   ],
-   "slug": [],
-   "ornek": "ŞEMSİYE FONU\\\",\\\"umbMemberOid\\\":\\\"4028e4a240e8d16e0140e8f3623d0043\\\",\\\"umbMemberTitle\\\":\\\"AK PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundOid\\\":\\\"33E5FED7E65700EAE0530A4A622B2AEA\\\",\\\"fundId\\\":\\\"114\\\",\\\"fundCode\\\":\\\"AKU\\\",\\\"fundName\\\":\\\"AK PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)\\\",\\\"fundType\\\":\\\"YF\\\",\\\"fundClass\\\":\\\"HS\\\",\\\"fundState\\\":\\\"Y\\\",\\\"fundExpiry\\\":\\\"VS\\\",\\\"fundMemberOid\\\":\\\"4028e4a240e8d16e0140e8f3623d0043\\\",\\\"fundMemberTitle\\\":\\\"AK PORTFÖY YÖNETİMİ A.Ş.\\\",\\\"fundCompanyCo",
-   "bildirim_http": 200,
-   "bildirim_sayisi": 42
+  "YLB": {
+   "fon_oid": "33E5FED7E4E300EAE0530A4A622B2AEA",
+   "kurucu_oid": "4028e4a240f2ef4701412bf6a5580565",
+   "kurucu": "YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş."
+  },
+  "ZBJ": {
+   "fon_oid": "4028328c7da7e73c017e24e78e0a77fd",
+   "kurucu_oid": "4028e4a240f2ef470141165ee57503fa",
+   "kurucu": "ZİRAAT PORTFÖY YÖNETİMİ A.Ş."
   }
+ },
+ "fon_sorgusu": {
+  "AKU": [
+   "member: HTTP 200, 0 bildirim",
+   "fund: HTTP 200, 0 bildirim"
+  ],
+  "BGP": [
+   "member: HTTP 200, 0 bildirim",
+   "fund: HTTP 200, 0 bildirim"
+  ],
+  "TIE": [
+   "member: HTTP 200, 0 bildirim",
+   "fund: HTTP 200, 0 bildirim"
+  ],
+  "YLB": [
+   "member: HTTP 200, 0 bildirim",
+   "fund: HTTP 200, 0 bildirim"
+  ],
+  "ZBJ": [
+   "member: HTTP 200, 0 bildirim",
+   "fund: HTTP 200, 0 bildirim"
+  ]
+ },
+ "kurucu_sorgusu": {
+  "AK PORTFÖY YÖNETİMİ A.Ş.": "HTTP 200, 42 bildirim",
+  "İŞ PORTFÖY YÖNETİMİ A.Ş.": "HTTP 200, 101 bildirim",
+  "YAPI KREDİ PORTFÖY YÖNETİMİ A.Ş.": "HTTP 200, 47 bildirim",
+  "ZİRAAT PORTFÖY YÖNETİMİ A.Ş.": "HTTP 200, 49 bildirim"
  }
 }
