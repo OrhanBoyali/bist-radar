@@ -1,5 +1,5 @@
 {
- "uretim": "2026-12-06 01:29 UTC",
+ "uretim": "2026-12-06 13:10 UTC",
  "seriler": {
   "ons_altin_usd": {
    "kaynak": "yahoo:GC=F",
@@ -183,6 +183,20 @@
     "Volume"
    ]
   },
+  "fed_vadeli": {
+   "kaynak": "yahoo:ZQ=F",
+   "aciklama": "30 günlük Fed fon vadelisi (100 − fiyat = piyasanın beklediği fon faizi) [arşiv]",
+   "satir": 6577,
+   "ilk": "2000-09-01",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
   "usdtry_tcmb": {
    "kaynak": "evds:TP.DK.USD.S.YTL:daily",
    "aciklama": "TP.DK.USD.S.YTL",
@@ -263,17 +277,55 @@
     "deger"
    ]
   },
+  "dth_yurtici": {
+   "kaynak": "evds:TP.HPBITABLO4.2:weekly",
+   "aciklama": "TP.HPBITABLO4.2",
+   "satir": 127,
+   "ilk": "2024-06-28",
+   "son": "2026-11-27",
+   "sutunlar": [
+    "deger"
+   ]
+  },
+  "net_rezerv": {
+   "kaynak": "evds:TP.AB.N06:weekly",
+   "aciklama": "TP.AB.N06",
+   "satir": 1091,
+   "ilk": "2006-01-06",
+   "son": "2026-11-27",
+   "sutunlar": [
+    "deger"
+   ]
+  },
   "abd_reel_10y": {
-   "kaynak": "fred:DFII10",
-   "hata": "ReadTimeout: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)"
+   "kaynak": "fred-api:DFII10",
+   "aciklama": "ABD 10 yıllık reel faiz (TIPS)",
+   "satir": 5984,
+   "ilk": "2003-01-02",
+   "son": "2026-12-03",
+   "sutunlar": [
+    "deger"
+   ]
   },
   "abd_basabas_10y": {
-   "kaynak": "fred:T10YIE",
-   "hata": "ReadTimeout: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)"
+   "kaynak": "fred-api:T10YIE",
+   "aciklama": "ABD 10 yıllık başabaş enflasyon",
+   "satir": 5985,
+   "ilk": "2003-01-02",
+   "son": "2026-12-04",
+   "sutunlar": [
+    "deger"
+   ]
   },
   "fed_faizi": {
-   "kaynak": "fred:DFF",
-   "hata": "ReadTimeout: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read timeout=40)"
+   "kaynak": "fred-api:DFF",
+   "aciklama": "Fed fon faizi (efektif)",
+   "satir": 13486,
+   "ilk": "1990-01-01",
+   "son": "2026-12-03",
+   "sutunlar": [
+    "deger"
+   ]
   },
   "fon_YLB": {
    "kaynak": "tefas:5y",
@@ -333,6 +385,39 @@
    "son": "2026-12-05",
    "sutunlar": [
     "fiyat"
+   ]
+  },
+  "cot_altin": {
+   "kaynak": "cftc:72hh-3qpy:088691",
+   "aciklama": "COT altın (COMEX): fon yöneticilerinin uzun/kısa/net pozisyonu [arşiv]",
+   "satir": 1069,
+   "ilk": "2006-06-13",
+   "son": "2026-12-01",
+   "sutunlar": [
+    "acik_pozisyon",
+    "fon_uzun",
+    "fon_kisa",
+    "fon_net",
+    "fon_net_pay_pct"
+   ]
+  },
+  "gld_ton": {
+   "kaynak": "arsiv",
+   "hata": "ValueError: başlık satırı yok (ilk satır: '%PDF-1.5')"
+  },
+  "gdelt_tr_ekonomi": {
+   "kaynak": "arsiv",
+   "hata": "HTTPError: 429 Client Error: Too Many Requests for url: https://api.gdeltproject.org/api/v2/doc/doc?query=%28turkey+OR+turkish%29+%28lira+OR+inflation+OR+economy+OR+%22central+bank%22%29&mode=timelinetone&format"
+  },
+  "kap_fon_bildirimleri": {
+   "kaynak": "kap:bildirim-sorgu",
+   "aciklama": "Portföy fonlarımızın KAP bildirimleri [arşiv]",
+   "satir": 91,
+   "sutunlar": [
+    "tarih",
+    "fon",
+    "bildirim_no",
+    "baslik"
    ]
   }
  }
