@@ -128,9 +128,18 @@ def fred_cek():
     import requests
     for ad, (seri, acik) in FRED.items():
         try:
-            r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": seri}, timeout=40,
-                             headers={"User-Agent": "Mozilla/5.0"})
-            r.raise_for_status()
+            r, son = None, None
+            for deneme in range(3):                          # 6 Ara: ilk çalışmada üçü de zaman aşımına uğradı → tekrar dene
+                try:
+                    r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": seri},
+                                     timeout=(15, 90), headers={"User-Agent": "Mozilla/5.0"})
+                    r.raise_for_status()
+                    break
+                except Exception as e:
+                    son, r = e, None
+                    time.sleep(5 * (deneme + 1))
+            if r is None:
+                raise son
             df = pd.read_csv(io.StringIO(r.text))
             df.columns = ["tarih", "deger"]
             df["tarih"] = pd.to_datetime(df["tarih"], errors="coerce")
