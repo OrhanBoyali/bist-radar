@@ -72,8 +72,6 @@ def get(url, params=None, timeout=None, headers=None):
         return _R(veri=[{"report_date_as_yyyy_mm_dd": (_dt.date(2025, 1, 7) + _dt.timedelta(days=7 * i)).isoformat() + "T00:00:00.000",
                          "open_interest_all": "400000", "m_money_positions_long_all": str(150000 + i * 100),
                          "m_money_positions_short_all": "30000"} for i in range(60)])
-    if "spdrgoldshares" in url and os.environ.get("VERI_MOCK_GLD_PDF"):
-        return _R("", icerik=b"%PDF-1.5 bozuk dosya")
     if "spdrgoldshares" in url:
         on = "SPDR Gold Trust,,\nArchive,,\n"
         bas = "Date,GLD Close,Total Net Asset Value Tonnes in the Trust as at 4.15 p.m. NYT\n"
@@ -86,6 +84,8 @@ def get(url, params=None, timeout=None, headers=None):
         if os.environ.get("VERI_MOCK_GDELT_429") and _SAY["gdelt"] == 1:
             return _R("Too Many Requests", durum=429)
         if p.get("startdatetime"): return _R("Your search must be within the last 3 months.")
+        if os.environ.get("VERI_MOCK_GDELT_BOS") and "(" in p.get("query", ""):
+            return _R("{}", veri={})                    # 6 Ara gerçek yanıt: ana sorgu boş döndü
         import pandas as pd
         gunler = pd.date_range("2026-09-01", periods=90)
         if p["mode"] == "timelinetone":
@@ -139,7 +139,8 @@ def main():
     for ad, icerik in (("yfinance.py", SAHTE_YF), ("borsapy.py", SAHTE_BP), ("requests.py", SAHTE_REQ)):
         open(os.path.join(mock, ad), "w").write(icerik)
     r, man, man_metin, dosyalar, oku = _calistir(mock, tohum={"gdelt_tr_ekonomi.csv": "tarih,ton,hacim\n2026-05-01,-2.0,80\n2026-05-02,-2.1,81\n",
-                                                               "kap_fon_bildirimleri.csv": "tarih,fon,bildirim_no,baslik\n01.01.2026 10:00:00,AKU,999999,eski\n"})
+                                                               "kap_fon_bildirimleri.csv": "tarih,fon,bildirim_no,baslik\n01.01.2026 10:00:00,AKU,999999,eski\n",
+                                                               "gld_tani.txt": "eski tanı"})
     r2, man2, man_metin2, _, _ = _calistir(mock, {"FRED_API_KEY": "FREDSIR987"})
     r3, man3, _, _, _ = _calistir(mock, {"VERI_MOCK_FRED_HATA": "1"})
     gdelt = oku("gdelt_tr_ekonomi.csv")
@@ -152,16 +153,7 @@ def main():
             kap_fon.setdefault(x["fon"], []).append(x["bildirim_no"])
     kap_kurucu = sorted(x["bildirim_no"] for x in _kr if x.get("kapsam") == "kurucu")
     eski_kap_atildi = "999999" not in kap
-    r4, man4, _, _, _ = _calistir(mock, {"VERI_MOCK_GLD_PDF": "1", "VERI_MOCK_GDELT_429": "1"})
-    _gk = ("import sys, json; sys.path.insert(0, %r); import veri_cek as v\n"
-           "m = 'Date GLD Close Ounces Tonnes\\n 03-Dec-2026 372.10 28,122,977.585 874.71 HOLIDAY\\n04-Dec-2026 371.5 1,234 '"
-           "'27,971,149.542 870.00 05-Dec-2026 HOLIDAY'\n"
-           "s = v._gld_metin_coz(m); print(json.dumps([round(x, 2) for x in s.values]))") % os.path.join(KOK, "araclar")
-    try:
-        gld_birim = json.loads(subprocess.run([sys.executable, "-c", _gk], capture_output=True, text=True, timeout=60,
-                                              env=dict(os.environ, PYTHONPATH=mock)).stdout.strip().splitlines()[-1])
-    except Exception:
-        gld_birim = None
+    r4, man4, _, _, _ = _calistir(mock, {"VERI_MOCK_GDELT_429": "1", "VERI_MOCK_GDELT_BOS": "1"})
     sonuc = [
         (r.returncode == 0, "Betik hatasız biter (bazı seriler düşse de)"),
         ("ons_altin_usd.csv" in dosyalar and man.get("ons_altin_usd", {}).get("satir") == 65,
@@ -187,8 +179,8 @@ def main():
         # --- 6 Ara (g, h): arşiv kaynakları ---
         ("cot_altin.csv" in dosyalar and "fon_net" in oku("cot_altin.csv") and man.get("cot_altin", {}).get("satir") == 60,
          "Arşiv: CFTC COT altın net pozisyonu yazılır"),
-        ("gld_ton.csv" in dosyalar and man.get("gld_ton", {}).get("satir") == 149,
-         "Arşiv: GLD altın stoku (ton) yazılır; tatil satırı atılır, başlık öncesi satırlar atlanır"),
+        ("gld_ton" not in man and "gld_tani.txt" not in dosyalar,
+         "Arşiv: GLD çıkarıldı (adres külçe listesi veriyor); eski tanı dosyası silinir"),
         ("fed_vadeli.csv" in dosyalar, "Arşiv: Fed fon vadelisi (ZQ=F) yazılır"),
         ("hacim" in gdelt.splitlines()[0] and "2026-05-01" in gdelt and man.get("gdelt_tr_ekonomi", {}).get("satir") == 92,
          "Arşiv: GDELT ton/hacim (son 3 ay) yazılır, eski arşivle birleşir"),
@@ -198,8 +190,9 @@ def main():
         (kap_kurucu == ["1693461", "1697515"] and "XXX" not in kap and "kap_kesif.json" in dosyalar,
          "KAP: kurucu şirket bildirimleri ayrı kapsamla bir kez yazılır, başka fonlar alınmaz"),
         (eski_kap_atildi, "KAP: 6 Ara öncesi yanlış etiketli dosya yenisiyle birleştirilmez"),
-        (gld_birim == [874.71, 870.0] and "hata" in man4.get("gld_ton", {}) and r4.returncode == 0,
-         "GLD: PDF metninden ton (ons ile doğrulanarak) okunur; bozuk PDF yalnız o seriyi düşürür"),
+        (man4.get("gdelt_tr_ekonomi", {}).get("sorgu") == "turkey economy" and "onceki_denemeler" in man4.get("gdelt_tr_ekonomi", {})
+         and r4.returncode == 0,
+         "GDELT: ana sorgu boş dönerse daha basit sorguya geçer, denenenler manifest'te"),
     ]
     ok = 0
     for i, (g, ad) in enumerate(sonuc, 1):
