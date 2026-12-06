@@ -3,6 +3,7 @@ name: Tahmin verisi (aylık)
 # 6 Ara: 3-6-9 ay birikim tahmini için uzun geçmiş piyasa verisi. Elle çalıştırılır:
 # Actions → "Tahmin verisi (aylık)" → Run workflow (elle) ya da her ayın 2'si kendiliğinden. Radarın kendisine dokunmaz.
 # Çıktı: veri/*.csv + veri/manifest.json — yalnız herkese açık piyasa verisi, kişisel adet/tutar yok.
+# 6 Ara: + arşiv kaynakları (COT, GLD, Fed vadelisi, GDELT, KAP fon bildirimleri) — radara bağlı değil, önce sınanacak.
 on:
   workflow_dispatch:
   schedule:
@@ -27,13 +28,19 @@ jobs:
         with:
           python-version: "3.11"
       - run: |
-          pip install --no-deps "borsapy==0.11.0"
+          # 6 Ara (d): borsapy depodaki kopyadan (vendor/); dosya yok ya da bozuksa PyPI'dan
+          if echo "e54ee46c115dd2dd865e60e854e8d0e2920db00d0c39255b714d16a512876f44  vendor/borsapy-0.11.0-py3-none-any.whl" | sha256sum -c --quiet -; then
+            pip install --no-deps vendor/borsapy-0.11.0-py3-none-any.whl
+          else
+            pip install --no-deps "borsapy==0.11.0"
+          fi
           pip install yfinance pandas numpy requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl
       - run: python tests/test_veri_cek.py
       - run: python araclar/veri_cek.py
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
           FONOLOJI_KEY: ${{ secrets.FONOLOJI_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}     # 6 Ara (b): isteğe bağlı; yoksa CSV + Hazine/NY Fed yedeği
       - name: Veriyi depoya yaz
         if: always()
         run: |

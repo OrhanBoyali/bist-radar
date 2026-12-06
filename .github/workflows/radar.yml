@@ -34,10 +34,23 @@ jobs:
       # 2 Ara: borsapy'nin istediği tradingview-screener PyPI'dan kaldırıldı → kurulum 3 sn'de düşüyordu.
       # borsapy bağımlılıksız (--no-deps) kurulur, radarın gerçekten kullandığı paketler ayrıca kurulur.
       # (openai, pymupdf4llm, typer, rich, pydantic: borsapy'nin radarın kullanmadığı kısımları için, gerekmez.)
+      # 6 Ara (d): borsapy depodaki kopyadan (vendor/) kurulur — PyPI'dan kalksa da radar kurulur. Dosya bozuksa PyPI.
+      # Diğer paketler kurulamazsa son başarılı çalışmanın sürüm listesiyle (output/paket_surumleri.txt) yeniden denenir.
+      # pypdf: TCMB haftalık rezerv tablosunu (PDF) okumak için (swap hariç net rezerv göstergesi).
       - run: |
-          pip install --no-deps "borsapy==0.11.0"
-          pip install yfinance pandas requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl
+          if echo "e54ee46c115dd2dd865e60e854e8d0e2920db00d0c39255b714d16a512876f44  vendor/borsapy-0.11.0-py3-none-any.whl" | sha256sum -c --quiet -; then
+            pip install --no-deps vendor/borsapy-0.11.0-py3-none-any.whl
+          else
+            echo "::warning::vendor/borsapy kopyası yok ya da bozuk — PyPI'dan kuruluyor"
+            pip install --no-deps "borsapy==0.11.0"
+          fi
+          PAKETLER="yfinance pandas requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl pypdf"
+          if ! pip install $PAKETLER; then
+            echo "::warning::paket kurulumu düştü — son başarılı sürümlerle yeniden deneniyor"
+            pip install -r output/paket_surumleri.txt
+          fi
           python -c "import sys, types; sys.modules.setdefault('tradingview_screener', types.SimpleNamespace(Query=None, col=None)); import borsapy; print('borsapy açıldı')"
+          mkdir -p output && pip freeze | grep -iv '^borsapy' > output/paket_surumleri.txt || true
       - run: python bist_radar.py
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}

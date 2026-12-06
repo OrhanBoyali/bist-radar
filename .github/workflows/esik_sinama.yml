@@ -25,7 +25,12 @@ jobs:
         with:
           python-version: "3.11"
       - run: |
-          pip install --no-deps "borsapy==0.11.0"
+          # 6 Ara (d): borsapy depodaki kopyadan (vendor/); dosya yok ya da bozuksa PyPI'dan
+          if echo "e54ee46c115dd2dd865e60e854e8d0e2920db00d0c39255b714d16a512876f44  vendor/borsapy-0.11.0-py3-none-any.whl" | sha256sum -c --quiet -; then
+            pip install --no-deps vendor/borsapy-0.11.0-py3-none-any.whl
+          else
+            pip install --no-deps "borsapy==0.11.0"
+          fi
           pip install yfinance pandas numpy requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl
       - run: python tests/test_esik_sinama.py
       - run: python araclar/esik_sinama.py
