@@ -1,0 +1,52 @@
+name: Tahmin verisi (tek seferlik)
+
+# 6 Ara: 3-6-9 ay birikim tahmini için uzun geçmiş piyasa verisi. Elle çalıştırılır:
+# Actions → "Tahmin verisi (tek seferlik)" → Run workflow. Radarın kendisine dokunmaz.
+# Çıktı: veri/*.csv + veri/manifest.json — yalnız herkese açık piyasa verisi, kişisel adet/tutar yok.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar            # radarla aynı anda depoya yazmasın
+  cancel-in-progress: false
+
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install --no-deps "borsapy==0.11.0"
+          pip install yfinance pandas numpy requests beautifulsoup4 httpx lxml urllib3 websocket-client openpyxl
+      - run: python tests/test_veri_cek.py
+      - run: python araclar/veri_cek.py
+        env:
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+          FONOLOJI_KEY: ${{ secrets.FONOLOJI_KEY }}
+      - name: Veriyi depoya yaz
+        if: always()
+        run: |
+          git config user.name "bist-radar-bot"
+          git config user.email "bot@users.noreply.github.com"
+          [ -f veri/manifest.json ] || { echo "manifest yok"; exit 1; }
+          git add veri/
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git commit -q -m "tahmin verisi: $(date -u +'%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs -q origin main; then
+              git push -q origin HEAD:main && { echo "Yazıldı (deneme $i)"; exit 0; }
+            else
+              git rebase --abort 2>/dev/null || true
+            fi
+            sleep $((i * 5))
+          done
+          echo "::error::Depoya yazılamadı (5 deneme)"; exit 1
