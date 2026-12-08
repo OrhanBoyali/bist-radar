@@ -275,11 +275,14 @@ o["rt_yok"] = br.rt_metin_coz("tablo bulunamadı")
 R = {"evds_resmi": {"net_uluslararasi_rezerv": {"son": 1371396618.0, "tarih": "2026-11-27"}, "usd_tcmb": {"son": 50.9},
                     "dth_yurtici": {"son_mlr_usd": 223.9, "4hafta_degisim_mlr_usd": 5.4, "tarih": "2026-11-27"}},
      "rezerv_rt": {"tablo_tarihi": "2026-11-27", "swap_acik_mn_usd": 29066.0, "rezerv_toplam_mn_usd": 136657.0}}
-g, gecmis = br.tl_stres_gosterge(R, {"2026-10-30": {"swap_haric_mlr_usd": 1.0}})
+g, gecmis = br.tl_stres_gosterge(R, {"2026-10-30": {"swap_haric_mlr_usd": 1.0, "surum": 2}, "2026-10-23": {"swap_haric_mlr_usd": 9.0}},
+                                 swap_goster=True)
 o["gosterge"] = [g["swap_haric_net_rezerv"]["swap_haric_mlr_usd"], g["swap_haric_net_rezerv"]["4hafta_degisim_mlr_usd"],
                  g["swap_haric_net_rezerv"]["net_mlr_usd"], g["dth"]["uyari_isareti"], sorted(gecmis), "tetik DEĞİL" in g["not"]]
-g2, _ = br.tl_stres_gosterge({"evds_resmi": {}}, {})
+g2, _ = br.tl_stres_gosterge({"evds_resmi": {}}, {}, swap_goster=True)
 o["gosterge_bos"] = sorted(g2)
+g3, gec3 = br.tl_stres_gosterge(R, {"2026-12-04": {"swap_haric_mlr_usd": -15.8}})
+o["gosterge_gizli"] = ["GÖSTERİLMİYOR" in g3["swap_haric_net_rezerv"]["durum"], "swap_haric_mlr_usd" in g3["swap_haric_net_rezerv"], gec3]
 idx = pd.bdate_range(end="2026-12-04", periods=40)
 br._SERI["doviz_usd"] = pd.DataFrame({"Close": np.linspace(45.0, 49.0, 40)}, index=idx)
 br.HEALTH.clear()
@@ -646,7 +649,9 @@ def main():
     d_tcmb_bozuk = calistir(ek_env={"RADAR_MOCK_TCMB": "bozuk"})
     _rt_pdf = rt_pdf_yap(os.path.join(tempfile.mkdtemp(), "rt.pdf"))
     d_rt = calistir(ek_env={"RADAR_MOCK_RT_PDF": _rt_pdf}) if _rt_pdf else None
-    _rt_gecmis_var = bool(d_rt) and os.path.exists(os.path.join(EVREN["son"], "output", "rezerv_gecmis.json"))
+    _rt_tani_yol = os.path.join(EVREN["son"], "output", "rezerv_tani.json")
+    _rt_tani_metin = (bool(d_rt) and os.path.exists(_rt_tani_yol)
+                      and "Forward" in json.load(open(_rt_tani_yol, encoding="utf-8")).get("metin", ""))
     calistir(ek_env={"RADAR_TEST_NOW": _AN[:10] + " 18:55"})
     _ars = os.path.join(EVREN["son"], "output", "gunluk_arsiv.csv")
     _ars_bas = open(_ars, encoding="utf-8").readline() if os.path.exists(_ars) else ""
@@ -1258,6 +1263,8 @@ def main():
         (_vk.get("gosterge") == [-2.2, -3.2, 26.9, True, ["2026-10-30", "2026-11-27"], True],
                                                                     "Swap hariç net rezerv: net − swap, 4 haftalık değişim, DTH işareti; tetik değil"),
         (_vk.get("gosterge_bos") == ["not"],                       "Swap hariç net rezerv: veri yoksa çökmeden boş gösterge"),
+        (_vk.get("gosterge_gizli") == [True, False, {}],           "Swap hariç net rezerv: okuma doğrulanana kadar gösterilmez, eski yanlış kayıt silinir"),
+        ((_vk.get("rt") or {}).get("referans_tarihi") == "2026-11-27", "Rezerv tablosu: tablonun kendi tarihi (referans) okunur"),
         ((_vk.get("kur") or [0] * 5)[:4] == [2.04, -3.6, 1.0, "Yahoo"] and _vk["kur"][4] == ["kur_capraz", "kur_capraz_20g"],
                                                                     "Kur çapraz: seviye ve 20 günlük fark NOT düşer, TL stresi Yahoo'yu kullanır"),
         ((_vk.get("kur_yedek") or [0] * 3)[:2] == [4.6, "doviz.com (yedek)"] and _vk["kur_yedek"][2] == ["kur_yedek"],
@@ -1278,9 +1285,10 @@ def main():
                                "kur_capraz", "bist_capraz", "swap_haric")) for k in d["saglik"]["issue_tetikleyen"]),
                                                                     "Uçtan uca: yeni kaynakların hiçbiri bildirim (Issue) açmaz"),
         (d_rt is None or (((d_rt.get("rezerv_rt") or {}).get("swap_acik_mn_usd") == 29066.0)
-                          and (((d_rt["tetikler"].get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("swap_haric_mlr_usd") == -1.0)
-                          and _rt_gecmis_var),
-                                                                    "Uçtan uca: haftalık rezerv PDF'i okunur, swap hariç net rezerv hesaplanır ve geçmişe yazılır"),
+                          and (d_rt.get("rezerv_rt") or {}).get("tablo_tarihi") == "2026-11-27"
+                          and "GÖSTERİLMİYOR" in str(((d_rt["tetikler"].get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("durum"))
+                          and _rt_tani_metin),
+                                                                    "Uçtan uca: haftalık rezerv PDF'i okunur, düz metni tanı için saklanır; swap hariç doğrulanana kadar gizli"),
         (all(c in _ars_bas for c in ("dth_mlr_usd", "swap_haric_net_mlr_usd", "kur_capraz_fark_pct", "politika_kaynak")),
                                                                     "Arşiv: yeni göstergeler günlük arşive yazılır"),
     ]
