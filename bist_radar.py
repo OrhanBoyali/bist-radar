@@ -1109,6 +1109,9 @@ def rt_metin_coz(metin):
     Açık pozisyon satırı 'toplam + 3 vade dilimi' biçimindedir; toplam = dilimlerin toplamıysa 'dogrulandi'."""
     t = re.sub(r"[ \t\u00a0]+", " ", str(metin))
     out = {}
+    rt = re.search(r"\b(\d{2})\.(\d{2})\.(20\d{2})\b", t)
+    if rt:
+        out["referans_tarihi"] = f"{rt.group(3)}-{rt.group(2)}-{rt.group(1)}"
     m = re.search(r"resm[iî] rezerv varl[ıi]klar[ıi]", t, re.I)
     if m:
         aday = [x for x in (_tr_sayi(v) for v in re.findall(_RT_SAYI, t[m.end(): m.end() + 400])) if x is not None]
@@ -1150,21 +1153,27 @@ def rezerv_rt():
             continue
         metin = "\n".join((sy.extract_text() or "") for sy in PdfReader(io.BytesIO(icerik)).pages)
         o = rt_metin_coz(metin)
+        # 7 Ara: ilk gerçek okumada yanlış satır seçildi (42,7 mlr $; doğrusu 29,1) → okuma doğrulanana kadar
+        # tablonun düz metni her seferinde saklanır (herkese açık TCMB verisi; kişisel veri yok)
+        os.makedirs("output", exist_ok=True)
+        json.dump({"zaman": NOW.strftime("%Y-%m-%d %H:%M"), "dosya": g.strftime("%Y-%m-%d"), "okunan": o,
+                   "uzunluk": len(metin), "metin": metin[:30000]},
+                  open(REZERV_TANI_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         if not o.get("swap_acik_mn_usd") or not o.get("dogrulandi"):
-            i = metin.lower().find("forward")
-            os.makedirs("output", exist_ok=True)
-            json.dump({"zaman": NOW.strftime("%Y-%m-%d %H:%M"), "tablo": g.strftime("%Y-%m-%d"), "okunan": o,
-                       "uzunluk": len(metin), "forward_cevresi": metin[max(0, i - 200): i + 900] if i >= 0 else metin[:1200]},
-                      open(REZERV_TANI_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
             if not o.get("swap_acik_mn_usd"):
                 raise ValueError(f"{g} tablosu açıldı ama swap satırı okunamadı (tanı: {REZERV_TANI_FILE})")
             HEALTH["rezerv_rt_dogrulama"] = (f"NOT: {g} rezerv tablosunda swap toplamı vade dilimleriyle doğrulanamadı "
                                              f"(okunan {o['swap_acik_mn_usd']:,.0f} mn $; tanı: {REZERV_TANI_FILE})")
-        return {"tablo_tarihi": g.strftime("%Y-%m-%d"), "kaynak": "TCMB haftalık rezerv ve döviz likiditesi tablosu", **o}
+        return {"tablo_tarihi": o.get("referans_tarihi") or (g - timedelta(days=7)).strftime("%Y-%m-%d"),
+                "dosya_tarihi": g.strftime("%Y-%m-%d"), "kaynak": "TCMB haftalık rezerv ve döviz likiditesi tablosu", **o}
     raise ValueError("son 5 haftanın rezerv tablosu alınamadı: " + ", ".join(denenen))
 
-def tl_stres_gosterge(R, gecmis=None):
+SWAP_OKUMA_DOGRULANDI = False   # 7 Ara: gerçek tabloda yanlış satır okundu → tanı metniyle düzeltilip True yapılacak
+SWAP_SURUM = 2                  # bu sürümden önceki geçmiş kayıtları (yanlış okuma) atılır
+
+def tl_stres_gosterge(R, gecmis=None, swap_goster=None):
     """DTH ve swap hariç net rezervin özeti. 'gecmis': {tablo_tarihi: kayıt} (dosyadan); dönüşte güncellenmiş hali."""
+    swap_goster = SWAP_OKUMA_DOGRULANDI if swap_goster is None else swap_goster
     ev = R.get("evds_resmi") or {}
     out = {"not": "Gösterge — tetik DEĞİL: eşik sınamasından geçene kadar TL stresi kararını değiştirmez"}
     dth = ev.get("dth_yurtici") or {}
@@ -1175,13 +1184,17 @@ def tl_stres_gosterge(R, gecmis=None):
     rt = R.get("rezerv_rt") or {}
     net = ev.get("net_uluslararasi_rezerv") or {}
     kur = (ev.get("usd_tcmb") or {}).get("son") or (((R.get("doviz_altin") or {}).get("USD") or {}).get("last"))
-    gecmis = dict(gecmis or {})
-    if rt.get("swap_acik_mn_usd") and net.get("son") and kur and kur > 1:
+    gecmis = {k: v for k, v in (gecmis or {}).items() if isinstance(v, dict) and v.get("surum", 0) >= SWAP_SURUM}
+    if not swap_goster:
+        out["swap_haric_net_rezerv"] = {"durum": "GÖSTERİLMİYOR — TCMB tablosundaki swap satırının okunuşu doğrulanıyor",
+                                        "tablo_tarihi": rt.get("tablo_tarihi")}
+    elif rt.get("swap_acik_mn_usd") and net.get("son") and kur and kur > 1:
         net_mlr = round(float(net["son"]) * 1000 / float(kur) / 1e9, 1)
         swap_mlr = round(rt["swap_acik_mn_usd"] / 1000, 1)
         sh = round(net_mlr - swap_mlr, 1)
         if -150 <= sh <= 200:
             kayit = {"net_mlr_usd": net_mlr, "swap_mlr_usd": swap_mlr, "swap_haric_mlr_usd": sh, "net_tarih": net.get("tarih"),
+                     "surum": SWAP_SURUM,
                      "rezerv_toplam_mlr_usd": round(rt["rezerv_toplam_mn_usd"] / 1000, 1) if rt.get("rezerv_toplam_mn_usd") else None}
             gecmis[rt["tablo_tarihi"]] = kayit
             t0 = datetime.strptime(rt["tablo_tarihi"], "%Y-%m-%d").date()
