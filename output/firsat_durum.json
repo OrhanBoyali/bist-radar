@@ -5,12 +5,6 @@
   "ilk": "2026-11-26",
   "son": "2026-12-09"
  },
- "doviz_gecis": {
-  "sinyal": "TL'nin dövize karşı avantajı kapanıyor ya da güçlü TL stresi",
-  "yon": "AL/ARTIR",
-  "ilk": "2026-12-08",
-  "son": "2026-12-09"
- },
  "_kalkan": {
   "mevduat_teklif": {
    "sinyal": "TL mevduat (brüt %38.5) para piyasasını hem son 30 günde (brüt ~%35.41) hem beklenen getiride (~%None, fonlama faizine göre) en az 3.1 puan geçiyor",
@@ -19,6 +13,11 @@
   },
   "altin_basamak_1": {
    "sinyal": "Gram altın zirveden %-18.12 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+   "yon": "AL/ARTIR",
+   "kalkti": "2026-12-09"
+  },
+  "doviz_gecis": {
+   "sinyal": "TL'nin dövize karşı avantajı kapanıyor ya da güçlü TL stresi",
    "yon": "AL/ARTIR",
    "kalkti": "2026-12-09"
   }
