@@ -238,8 +238,9 @@ def veri_kaynak_birim():
     """6 Ara (veri kaynakları kademe 1–2): TCMB faiz tablosu okuma, politika faizi kararı (değişiklik / sabit tutma /
     okunamadı / elle daha yeni), haftalık rezerv tablosu metni, swap hariç rezerv ve DTH göstergesi, kur çapraz kontrolü."""
     kod = r"""
-import json, bist_radar as br, pandas as pd, numpy as np
+import json, os, bist_radar as br, pandas as pd, numpy as np
 from datetime import date
+MOCK_YOL = os.environ["RADAR_MOCK_YOL"]
 o = {}
 o["sayi"] = [br._tr_sayi(x) for x in ("38,00", "36.00", "-29.066", "(1.234,5)", "-", "0", "136.657", "abc")]
 o["tarih"] = [str(br._tr_tarih(x)) for x in ("23.10.2026", "12.12.25", "2026-10-23")]
@@ -270,18 +271,22 @@ rt = ("ULUSLARARASI REZERVLER VE DÖVİZ LİKİDİTESİ (milyon ABD doları) 27.
       " 2. Forward ve futures'larda döviz cinsinden yurt içi paraya karşı toplam açık ve fazla pozisyonlar "
       "(swapların vadeli bacağı dahil)\n (a) Açık pozisyonlar -29.066 -12.753 0 -16.313\n (b) Fazla pozisyonlar 0 0 0 0")
 o["rt"] = br.rt_metin_coz(rt)
-o["rt_bozuk"] = br.rt_metin_coz("Forward ve futures açık pozisyonlar toplam -29.066 bilgi yok")
+o["rt_bozuk"] = br.rt_metin_coz("II. Döviz varlıklarından önceden belirlenmiş\n (a) Açık pozisyonlar (-) -29.066 -12.753 0 -9.000")
+gercek = open(os.path.join(MOCK_YOL, "rt_metin_20261127.txt"), encoding="utf-8").read()
+o["rt_gercek"] = br.rt_metin_coz(gercek)
 o["rt_yok"] = br.rt_metin_coz("tablo bulunamadı")
 R = {"evds_resmi": {"net_uluslararasi_rezerv": {"son": 1371396618.0, "tarih": "2026-11-27"}, "usd_tcmb": {"son": 50.9},
                     "dth_yurtici": {"son_mlr_usd": 223.9, "4hafta_degisim_mlr_usd": 5.4, "tarih": "2026-11-27"}},
-     "rezerv_rt": {"tablo_tarihi": "2026-11-27", "swap_acik_mn_usd": 29066.0, "rezerv_toplam_mn_usd": 136657.0}}
+     "rezerv_rt": {"tablo_tarihi": "2026-11-27", "swap_acik_mn_usd": 29066.0, "rezerv_toplam_mn_usd": 136657.0, "dogrulandi": True}}
 g, gecmis = br.tl_stres_gosterge(R, {"2026-10-30": {"swap_haric_mlr_usd": 1.0, "surum": 2}, "2026-10-23": {"swap_haric_mlr_usd": 9.0}},
                                  swap_goster=True)
 o["gosterge"] = [g["swap_haric_net_rezerv"]["swap_haric_mlr_usd"], g["swap_haric_net_rezerv"]["4hafta_degisim_mlr_usd"],
                  g["swap_haric_net_rezerv"]["net_mlr_usd"], g["dth"]["uyari_isareti"], sorted(gecmis), "tetik DEĞİL" in g["not"]]
 g2, _ = br.tl_stres_gosterge({"evds_resmi": {}}, {}, swap_goster=True)
 o["gosterge_bos"] = sorted(g2)
-g3, gec3 = br.tl_stres_gosterge(R, {"2026-12-04": {"swap_haric_mlr_usd": -15.8}})
+g3, gec3 = br.tl_stres_gosterge(R, {"2026-12-04": {"swap_haric_mlr_usd": -15.8}}, swap_goster=False)
+g4, _ = br.tl_stres_gosterge({**R, "rezerv_rt": {**R["rezerv_rt"], "dogrulandi": False}}, {}, swap_goster=True)
+o["gosterge_dogrulanmamis"] = "swap_haric_mlr_usd" in (g4.get("swap_haric_net_rezerv") or {})
 o["gosterge_gizli"] = ["GÖSTERİLMİYOR" in g3["swap_haric_net_rezerv"]["durum"], "swap_haric_mlr_usd" in g3["swap_haric_net_rezerv"], gec3]
 idx = pd.bdate_range(end="2026-12-04", periods=40)
 br._SERI["doviz_usd"] = pd.DataFrame({"Close": np.linspace(45.0, 49.0, 40)}, index=idx)
@@ -296,7 +301,7 @@ kc3 = br.kur_capraz({"kuresel": {"usdtry_yahoo": {"son_fiyat": 49.1, "aylik_degi
 o["kur_uyumlu"] = sorted(br.HEALTH)
 print(json.dumps(o, ensure_ascii=False, default=str))
 """
-    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-04 10:17")
+    env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-04 10:17", RADAR_MOCK_YOL=MOCK)
     r = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp())
     try:
         return json.loads(r.stdout.strip().splitlines()[-1])
@@ -649,6 +654,7 @@ def main():
     d_tcmb_bozuk = calistir(ek_env={"RADAR_MOCK_TCMB": "bozuk"})
     _rt_pdf = rt_pdf_yap(os.path.join(tempfile.mkdtemp(), "rt.pdf"))
     d_rt = calistir(ek_env={"RADAR_MOCK_RT_PDF": _rt_pdf}) if _rt_pdf else None
+    _rt_gecmis_var = bool(d_rt) and os.path.exists(os.path.join(EVREN["son"], "output", "rezerv_gecmis.json"))
     _rt_tani_yol = os.path.join(EVREN["son"], "output", "rezerv_tani.json")
     _rt_tani_metin = (bool(d_rt) and os.path.exists(_rt_tani_yol)
                       and "Forward" in json.load(open(_rt_tani_yol, encoding="utf-8")).get("metin", ""))
@@ -1258,12 +1264,16 @@ def main():
                                                                     "Politika faizi: PPK günü yeni oran hemen kullanılır (yarından geçerli notu)"),
         ((_vk.get("rt") or {}).get("swap_acik_mn_usd") == 29066.0 and _vk["rt"].get("dogrulandi") is True
          and _vk["rt"].get("rezerv_toplam_mn_usd") == 136657.0,    "Rezerv tablosu: swap toplamı vade dilimleriyle doğrulanarak okunur"),
-        ((_vk.get("rt_bozuk") or {}).get("dogrulandi") is False and _vk.get("rt_yok") == {},
-                                                                    "Rezerv tablosu: doğrulanamayan okuma işaretlenir, satır yoksa boş döner"),
+        ((_vk.get("rt_bozuk") or {}).get("dogrulandi") is False and _vk.get("rt_yok") == {} and _vk.get("gosterge_dogrulanmamis") is False,
+                                                                    "Rezerv tablosu: toplamı tutmayan okuma işaretlenir ve göstergeye girmez; satır yoksa boş"),
+        (_vk.get("rt_gercek") == {"referans_tarihi": "2026-11-27", "rezerv_toplam_mn_usd": 136657.0, "altin_mn_usd": 11789.0,
+                                  "swap_acik_mn_usd": 29066.0, "vade_mn_usd": {"1_aya_kadar": 12753.0, "1_3_ay": 0.0, "3_12_ay": 16313.0},
+                                  "dogrulandi": True},
+                                                                    "Rezerv tablosu (GERÇEK 27.11 metni): swap 29.066, rezerv 136.657 — 7 Ara'daki 42.727 hatası yok"),
         (_vk.get("gosterge") == [-2.2, -3.2, 26.9, True, ["2026-10-30", "2026-11-27"], True],
                                                                     "Swap hariç net rezerv: net − swap, 4 haftalık değişim, DTH işareti; tetik değil"),
         (_vk.get("gosterge_bos") == ["not"],                       "Swap hariç net rezerv: veri yoksa çökmeden boş gösterge"),
-        (_vk.get("gosterge_gizli") == [True, False, {}],           "Swap hariç net rezerv: okuma doğrulanana kadar gösterilmez, eski yanlış kayıt silinir"),
+        (_vk.get("gosterge_gizli") == [True, False, {}],           "Swap hariç net rezerv: kapalıyken gösterilmez, eski (sürümsüz) yanlış kayıt silinir"),
         ((_vk.get("rt") or {}).get("referans_tarihi") == "2026-11-27", "Rezerv tablosu: tablonun kendi tarihi (referans) okunur"),
         ((_vk.get("kur") or [0] * 5)[:4] == [2.04, -3.6, 1.0, "Yahoo"] and _vk["kur"][4] == ["kur_capraz", "kur_capraz_20g"],
                                                                     "Kur çapraz: seviye ve 20 günlük fark NOT düşer, TL stresi Yahoo'yu kullanır"),
@@ -1286,9 +1296,9 @@ def main():
                                                                     "Uçtan uca: yeni kaynakların hiçbiri bildirim (Issue) açmaz"),
         (d_rt is None or (((d_rt.get("rezerv_rt") or {}).get("swap_acik_mn_usd") == 29066.0)
                           and (d_rt.get("rezerv_rt") or {}).get("tablo_tarihi") == "2026-11-27"
-                          and "GÖSTERİLMİYOR" in str(((d_rt["tetikler"].get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("durum"))
-                          and _rt_tani_metin),
-                                                                    "Uçtan uca: haftalık rezerv PDF'i okunur, düz metni tanı için saklanır; swap hariç doğrulanana kadar gizli"),
+                          and (((d_rt["tetikler"].get("tl_stres_gosterge") or {}).get("swap_haric_net_rezerv") or {}).get("swap_haric_mlr_usd") == -1.0)
+                          and _rt_tani_metin and _rt_gecmis_var),
+                                                                    "Uçtan uca: rezerv PDF'i okunur, swap hariç net rezerv hesaplanır, geçmişe ve tanıya yazılır"),
         (all(c in _ars_bas for c in ("dth_mlr_usd", "swap_haric_net_mlr_usd", "kur_capraz_fark_pct", "politika_kaynak")),
                                                                     "Arşiv: yeni göstergeler günlük arşive yazılır"),
     ]
