@@ -1106,7 +1106,10 @@ _RT_SAYI = r"[-−–]?\(?\d{1,3}(?:\.\d{3})+(?:,\d+)?\)?|[-−–]?\d+(?:,\d+)?
 
 def rt_metin_coz(metin):
     """Saf hesap: RT tablosunun düz metninden (milyon $) resmi rezerv toplamı ve forward/swap açık pozisyonu.
-    Açık pozisyon satırı 'toplam + 3 vade dilimi' biçimindedir; toplam = dilimlerin toplamıysa 'dogrulandi'."""
+    9 Ara (gerçek tablonun metniyle): PDF'ten çıkan metinde etiketler ve sayılar karışık sırada; ilk sürüm 'forward'
+    kelimesinden sonraki ilk dörtlüyü alıyordu → I. bölümdeki 'nakit ve mevduatlar' satırını (42.727 = 1.782 + 0 + 40.945)
+    swap sandı. Doğru satır: II. bölümün (önceden belirlenmiş net çıkışlar) içindeki İLK 'Açık pozisyonlar (-)' satırı
+    (bölüm sırası: 1 krediler, 2 forward/future, 3 diğer). Toplam = 3 vade diliminin toplamı değilse okunmuş sayılmaz."""
     t = re.sub(r"[ \t\u00a0]+", " ", str(metin))
     out = {}
     rt = re.search(r"\b(\d{2})\.(\d{2})\.(20\d{2})\b", t)
@@ -1118,20 +1121,24 @@ def rt_metin_coz(metin):
         aday = [abs(x) for x in aday if 20_000 <= abs(x) <= 400_000]
         if aday:
             out["rezerv_toplam_mn_usd"] = aday[0]
-    yedek = None
-    for m in re.finditer(r"forward", t, re.I):
-        sayilar = [x for x in (_tr_sayi(v) for v in re.findall(_RT_SAYI, t[m.end(): m.end() + 800])) if x is not None]
-        for i in range(len(sayilar) - 3):
-            a, b, c, d = sayilar[i:i + 4]
-            if 1_000 <= abs(a) <= 200_000 and abs(a - (b + c + d)) <= max(2.0, abs(a) * 0.001):
-                out.update({"swap_acik_mn_usd": abs(a), "vade_mn_usd": {"1_aya_kadar": abs(b), "1_3_ay": abs(c), "3_12_ay": abs(d)},
-                            "dogrulandi": True})
-                return out
-        if yedek is None:
-            buyuk = [abs(x) for x in sayilar if 1_000 <= abs(x) <= 200_000]
-            yedek = buyuk[0] if buyuk else None
-    if yedek is not None:
-        out.update({"swap_acik_mn_usd": yedek, "dogrulandi": False})
+    if "rezerv_toplam_mn_usd" not in out:      # gerçek metin: sayı bloğunda 'toplam, döviz, altın' ardışık (toplam = döviz + altın)
+        sayilar = [x for x in (_tr_sayi(v) for v in re.findall(_RT_SAYI, t)) if x is not None]
+        for k in range(len(sayilar) - 2):
+            a, b, c = sayilar[k:k + 3]
+            if 50_000 <= a <= 300_000 and 30_000 <= b < a and 1_000 <= c < b and abs(a - (b + c)) <= 2:
+                out.update({"rezerv_toplam_mn_usd": a, "altin_mn_usd": c})
+                break
+    ii = re.search(r"(?<![IV])II\.\s", t)
+    iii = re.search(r"(?<![IV])III\.\s", t[ii.end():]) if ii else None
+    bolum = t[ii.end(): ii.end() + iii.start()] if iii else (t[ii.end():] if ii else "")
+    m = re.search(r"A[çc][ıi]k pozisyonlar\s*(?:\(\s*[-–−]\s*\))?([^\n]*)", bolum, re.I)
+    if m:
+        s4 = [x for x in (_tr_sayi(v) for v in re.findall(_RT_SAYI, m.group(1))) if x is not None]
+        if len(s4) >= 4:
+            a, b, c, d = s4[:4]
+            ok = 1_000 <= abs(a) <= 200_000 and abs(a - (b + c + d)) <= max(2.0, abs(a) * 0.001)
+            out.update({"swap_acik_mn_usd": abs(a), "vade_mn_usd": {"1_aya_kadar": abs(b), "1_3_ay": abs(c), "3_12_ay": abs(d)},
+                        "dogrulandi": bool(ok)})
     return out
 
 def rezerv_rt():
@@ -1168,7 +1175,7 @@ def rezerv_rt():
                 "dosya_tarihi": g.strftime("%Y-%m-%d"), "kaynak": "TCMB haftalık rezerv ve döviz likiditesi tablosu", **o}
     raise ValueError("son 5 haftanın rezerv tablosu alınamadı: " + ", ".join(denenen))
 
-SWAP_OKUMA_DOGRULANDI = False   # 7 Ara: gerçek tabloda yanlış satır okundu → tanı metniyle düzeltilip True yapılacak
+SWAP_OKUMA_DOGRULANDI = True    # 9 Ara: gerçek tablo metniyle düzeltildi (27.11: açık pozisyon 29.066 mn $); 7 Ara yanlış okuma
 SWAP_SURUM = 2                  # bu sürümden önceki geçmiş kayıtları (yanlış okuma) atılır
 
 def tl_stres_gosterge(R, gecmis=None, swap_goster=None):
@@ -1188,7 +1195,7 @@ def tl_stres_gosterge(R, gecmis=None, swap_goster=None):
     if not swap_goster:
         out["swap_haric_net_rezerv"] = {"durum": "GÖSTERİLMİYOR — TCMB tablosundaki swap satırının okunuşu doğrulanıyor",
                                         "tablo_tarihi": rt.get("tablo_tarihi")}
-    elif rt.get("swap_acik_mn_usd") and net.get("son") and kur and kur > 1:
+    elif rt.get("swap_acik_mn_usd") and rt.get("dogrulandi") and net.get("son") and kur and kur > 1:
         net_mlr = round(float(net["son"]) * 1000 / float(kur) / 1e9, 1)
         swap_mlr = round(rt["swap_acik_mn_usd"] / 1000, 1)
         sh = round(net_mlr - swap_mlr, 1)
