@@ -3,20 +3,21 @@
   "sinyal": "TL stresi var — altın sigortasını büyütme zamanı",
   "yon": "AL/ARTIR",
   "ilk": "2026-11-26",
-  "son": "2026-12-10"
+  "son": "2026-12-11"
  },
  "altin_basamak_1": {
-  "sinyal": "Gram altın zirveden %-18.13 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+  "sinyal": "Gram altın zirveden %-20.05 — 1. alım basamağı (≤%-18): hedef altın payı %20",
   "yon": "AL/ARTIR",
   "ilk": "2026-12-10",
-  "son": "2026-12-10"
+  "son": "2026-12-11"
+ },
+ "yurtdisi_hisse": {
+  "sinyal": "ABD borsaları düzeltmede (Nasdaq zirveden %-15.45, S&P %-9.88)",
+  "yon": "DEĞERLENDİR",
+  "ilk": "2026-12-11",
+  "son": "2026-12-11"
  },
  "_kalkan": {
-  "mevduat_teklif": {
-   "sinyal": "TL mevduat (brüt %38.5) para piyasasını hem son 30 günde (brüt ~%35.41) hem beklenen getiride (~%None, fonlama faizine göre) en az 3.1 puan geçiyor",
-   "yon": "DEĞERLENDİR",
-   "kalkti": "2026-12-07"
-  },
   "doviz_gecis": {
    "sinyal": "TL'nin dövize karşı avantajı kapanıyor ya da güçlü TL stresi",
    "yon": "AL/ARTIR",
