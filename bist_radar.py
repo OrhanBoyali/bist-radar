@@ -120,6 +120,16 @@ def _karne_say(name):
     d[0] += 1
     d[1] += 0 if durum.startswith("HATA") else 1
 
+def hafta_ici_saniye(bas, son):
+    """14 Ara: iki an arasındaki süre, aradaki Cumartesi/Pazar günleri düşülerek (saniye). Saf hesap."""
+    toplam = (son - bas).total_seconds()
+    g = bas.date() + timedelta(days=1)
+    while g <= son.date():
+        if g.weekday() >= 5:
+            toplam -= 86400
+        g += timedelta(days=1)
+    return max(0.0, toplam)
+
 def kaynak_karnesi():
     """Bu çalışmanın sayımlarını dosyaya ekler, her kaynak için son 20 denemenin özetini döndürür."""
     gecmis = []
@@ -153,7 +163,9 @@ def kaynak_karnesi():
                 saatler[t[11:13]] = saatler.get(t[11:13], 0) + 1
         son_basari = next((t for t, ok in reversed(basari) if ok), None)
         gun_basarisiz = False
-        if son_basari is None or (NOW.replace(tzinfo=None) - datetime.strptime(son_basari, "%Y-%m-%d %H:%M")).total_seconds() > 86400:
+        # 14 Ara: "bir gündür başarı yok" hafta sonunu saymaz (Pzt sabahı tek başarısızlık Cuma 18:52'den beri
+        # 61 saat gibi görünüp UYARI açıyordu)
+        if son_basari is None or hafta_ici_saniye(datetime.strptime(son_basari, "%Y-%m-%d %H:%M"), NOW.replace(tzinfo=None)) > 86400:
             gun_basarisiz = len(den) >= 3
         if len(son) < KARNE_MIN_DENEME and not gun_basarisiz and ardisik < KARNE_ARDISIK:
             durum = "VERİ BİRİKİYOR"
@@ -243,7 +255,11 @@ def ayarlari_yukle():
                  and isinstance((v["refleks"].get("iz_koruma") or {}).get("gerceklesti", False), bool))),
         "panik_dibi": lambda v: isinstance(v, dict) and num(v.get("dusus_pct"), -20, 0) and num(v.get("hacim_kat"), 1, 10)
                                 and num(v.get("donus_pct"), 0, 20) and num(v.get("taban_min", 0), 0, 1000),
-        "ozel_tahvil_esik": lambda v: isinstance(v, dict) and all(num(v.get(n, 1), 0.1, 100) for n in ("pay_pct", "artis_puan")),   # 20 Eki
+        "ozel_tahvil_esik": lambda v: isinstance(v, dict) and all(num(v.get(n, 1), 0.1, 100) for n in ("pay_pct", "artis_puan", "onay_artis_puan")),   # 20 Eki
+        # 13 Ara: kullanıcının "gördüm, bekliyoruz" dediği hızlı artış uyarıları — {"BGP": {"seviye": 7.61, "tarih": "2026-12-13"}}
+        "ozel_tahvil_onay": lambda v: isinstance(v, dict) and all(
+            isinstance(k, str) and isinstance(x, dict) and num(x.get("seviye"), 0, 100)
+            and isinstance(x.get("tarih"), str) and len(x["tarih"]) == 10 for k, x in v.items()),
         # 30 Eki: piyasa takvimi (tatil / yarım gün, PPK tarihleri) ve USDT primi eşikleri
         "tatiller": lambda v: isinstance(v, list) and all(isinstance(x, dict) and isinstance(x.get("tarih"), str)
                                                           and len(x["tarih"]) == 10 and x.get("tur") in ("tam", "yarim") for x in v),
@@ -1051,6 +1067,20 @@ def pka_kur_beklentisi():
             ser = _evds_frame(row[cc], freq="monthly")
             return {"kod": row[cc], "ad": row[nc], "grup": grp, **_ozet(ser), "adaylar": adaylar_tum}
     raise ValueError("12 ay kur beklentisi bulunamadı; adaylar: " + "; ".join(adaylar_tum[:8]))
+
+def evds_birlestir(yeni, onceki):
+    """14 Ara: bu turda alınamayan (hata) seriler için önceki çalışmanın iyi verisi korunur.
+    Saf hesap. Dönüş: (birleşik sözlük, korunan seri adları)."""
+    yeni = dict(yeni or {})
+    onceki = onceki if isinstance(onceki, dict) else {}
+    korunan = []
+    for ad, v in list(yeni.items()):
+        eski = onceki.get(ad)
+        if isinstance(v, dict) and v.get("hata") and isinstance(eski, dict) and not eski.get("hata"):
+            yeni[ad] = {**{k: x for k, x in eski.items() if k not in ("onceki_veri", "son_deneme_hata")},
+                        "onceki_veri": True, "son_deneme_hata": v.get("hata")}
+            korunan.append(ad)
+    return yeni, korunan
 
 def evds_resmi():
     out = {}
@@ -2508,7 +2538,8 @@ def tahvil_analiz(R):
 
 
 OZEL_TAHVIL_FILE = "output/ozel_tahvil_gecmis.json"
-OZEL_TAHVIL_VARSAYILAN = {"pay_pct": 10.0, "artis_puan": 5.0}
+OZEL_TAHVIL_VARSAYILAN = {"pay_pct": 10.0, "artis_puan": 5.0, "onay_artis_puan": 2.0}
+OZEL_TAHVIL_ONAY_GUN = 35   # 13 Ara: "gördüm" işareti bu kadar gün geçerli (30 günlük pencere o sürede kayar)
 
 
 def ozel_tahvil_kontrol(R):
@@ -2556,10 +2587,30 @@ def ozel_tahvil_kontrol(R):
             durum = "OK"
         out[c] = {"ozel_tahvil_payi_pct": pay, "30g_en_dusuk_pct": en_dusuk, "artis_puan": artis,
                   "gozlem_gun": len(onceki), "durum": durum}
-        if durum != "OK":
+        # 13 Ara: kullanıcı hızlı artışı gördü ve 'bekle' dedi → işaretli seviye + onay_artis_puan'a ya da
+        # pay eşiğine kadar bildirim yok (NOT). Yüksek pay (> pay_pct) hiçbir zaman susturulmaz.
+        onay = ((AYAR.get("ozel_tahvil_onay") or {}).get(c)) or None
+        if onay:
+            try:
+                yas = (pd.Timestamp(bugun) - pd.Timestamp(onay["tarih"])).days
+            except Exception:
+                yas = None
+            yeniden = round(min(float(onay["seviye"]) + float(esik["onay_artis_puan"]), float(esik["pay_pct"])), 2)
+            gecerli = yas is not None and 0 <= yas <= OZEL_TAHVIL_ONAY_GUN
+            out[c]["onay"] = {"seviye": onay["seviye"], "tarih": onay["tarih"], "yeniden_uyari_pct": yeniden,
+                              "gecerli": gecerli}
+            if durum == "HIZLI ARTIŞ" and gecerli and pay < yeniden:
+                durum = out[c]["durum"] = "ONAYLANDI"
+                HEALTH[f"ozel_tahvil_{c}"] = (f"NOT: {c} özel sektör tahvili payı %{pay} (30 günde +{artis} puan) — "
+                                             f"{onay['tarih']} 'gördüm' işaretli (%{onay['seviye']}); "
+                                             f"%{yeniden} olursa yeniden uyarır")
+        if durum in ("YÜKSEK PAY", "HIZLI ARTIŞ"):
             HEALTH[f"ozel_tahvil_{c}"] = (f"UYARI: {c} içindeki özel sektör tahvili payı %{pay}"
                                          + (f" (30 günün en düşüğüne göre +{artis} puan)" if artis is not None else "")
-                                         + f" — eşik %{esik['pay_pct']} / +{esik['artis_puan']} puan → fonu değiştirmeyi değerlendir")
+                                         + f" — eşik %{esik['pay_pct']} / +{esik['artis_puan']} puan → fonu değiştirmeyi değerlendir"
+                                         + " (karar 'bekle' ise: ayarlar.json → ozel_tahvil_onay)")
+        elif durum == "ONAYLANDI":
+            pass
         elif pay >= 0.75 * esik["pay_pct"]:
             HEALTH[f"ozel_tahvil_{c}_yakin"] = f"NOT: {c} özel sektör tahvili payı %{pay}, eşiğe (%{esik['pay_pct']}) yaklaşıyor"
     return {"esikler": esik, "fonlar": out, "veri_yok": eksik,
@@ -3126,6 +3177,7 @@ FIRSAT_ESIK = {
     "ppf_aofm_agirlik": 0.6, "ppf_aofm_fark": 0.7,   # 6 Ara: beklenen fon getirisi = 0,6×AOFM + 0,4×AOFM(30g önce) − 0,7
     "stres_sonrasi_bekle_gun": 28,       # 6 Ara: TL stresi bittikten sonra altını %20'ye indirmeden önce beklenecek takvim günü
     "stres_sonrasi_azami_gun": 90,       # bu kadar gün sonra "stres sonrası" sinyali düşer
+    "tl_stres_tasima_gun": 14,           # 14 Ara: girdisi eksik koşulun son "var" değeri en çok bu kadar gün taşınır
     "tahvil_cik_fark_3a": -2.0,          # kalibre senaryo: faiz sabitse 3 ayda para piyasasına fark (puan)
     "tahvil_gir_fark_3a": 0.5,
     "borsa_rsi": 30.0, "borsa_dolar_dipten": 3.0,
@@ -3198,6 +3250,33 @@ def firsat_radari(R):
           "kur_sicramasi": kur20 is not None and kur20 >= e["tl_stres_kur_20g"],
           # 1 Ara: Türkiye dolar borç risk primi (CDS yerine) 20 iş gününde ≥ +75 bp
           "risk_primi_artisi": bool((R.get("risk_primi") or {}).get("alarm"))}
+    # 14 Ara: girdisi bu turda EKSİK olan koşul "yok" sayılmaz — son bilinen "var" değeri (en çok N gün) taşınır.
+    # (14 Ara 08:17 EVDS kopukluğu: rezerv verisi boş → koşul düştü → yanlış "TL stresi YOK".)
+    try:
+        sd0 = json.load(open(TL_STRES_FILE, encoding="utf-8")) if os.path.exists(TL_STRES_FILE) else None
+    except Exception:
+        sd0 = None
+    bugun_s = NOW.strftime("%Y-%m-%d")
+    girdiler = {"usdt_primi_alarm": (T.get("usdt_prim") or {}).get("durum"), "dolar_makasi_dar": makas,
+                "rezerv_dususu": rez, "kur_sicramasi": kur20, "risk_primi_artisi": (R.get("risk_primi") or {}).get("alarm")}
+    son_k = dict((sd0 or {}).get("son_kosullar") or {}) if isinstance(sd0, dict) else {}
+    eksik, tasinan = [], []
+    for ad, girdi in girdiler.items():
+        if girdi is None:
+            eksik.append(ad)
+            o = son_k.get(ad) or {}
+            try:
+                yas = (datetime.strptime(bugun_s, "%Y-%m-%d") - datetime.strptime(o.get("tarih", ""), "%Y-%m-%d")).days
+            except Exception:
+                yas = None
+            if o.get("deger") is True and yas is not None and 0 <= yas <= int(e["tl_stres_tasima_gun"]):
+                tl[ad] = True
+                tasinan.append(ad)
+        else:
+            son_k[ad] = {"deger": bool(tl[ad]), "tarih": bugun_s}
+    if eksik:
+        HEALTH["tl_stres_eksik_girdi"] = (f"NOT: TL stresi girdisi bu turda eksik: {eksik}"
+                                          + (f" — son bilinen 'var' değeri taşındı: {tasinan}" if tasinan else " — son bilinen değer 'yok'"))
     tl_n = sum(tl.values())
     a10 = kg("abd_10y", "aylik_degisim_pct")
     fed_gevseme = a10 is not None and a10 <= e["fed_gevseme_abd10y_aylik"]
@@ -3211,12 +3290,10 @@ def firsat_radari(R):
             return
         V.setdefault(varlik, {"sinyaller": []})["sinyaller"].append(
             {"anahtar": anahtar, "yon": yon, "sinyal": sinyal, "kosullar": kosullar, "oneri": oneri})
-    # 6 Ara: TL stresi sonrası bekleme (durum dosyada)
-    try:
-        sd0 = json.load(open(TL_STRES_FILE, encoding="utf-8")) if os.path.exists(TL_STRES_FILE) else None
-    except Exception:
-        sd0 = None
-    sd1, ss = stres_sonrasi(tl_n, sd0, NOW.strftime("%Y-%m-%d"), int(e["stres_sonrasi_bekle_gun"]), int(e["stres_sonrasi_azami_gun"]))
+    ortak["tl_stres"].update({"eksik_girdi": eksik, "tasinan": tasinan})
+    # 6 Ara: TL stresi sonrası bekleme (durum dosyada; sd0 yukarıda okundu)
+    sd1, ss = stres_sonrasi(tl_n, sd0, bugun_s, int(e["stres_sonrasi_bekle_gun"]), int(e["stres_sonrasi_azami_gun"]))
+    sd1 = {**(sd1 or {}), "son_kosullar": son_k}
     if sd1 != sd0 and sd1:
         try:
             os.makedirs("output", exist_ok=True)
@@ -3729,8 +3806,13 @@ def main():
         R["tcmb"] = tcmb_block()
         if os.environ.get("EVDS_API_KEY"):
             if gunluk_saat or not prev.get("evds_resmi"):
-                R["evds_resmi"] = evds_resmi()
-                R["evds_resmi_zamani"] = NOW.strftime("%Y-%m-%d %H:%M")
+                # 14 Ara: alınamayan seri önceki iyi verinin üstüne yazılmaz (14 Ara 08:17 bağlantı kopukluğu
+                # tüm EVDS'yi boşalttı → rezerv koşulu düştü → yanlış "TL stresi YOK")
+                R["evds_resmi"], _korunan = evds_birlestir(evds_resmi(), prev.get("evds_resmi"))
+                R["evds_resmi_zamani"] = NOW.strftime("%Y-%m-%d %H:%M") + (" (kısmen önceki veri)" if _korunan else "")
+                if _korunan:
+                    HEALTH["evds_onceki_veri"] = (f"NOT: EVDS'den {len(_korunan)} seri alınamadı → önceki veri korundu: "
+                                                  + ", ".join(_korunan))
             else:
                 R["evds_resmi"] = prev["evds_resmi"]
                 R["evds_resmi_zamani"] = str(prev.get("evds_resmi_zamani", "")).split(" (önbellek")[0] + " (önbellek)"
