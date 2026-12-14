@@ -1,4 +1,5 @@
 """Sahte borsapy — gerçek API yerine kontrollü veri döndürür."""
+import os
 import numpy as np, pandas as pd
 from datetime import datetime, timedelta
 def _son_is_gunu():
@@ -144,6 +145,8 @@ def economic_calendar(**k): return pd.DataFrame({"Date": ["2026-09-24"], "Event"
 class EconomicCalendar:
     def events(self, **k): return pd.DataFrame({"Date": ["2026-09-24"], "Event": ["test"]})
 def evds_series(code, start=None, frequency=None, period=None):
+    if os.environ.get("RADAR_MOCK_EVDS_HATA"):                  # 14 Ara: EVDS'ye bağlanılamayan sabah (SSL zaman aşımı)
+        raise ConnectionError("mock: EVDS REST request failed: The handshake operation timed out")
     if code == "TP.DIBS.G2Y":                                    # 7 Eki: gösterge faiz geçmişi
         idx = pd.bdate_range(start=start or "2025-01-01", end=datetime.now().date())
         # 3 Kas: TradingView sahtesiyle aynı sabit kayma → son gün bonds()/arşiv (39,7) ile aynı seviyede biter.
