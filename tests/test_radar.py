@@ -299,6 +299,17 @@ o["kur_yedek"] = [kc2["tl_stres_20g_pct"], kc2["tl_stres_kaynak"], sorted(br.HEA
 br.HEALTH.clear()
 kc3 = br.kur_capraz({"kuresel": {"usdtry_yahoo": {"son_fiyat": 49.1, "aylik_degisim_pct": 4.4}}, "doviz_altin": {"USD": {"last": 49.0}}})
 o["kur_uyumlu"] = sorted(br.HEALTH)
+# 14 Ara: EVDS kopukluğu — alınamayan seri önceki iyi veriyle birleştirilir
+_y = {"a": {"kod": "A", "hata": "alınamadı"}, "b": {"kod": "B", "son": 2.0}, "c": {"kod": "C", "hata": "alınamadı"}}
+_o = {"a": {"kod": "A", "son": 1.0, "tarih": "2026-12-04"}, "b": {"kod": "B", "son": 1.0}, "c": {"kod": "C", "hata": "eski"}}
+_m, _k = br.evds_birlestir(_y, _o)
+o["evds_birlestir"] = [_m["a"].get("son"), _m["a"].get("onceki_veri"), _m["a"].get("son_deneme_hata"), _m["b"].get("son"),
+                       "hata" in _m["c"], _k, br.evds_birlestir(_y, None)[1], br.evds_birlestir(_y, _m)[0]["a"].get("tarih")]
+# 14 Ara: kaynak karnesi "1 gündür başarı yok" hafta sonunu saymaz
+from datetime import datetime as _dt
+o["hafta_ici"] = [round(br.hafta_ici_saniye(_dt(2026, 12, 11, 18, 52), _dt(2026, 12, 14, 8, 17)) / 3600, 2),
+                  round(br.hafta_ici_saniye(_dt(2026, 12, 9, 18, 52), _dt(2026, 12, 10, 20, 0)) / 3600, 2),
+                  round(br.hafta_ici_saniye(_dt(2026, 12, 4, 18, 52), _dt(2026, 12, 14, 8, 17)) / 3600, 2)]
 print(json.dumps(o, ensure_ascii=False, default=str))
 """
     env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK, RADAR_TEST_NOW="2026-12-04 10:17", RADAR_MOCK_YOL=MOCK)
@@ -602,6 +613,27 @@ def main():
     d_osba_yakin = calistir(ek_env={"RADAR_MOCK_OSBA": "BGP:8"})
     d_osba_izleme = calistir(kok={"ayarlar.json": _aj({"fonlar": {"YLB": "cephane", "IJV": "izleme", "TIE": "borsa"}})},
                              ek_env={"RADAR_MOCK_OSBA": "IJV:30"})
+    # 13 Ara: "gördüm" işareti (ozel_tahvil_onay) — işaretli seviye + 2 puana / %10'a kadar bildirim yok
+    _gun1 = (_pd.Timestamp(_AN[:10]) - _pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+    _gun40 = (_pd.Timestamp(_AN[:10]) - _pd.Timedelta(days=40)).strftime("%Y-%m-%d")
+    _osba_tohum = {"ozel_tahvil_gecmis.json": {_gun5: {"ZBJ": 1.0}}}
+    _onay = lambda sev, t, ek=None: _aj({"ozel_tahvil_onay": {"ZBJ": {"seviye": sev, "tarih": t}, **(ek or {})}})
+    d_onay = calistir(tohum=_osba_tohum, kok={"ayarlar.json": _onay(6.5, _gun1)}, ek_env={"RADAR_MOCK_OSBA": "ZBJ:7.2"})
+    d_onay_asim = calistir(tohum=_osba_tohum, kok={"ayarlar.json": _onay(6.5, _gun1)}, ek_env={"RADAR_MOCK_OSBA": "ZBJ:8.6"})
+    d_onay_eski = calistir(tohum=_osba_tohum, kok={"ayarlar.json": _onay(6.5, _gun40)}, ek_env={"RADAR_MOCK_OSBA": "ZBJ:7.2"})
+    d_onay_yuksek = calistir(kok={"ayarlar.json": _onay(6.5, _gun1, {"YLB": {"seviye": 11.5, "tarih": _gun1}})},
+                             ek_env={"RADAR_MOCK_OSBA": "YLB:12"})
+    d_onay_bozuk = calistir(tohum=_osba_tohum, kok={"ayarlar.json": _aj({"ozel_tahvil_onay": {"ZBJ": {"seviye": "yedi"}}})},
+                            ek_env={"RADAR_MOCK_OSBA": "ZBJ:7.2"})
+    # 14 Ara: EVDS'ye bağlanılamayan ağır çalışma — önceki iyi veri korunur; eksik TL stresi koşulu son "var" değeriyle taşınır
+    d_evds_koru = calistir(tohum={"radar.json": d}, ek_env={"RADAR_MOCK_EVDS_HATA": "1", "RADAR_AGIR": "true"})
+    _gun20 = (_pd.Timestamp(_AN[:10]) - _pd.Timedelta(days=20)).strftime("%Y-%m-%d")
+    _tl_dosya = lambda: json.load(open(os.path.join(EVREN["son"], "output", "tl_stres_durum.json"), encoding="utf-8"))
+    _tl_tohum = lambda t: {"tl_stres_durum.json": {"durum": "STRES", "son_stres_tarihi": t, "stres_baslangic": _gun20,
+                                                   "son_kosullar": {"rezerv_dususu": {"deger": True, "tarih": t}}}}
+    d_tl_tasi = calistir(tohum=_tl_tohum(_gun1), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_tasi_dosya = _tl_dosya()
+    d_tl_eski = calistir(tohum=_tl_tohum(_gun20), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_eski_dosya = _tl_dosya()
+    _tls = lambda x: ((((x.get("tetikler") or {}).get("firsat_radari") or {}).get("ortak") or {}).get("tl_stres") or {})
     d_kaba = calistir(kok={"ayarlar.json": _poz()}, ek_env={"EVDS_API_KEY": "", "RADAR_MOCK_TV_HATA": "1"})   # verim geçmişi yok → kaba tahmin
     # 9 Eki: EVDS'de gösterge seri yok (canlıdaki gerçek durum) → bilgi notu, Issue yok, aday listesi dosyada, haftada bir yeniden arama
     d_vyok = calistir(kok={"ayarlar.json": _poz()}, ek_env={"RADAR_MOCK_EVDS_VERIM_YOK": "1", "RADAR_MOCK_TV_HATA": "1"})
@@ -1097,6 +1129,46 @@ def main():
         ((((d_osba_artis.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {}).get("gozlem_gun") == 1
          and (((d_osba_artis.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {}).get("30g_en_dusuk_pct") == 1.0,
                                                                     "Özel tahvil: günlük pay geçmişi tutulur ve gözlem sayısı raporlanır"),
+        # --- 13 Ara "gördüm" işareti (BGP kararı A) ---
+        (((((d_onay.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("durum") == "ONAYLANDI"
+         and "ozel_tahvil_ZBJ" not in d_onay["saglik"].get("issue_tetikleyen", [])
+         and str(d_onay["saglik"]["tum_moduller"].get("ozel_tahvil_ZBJ", "")).startswith("NOT:")
+         and ((((d_onay.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("onay", {}).get("yeniden_uyari_pct") == 8.5,
+                                                                    "Özel tahvil onayı: 'gördüm' işaretli fon, işaretli seviye + 2 puanın altında bildirim üretmez (not düşer)"),
+        (((((d_onay_asim.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("durum") == "HIZLI ARTIŞ"
+         and "ozel_tahvil_ZBJ" in d_onay_asim["saglik"].get("issue_tetikleyen", []),
+                                                                    "Özel tahvil onayı: pay işaretli seviyenin 2 puan üstüne çıkarsa yeniden bildirim gelir"),
+        (((((d_onay_eski.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("durum") == "HIZLI ARTIŞ"
+         and ((((d_onay_eski.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("onay", {}).get("gecerli") is False
+         and "ozel_tahvil_ZBJ" in d_onay_eski["saglik"].get("issue_tetikleyen", []),
+                                                                    "Özel tahvil onayı: 35 günden eski işaret geçersiz, normal kural döner"),
+        (((((d_onay_yuksek.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("YLB", {})).get("durum") == "YÜKSEK PAY"
+         and "ozel_tahvil_YLB" in d_onay_yuksek["saglik"].get("issue_tetikleyen", []),
+                                                                    "Özel tahvil onayı: %10 pay eşiği işaretle susturulamaz"),
+        (str(d_onay_bozuk["saglik"]["tum_moduller"].get("ayarlar", "")).startswith("UYARI")
+         and "ozel_tahvil_onay" in str(d_onay_bozuk["saglik"]["tum_moduller"].get("ayarlar", ""))
+         and ((((d_onay_bozuk.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("durum") == "HIZLI ARTIŞ",
+                                                                    "Özel tahvil onayı: bozuk işaret ayarı yok sayılır, uyarı verir, normal kural çalışır"),
+        # --- 14 Ara EVDS kopukluğu (yanlış "TL stresi YOK") ---
+        (((d_evds_koru.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {}).get("onceki_veri") is True
+         and "hata" not in ((d_evds_koru.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {})
+         and d_evds_koru["tetikler"].get("brut_rezerv_4hafta_pct") is not None
+         and d_evds_koru["tetikler"].get("brut_rezerv_4hafta_pct") == T.get("brut_rezerv_4hafta_pct")
+         and d_evds_koru["tetikler"].get("mevduat_tl_1ay_brut") == T.get("mevduat_tl_1ay_brut"),
+                                                                    "EVDS kopukluğu: alınamayan seri önceki iyi verinin üstüne yazılmaz (rezerv ve mevduat korunur)"),
+        (str(d_evds_koru["saglik"]["tum_moduller"].get("evds_onceki_veri", "")).startswith("NOT:")
+         and str(d_evds_koru["saglik"]["tum_moduller"].get("evds_brut_doviz_rezerv", "")).startswith("HATA")
+         and "kısmen önceki veri" in str(d_evds_koru.get("evds_resmi_zamani")),
+                                                                    "EVDS kopukluğu: arıza yine bildirilir, korunan seriler not ve zaman damgasında görünür"),
+        (_tls(d_tl_tasi).get("durum") == "VAR" and _tls(d_tl_tasi).get("tasinan") == ["rezerv_dususu"]
+         and "rezerv_dususu" in _tls(d_tl_tasi).get("eksik_girdi", [])
+         and _tl_tasi_dosya.get("durum") == "STRES"
+         and str(d_tl_tasi["saglik"]["tum_moduller"].get("tl_stres_eksik_girdi", "")).startswith("NOT:"),
+                                                                    "TL stresi: girdisi eksik koşul 'yok' sayılmaz, son bilinen 'var' değeri taşınır (stres sürer)"),
+        (_tls(d_tl_eski).get("tasinan") == [] and _tl_eski_dosya.get("durum") == "BEKLE"
+         and "kur_sicramasi" in (_tl_eski_dosya.get("son_kosullar") or {})
+         and (_tl_eski_dosya.get("son_kosullar") or {}).get("rezerv_dususu", {}).get("tarih") == _gun20,
+                                                                    "TL stresi: 14 günden eski değer taşınmaz; okunan koşullar durum dosyasına günlük yazılır"),
         # --- 19 Eki göreli zarar sınırı (YOT kural revizyonu) ---
         (((d_poz_goreli.get("pozisyon_takip") or {}).get("YOT") or {}).get("durum") == "GÖRELİ ZARAR SINIRI"
          and "pozisyon_YOT" in d_poz_goreli["saglik"].get("issue_tetikleyen", []),
@@ -1280,6 +1352,9 @@ def main():
         ((_vk.get("kur_yedek") or [0] * 3)[:2] == [4.6, "doviz.com (yedek)"] and _vk["kur_yedek"][2] == ["kur_yedek"],
                                                                     "Kur çapraz: Yahoo yoksa TL stresi kur ayağı doviz.com'dan"),
         (_vk.get("kur_uyumlu") == [],                              "Kur çapraz: kaynaklar uyumluysa not yok"),
+        (_vk.get("evds_birlestir") == [1.0, True, "alınamadı", 2.0, True, ["a"], [], "2026-12-04"],
+                                                                    "EVDS birleştirme: alınamayan seri önceki iyi veriyle dolar, yeni veri ve iki kez kopukluk doğru işlenir"),
+        (_vk.get("hafta_ici") == [13.42, 25.13, 133.42],             "Kaynak karnesi: 'bir gündür başarı yok' süresi hafta sonunu saymaz"),
         (d_tcmb_yeni["tcmb"]["politika_faizi"]["oran"] == 34.5 and d_tcmb_yeni["tetikler"].get("politika_faizi") == 34.5
          and d_tcmb_yeni["ayarlar"]["politika_faizi"]["oran"] == 37.0
          and "politika_faizi_guncelle" not in d_tcmb_yeni["saglik"]["tum_moduller"],
