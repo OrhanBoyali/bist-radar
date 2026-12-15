@@ -114,7 +114,8 @@ jobs:
           fi
 
       # 15 Ara (kullanıcı kararı A): yalnız anlaşılmış alım-satım kapıları telefona gider. Kayıt kullanıcıya ATANIR
-      # ve adı ANILIR → GitHub Mobile anlık bildirimi ("Assigned" / "Direct mentions"). Metinlerde tutar/adet yok.
+      # → GitHub Mobile anlık bildirimi ("Assigned"). Ad ANILMAZ: anma + atama aynı anda 2 bildirim üretiyordu (15 Ara deneme).
+      # Metinlerde tutar/adet yok.
       - name: Alım-satım anı varsa telefona bildir
         if: always()
         env:
@@ -137,5 +138,5 @@ jobs:
             METIN=$(python -c "import json; print(json.load(open('bildirim_yeni.json'))[$i]['metin'])")
             gh issue create --label alim-satim --assignee OrhanBoyali \
               --title "🔔 $BASLIK" \
-              --body "$(printf '@OrhanBoyali %s\n\nClaude'"'"'a **gündem** yaz; seçenekleri birlikte değerlendirelim.' "$METIN")" || echo "::warning::bildirim açılamadı: $BASLIK"
+              --body "$(printf '%s\n\nClaude'"'"'a **gündem** yaz; seçenekleri birlikte değerlendirelim.' "$METIN")" || echo "::warning::bildirim açılamadı: $BASLIK"
           done
