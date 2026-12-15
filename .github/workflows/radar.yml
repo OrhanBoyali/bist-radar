@@ -10,6 +10,10 @@ on:
         description: "Ağır çalıştır: fonlar, rakip taraması, künyeler ve resmi veriler saate bakmadan taze çekilsin"
         type: boolean
         default: false
+      test_bildirim:
+        description: "Telefona deneme bildirimi gönder (alım-satım bildiriminin çalıştığını sınamak için)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -56,6 +60,7 @@ jobs:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
           FONOLOJI_KEY: ${{ secrets.FONOLOJI_KEY }}
           RADAR_AGIR: ${{ inputs.agir }}
+          RADAR_BILDIRIM_TEST: ${{ inputs.test_bildirim }}
 
       - name: JSON'u depoya yaz
         run: |
@@ -74,7 +79,9 @@ jobs:
           done
           echo "::error::Depoya yazılamadı (5 deneme)"; exit 1
 
-      - name: Kırılma varsa Issue aç (e-posta bildirimi)
+      # 15 Ara (kullanıcı kararı): veri arızası SESSİZ kayıt — atama/anma yok, telefon çalmaz; Claude gündemde bakar.
+      # Alım-satım olayları (fırsat, borsa planı, pozisyon, özel tahvil) arıza sayılmaz, aşağıda ayrı bildirilir.
+      - name: Veri arızası varsa sessiz kayıt aç
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -85,22 +92,50 @@ jobs:
           else
             STATUS=$(python -c "
           import json
-          try: print(json.load(open('output/radar.json'))['saglik']['ozet'])
+          try:
+              s=json.load(open('output/radar.json'))['saglik']; print(s.get('ariza_ozet', s['ozet']))
           except Exception as e: print('SORUN VAR')")
             BODY=$(python -c "
           import json
           try:
-              d=json.load(open('output/radar.json'))['saglik']['hatali_moduller']
-              print('\n'.join(f'- **{k}**: {v}' for k,v in d.items()))
+              s=json.load(open('output/radar.json'))['saglik']; h=s['hatali_moduller']
+              for k in s.get('ariza_tetikleyen', list(h)): print(f'- **{k}**: {h.get(k)}')
           except Exception as e: print(f'- **radar.json okunamadı**: {e}')")
           fi
-          echo "Sağlık: $STATUS"
+          echo "Arıza durumu: $STATUS"
           if [ "$STATUS" != "TAMAM" ]; then
-            gh label create radar-hata --color d73a4a --description "Veri modülü kırıldı" --force || true
+            gh label create radar-hata --color d73a4a --description "Veri modülü kırıldı (sessiz kayıt)" --force || true
             OPEN=$(gh issue list --label radar-hata --state open --json number --jq 'length')
             if [ "$OPEN" = "0" ]; then
-              gh issue create --label radar-hata --assignee OrhanBoyali \
-                --title "⚠️ Radar veri hatası — $(date -u +%F)" \
-                --body "$(printf '@OrhanBoyali otomatik tespit. Hatalı modüller:\n\n%s\n\nYedek (Yahoo) devrede olabilir. Düzeltince bu issue'"'"'yu kapat.' "$BODY")"
+              gh issue create --label radar-hata \
+                --title "Radar veri arızası (sessiz kayıt) — $(date -u +%F)" \
+                --body "$(printf 'Otomatik tespit. Hatalı modüller:\n\n%s\n\nYedek kaynaklar devrede olabilir. Claude gündemde bakar; düzelince kapatılabilir.' "$BODY")"
             fi
           fi
+
+      # 15 Ara (kullanıcı kararı A): yalnız anlaşılmış alım-satım kapıları telefona gider. Kayıt kullanıcıya ATANIR
+      # ve adı ANILIR → GitHub Mobile anlık bildirimi ("Assigned" / "Direct mentions"). Metinlerde tutar/adet yok.
+      - name: Alım-satım anı varsa telefona bildir
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f output/radar.json ] || exit 0
+          python -c "
+          import json
+          import os
+          d=json.load(open('output/radar.json')).get('bildirim') or {}
+          # yalnız BU çalışmanın ürettiği bildirimler (betik çökerse depodaki eski radar.json yeniden gönderilmesin)
+          b=(d.get('yeni') or []) if str(d.get('calisma')) == os.environ.get('GITHUB_RUN_ID') else []
+          json.dump(b, open('bildirim_yeni.json','w'), ensure_ascii=False)
+          print(len(b), 'yeni bildirim')"
+          N=$(python -c "import json; print(len(json.load(open('bildirim_yeni.json'))))")
+          [ "$N" = "0" ] && exit 0
+          gh label create alim-satim --color 0e8a16 --description "Alım-satım anı (telefona bildirim)" --force || true
+          for i in $(seq 0 $((N - 1))); do
+            BASLIK=$(python -c "import json; print(json.load(open('bildirim_yeni.json'))[$i]['baslik'])")
+            METIN=$(python -c "import json; print(json.load(open('bildirim_yeni.json'))[$i]['metin'])")
+            gh issue create --label alim-satim --assignee OrhanBoyali \
+              --title "🔔 $BASLIK" \
+              --body "$(printf '@OrhanBoyali %s\n\nClaude'"'"'a **gündem** yaz; seçenekleri birlikte değerlendirelim.' "$METIN")" || echo "::warning::bildirim açılamadı: $BASLIK"
+          done
