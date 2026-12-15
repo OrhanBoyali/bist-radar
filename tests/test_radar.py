@@ -305,6 +305,37 @@ _o = {"a": {"kod": "A", "son": 1.0, "tarih": "2026-12-04"}, "b": {"kod": "B", "s
 _m, _k = br.evds_birlestir(_y, _o)
 o["evds_birlestir"] = [_m["a"].get("son"), _m["a"].get("onceki_veri"), _m["a"].get("son_deneme_hata"), _m["b"].get("son"),
                        "hata" in _m["c"], _k, br.evds_birlestir(_y, None)[1], br.evds_birlestir(_y, _m)[0]["a"].get("tarih")]
+# 15 Ara: alım-satım bildirimi (telefona) — sınıflama, kapılar, bir kez bildirme
+o["as_mi"] = [br.alim_satim_mi("firsat_doviz", "UYARI: x"), br.alim_satim_mi("ozel_tahvil_BGP", "UYARI: x"),
+              br.alim_satim_mi("borsa_plani_azalt1", "UYARI: BORSA PLANI — x"), br.alim_satim_mi("pozisyon_YOT", "UYARI: POZİSYON KURALI — x"),
+              br.alim_satim_mi("pozisyon_YOT", "UYARI: pozisyon takibi hesaplanamadı"), br.alim_satim_mi("evds_tufe", "HATA: x")]
+_kapi = {**br.BILDIRIM_VARSAYILAN, "gram_altin_alt": 5650,
+         "hatirlatmalar": [{"tarih": (br.NOW - br.timedelta(days=1)).strftime("%Y-%m-%d"), "metin": "vade"},
+                           {"tarih": (br.NOW - br.timedelta(days=10)).strftime("%Y-%m-%d"), "metin": "eski"}]}
+_sig = lambda a, yon="DEĞERLENDİR", **k: {"anahtar": a, "yon": yon, "sinyal": a, "oneri": "o", **k}
+_R = {"gram_altin_canli": {"canli": 5600.0}, "tetikler": {"nasdaq_zirveden_pct": -21.0, "firsat_radari": {"varliklar": {
+        "doviz": {"sinyaller": [_sig("doviz_gecis", "AL/ARTIR")]},
+        "yurtdisi": {"sinyaller": [_sig("yurtdisi_hisse")]},
+        "altin": {"sinyaller": [_sig("altin_basamak_1", "AL/ARTIR")]},
+        "para_piyasasi": {"sinyaller": [_sig("rotasyon_YLB", kosullar={"adaylar": [{"kod": "PRD"}]}),
+                                        _sig("rotasyon_ZBJ", kosullar={"adaylar": [{"kod": "KUC"}]})]}}}},
+      "rakip_tarama": {"para_piyasasi": {"siralama": [
+        {"kod": "PRD", "g": [["a", 0.5e9], ["b", 1.1e9], ["c", 1.2e9], ["d", 1.3e9], ["e", 1.4e9]]},
+        {"kod": "KUC", "g": [["b", 1.1e9], ["c", 0.9e9], ["d", 1.3e9], ["e", 1.4e9]]}]}}}
+_S = {"borsa_plani_azalt1": "UYARI: BORSA PLANI — günlük kapanış 12250 ≥ 12200 → sat", "borsa_plani_koruma": "OK",
+      "ozel_tahvil_BGP": "UYARI: BGP payı %9.8", "ozel_tahvil_ZBJ": "NOT: ZBJ işaretli",
+      "pozisyon_YOT": "UYARI: pozisyon takibi hesaplanamadı (x)", "evds_tufe": "HATA: x"}
+o["kapilar"] = sorted("hatirlatma_dun" if k == "hatirlatma_" + _kapi["hatirlatmalar"][0]["tarih"] else k
+                     for k in br.bildirim_kapilari(_R, _S, _kapi))
+_kapi2 = {**_kapi, "gram_altin_alt": None, "nasdaq_zirveden_alt": -25.0, "hatirlatmalar": []}
+_R["tetikler"]["firsat_radari"]["varliklar"]["yurtdisi"]["sinyaller"] = [_sig("yurtdisi_hisse", "AL/ARTIR")]
+o["kapilar2"] = sorted(br.bildirim_kapilari(_R, {}, _kapi2))
+_y1, _d1 = br.bildirim_sec({"a": 1, "b": 1}, {}, "2026-12-15 10:17")
+_y2, _d2 = br.bildirim_sec({"a": 1, "b": 1}, _d1, "2026-12-15 11:17")
+_y3, _d3 = br.bildirim_sec({"a": 1}, _d2, "2026-12-16 10:17")            # b kapandı
+_y4, _d4 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-17 10:17")    # b 2 gün sonra açıldı → yok
+_y5, _d5 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-18 10:17")    # b 3 gün sonra açıldı → yeniden
+o["bildirim_sec"] = [_y1, _y2, _y3, _y4, _y5, _d2["a"]["bildirildi"], _d3["a"]["son_acik"]]
 # 14 Ara: kaynak karnesi "1 gündür başarı yok" hafta sonunu saymaz
 from datetime import datetime as _dt
 o["hafta_ici"] = [round(br.hafta_ici_saniye(_dt(2026, 12, 11, 18, 52), _dt(2026, 12, 14, 8, 17)) / 3600, 2),
@@ -634,6 +665,11 @@ def main():
     d_tl_tasi = calistir(tohum=_tl_tohum(_gun1), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_tasi_dosya = _tl_dosya()
     d_tl_eski = calistir(tohum=_tl_tohum(_gun20), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_eski_dosya = _tl_dosya()
     _tls = lambda x: ((((x.get("tetikler") or {}).get("firsat_radari") or {}).get("ortak") or {}).get("tl_stres") or {})
+    # 15 Ara: telefona alım-satım bildirimi — bir kez; deneme bildirimi; çalışma kimliği
+    _bk = {"ayarlar.json": _aj({"bildirim_kapilari": {"gram_altin_alt": 100000}})}
+    d_bildirim = calistir(kok=_bk, ek_env={"RADAR_BILDIRIM_TEST": "true", "GITHUB_RUN_ID": "7"})
+    _bd = json.load(open(os.path.join(EVREN["son"], "output", "bildirim_durum.json"), encoding="utf-8"))
+    d_bildirim2 = calistir(tohum={"bildirim_durum.json": _bd}, kok=_bk)
     d_kaba = calistir(kok={"ayarlar.json": _poz()}, ek_env={"EVDS_API_KEY": "", "RADAR_MOCK_TV_HATA": "1"})   # verim geçmişi yok → kaba tahmin
     # 9 Eki: EVDS'de gösterge seri yok (canlıdaki gerçek durum) → bilgi notu, Issue yok, aday listesi dosyada, haftada bir yeniden arama
     d_vyok = calistir(kok={"ayarlar.json": _poz()}, ek_env={"RADAR_MOCK_EVDS_VERIM_YOK": "1", "RADAR_MOCK_TV_HATA": "1"})
@@ -1149,6 +1185,19 @@ def main():
          and "ozel_tahvil_onay" in str(d_onay_bozuk["saglik"]["tum_moduller"].get("ayarlar", ""))
          and ((((d_onay_bozuk.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("durum") == "HIZLI ARTIŞ",
                                                                     "Özel tahvil onayı: bozuk işaret ayarı yok sayılır, uyarı verir, normal kural çalışır"),
+        # --- 15 Ara alım-satım bildirimi / sessiz arıza ---
+        ({"altin_alt", "deneme"} <= {x["anahtar"] for x in (d_bildirim.get("bildirim") or {}).get("yeni", [])}
+         and (d_bildirim.get("bildirim") or {}).get("calisma") == "7" and "altin_alt" in _bd and "deneme" not in _bd,
+                                                                    "Bildirim: açık kapı ve deneme bildirimi üretilir, çalışma kimliği yazılır (deneme durum dosyasına girmez)"),
+        ("altin_alt" not in {x["anahtar"] for x in (d_bildirim2.get("bildirim") or {}).get("yeni", [])}
+         and "altin_alt" in (d_bildirim2.get("bildirim") or {}).get("acik", []),
+                                                                    "Bildirim: açık kalan kapı ikinci çalışmada yeniden bildirilmez"),
+        ("ozel_tahvil_ZBJ" in (d_osba_artis.get("bildirim") or {}).get("acik", [])
+         and "ozel_tahvil_ZBJ" not in d_osba_artis["saglik"].get("ariza_tetikleyen", [])
+         and "borsa_plani_azalt1" in (d_plan.get("bildirim") or {}).get("acik", [])
+         and "borsa_plani_azalt1" not in d_plan["saglik"].get("ariza_tetikleyen", [])
+         and "evds_brut_doviz_rezerv" in d_evds_koru["saglik"].get("ariza_tetikleyen", []),
+                                                                    "Bildirim: alım-satım olayları telefona, veri arızaları sessiz arıza kaydına ayrılır"),
         # --- 14 Ara EVDS kopukluğu (yanlış "TL stresi YOK") ---
         (((d_evds_koru.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {}).get("onceki_veri") is True
          and "hata" not in ((d_evds_koru.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {})
@@ -1355,6 +1404,15 @@ def main():
         (_vk.get("evds_birlestir") == [1.0, True, "alınamadı", 2.0, True, ["a"], [], "2026-12-04"],
                                                                     "EVDS birleştirme: alınamayan seri önceki iyi veriyle dolar, yeni veri ve iki kez kopukluk doğru işlenir"),
         (_vk.get("hafta_ici") == [13.42, 25.13, 133.42],             "Kaynak karnesi: 'bir gündür başarı yok' süresi hafta sonunu saymaz"),
+        (_vk.get("as_mi") == [True, True, True, True, False, False],
+                                                                    "Bildirim: alım-satım olayları arızadan ayrılır (pozisyon hesap hatası arıza kalır)"),
+        (_vk.get("kapilar") == ["altin_alt", "borsa_plani_azalt1", "firsat_doviz_gecis", "hatirlatma_dun",
+                                "ozel_tahvil_BGP", "rotasyon_YLB_PRD", "yurtdisi_nasdaq"],
+                                                                    "Bildirim kapıları: plan/özel tahvil UYARI, döviz geçişi, gram eşiği, Nasdaq −%20, 4 hafta ≥1 mlr aday, tarihli hatırlatma; 'değerlendir' ve altın basamağı gitmez"),
+        (_vk.get("kapilar2") == ["firsat_doviz_gecis", "firsat_yurtdisi_hisse", "rotasyon_YLB_PRD"],
+                                                                    "Bildirim kapıları: eşik dışı Nasdaq/gram ve geçmiş hatırlatma gitmez; yurt dışı AL/ARTIR gider"),
+        (_vk.get("bildirim_sec") == [["a", "b"], [], [], [], ["b"], "2026-12-15 10:17", "2026-12-16"],
+                                                                    "Bildirim: her kapı bir kez; kapanıp 3 gün sonra açılırsa yeniden, daha erken açılırsa sessiz"),
         (d_tcmb_yeni["tcmb"]["politika_faizi"]["oran"] == 34.5 and d_tcmb_yeni["tetikler"].get("politika_faizi") == 34.5
          and d_tcmb_yeni["ayarlar"]["politika_faizi"]["oran"] == 37.0
          and "politika_faizi_guncelle" not in d_tcmb_yeni["saglik"]["tum_moduller"],
