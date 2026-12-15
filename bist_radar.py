@@ -260,6 +260,13 @@ def ayarlari_yukle():
         "ozel_tahvil_onay": lambda v: isinstance(v, dict) and all(
             isinstance(k, str) and isinstance(x, dict) and num(x.get("seviye"), 0, 100)
             and isinstance(x.get("tarih"), str) and len(x["tarih"]) == 10 for k, x in v.items()),
+        # 15 Ara: telefona gidecek "alım-satım anı" kapıları (kullanıcı kararı A) — tutar/adet içermez
+        "bildirim_kapilari": lambda v: isinstance(v, dict)
+            and all(num(v[k], lo, hi) for k, lo, hi in (("gram_altin_alt", 100, 100000), ("nasdaq_zirveden_alt", -90, 0),
+                                                        ("rotasyon_min_buyukluk", 0, 1e13), ("rotasyon_hafta", 1, 26),
+                                                        ("tekrar_gun", 1, 60)) if k in v)
+            and all(isinstance(x, dict) and isinstance(x.get("tarih"), str) and len(x["tarih"]) == 10
+                    and isinstance(x.get("metin"), str) for x in (v.get("hatirlatmalar") or [])),
         # 30 Eki: piyasa takvimi (tatil / yarım gün, PPK tarihleri) ve USDT primi eşikleri
         "tatiller": lambda v: isinstance(v, list) and all(isinstance(x, dict) and isinstance(x.get("tarih"), str)
                                                           and len(x["tarih"]) == 10 and x.get("tur") in ("tam", "yarim") for x in v),
@@ -3564,6 +3571,108 @@ def borsa_refleks(plan, durum, kap, kap_t, hk, hk_t, bugun):
     d["sonraki_adim"] = sonraki
     return kurallar, d, notlar
 
+# ---- 15 Ara: ALIM-SATIM BİLDİRİMİ (telefona; kullanıcı kararı A + arızalar sessiz) ----
+# Yalnız kullanıcıyla anlaşılmış kapılar. Her kapı bir kez bildirilir; koşul kapanıp en az tekrar_gun gün sonra
+# yeniden açılırsa tekrar bildirilir. Metinler herkese açık issue'ya gider: tutar/adet YOK.
+BILDIRIM_FILE = "output/bildirim_durum.json"
+BILDIRIM_VARSAYILAN = {"nasdaq_zirveden_alt": -20.0, "rotasyon_min_buyukluk": 1e9, "rotasyon_hafta": 4, "tekrar_gun": 3}
+BILDIRIM_FIRSAT = ("doviz_gecis", "altin_zirve", "altin_stres_sonrasi", "mevduat_teklif")   # + tahvil_gir_/tahvil_cik_
+
+def alim_satim_mi(anahtar, deger):
+    """Sağlık listesindeki bir kayıt veri arızası değil de alım-satım olayı mı? (arıza kaydından ayrılır)"""
+    v = str(deger)
+    return (anahtar.startswith(("firsat_", "ozel_tahvil_"))
+            or (anahtar.startswith("borsa_plani_") and "BORSA PLANI" in v)
+            or (anahtar.startswith("pozisyon_") and "POZİSYON KURALI" in v))
+
+def bildirim_kapilari(R, saglik, kapi):
+    """Şu an açık olan alım-satım kapıları: {anahtar: (başlık, metin)}. Saf hesap (R, sağlık sözlüğü, ayarlar)."""
+    acik = {}
+    for k, v in saglik.items():
+        v = str(v)
+        if not v.startswith("UYARI"):
+            continue
+        if k.startswith("borsa_plani_") and "BORSA PLANI" in v:
+            acik[k] = ("Borsa planı: " + k[len("borsa_plani_"):], v[len("UYARI: "):])
+        elif k.startswith("pozisyon_") and "POZİSYON KURALI" in v:
+            acik[k] = (f"Pozisyon kuralı: {k[len('pozisyon_'):]}", v[len("UYARI: "):])
+        elif k.startswith("ozel_tahvil_"):
+            acik[k] = (f"{k[len('ozel_tahvil_'):]}: şirket borcu eşiği aşıldı", v[len("UYARI: "):])
+    V = (((R.get("tetikler") or {}).get("firsat_radari") or {}).get("varliklar") or {})
+    for sinif, x in V.items():
+        for s in (x or {}).get("sinyaller") or []:
+            a = s.get("anahtar") or ""
+            if a in BILDIRIM_FIRSAT or a.startswith(("tahvil_gir_", "tahvil_cik_")) \
+                    or (a == "yurtdisi_hisse" and s.get("yon") == "AL/ARTIR"):
+                acik[f"firsat_{a}"] = (f"{s.get('yon')}: {sinif}", f"{s.get('sinyal')} → {s.get('oneri')}")
+            if a.startswith("rotasyon_"):
+                aday = ((s.get("kosullar") or {}).get("adaylar") or [{}])[0]
+                kod = aday.get("kod")
+                sira = ((R.get("rakip_tarama") or {}).get("para_piyasasi") or {}).get("siralama") or []
+                g = next((y.get("g") or [] for y in sira if y.get("kod") == kod), [])
+                n, alt = int(kapi["rotasyon_hafta"]), float(kapi["rotasyon_min_buyukluk"])
+                son = [b for _, b in g[-n:]]
+                if kod and len(son) >= n and all((b or 0) >= alt for b in son):
+                    acik[f"rotasyon_{a[len('rotasyon_'):]}_{kod}"] = (
+                        f"Fon geçişi: {a[len('rotasyon_'):]} → {kod}",
+                        f"{s.get('sinyal')}; {kod} {n} haftadır {alt / 1e9:g} milyar TL'nin üstünde → geçişi değerlendir")
+    g_alt = kapi.get("gram_altin_alt")
+    gram = (R.get("gram_altin_canli") or {}).get("canli")
+    if g_alt and gram and gram <= g_alt:
+        acik["altin_alt"] = ("Altın: tamamlama seviyesi", f"Gram altın {gram:,.0f} TL ≤ {g_alt:,.0f} → altın payını tamamlamayı değerlendir")
+    nz = (R.get("tetikler") or {}).get("nasdaq_zirveden_pct")
+    if nz is not None and nz <= kapi["nasdaq_zirveden_alt"]:
+        acik["yurtdisi_nasdaq"] = ("Yurt dışı hisse: giriş tetiği", f"Nasdaq zirveden %{nz} (tetik %{kapi['nasdaq_zirveden_alt']}) → yurt dışı hisse fonu girişini değerlendir")
+    bugun = NOW.strftime("%Y-%m-%d")
+    for h in kapi.get("hatirlatmalar") or []:
+        try:
+            gun = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(h["tarih"], "%Y-%m-%d")).days
+        except Exception:
+            continue
+        if 0 <= gun <= 3:
+            acik[f"hatirlatma_{h['tarih']}"] = ("Hatırlatma", h["metin"])
+    return acik
+
+def bildirim_sec(acik, durum, simdi, tekrar_gun=3):
+    """Hangi açık kapı şimdi bildirilecek? Saf hesap. Dönüş: (yeni anahtarlar, güncel durum)."""
+    durum = {k: dict(v) for k, v in (durum or {}).items() if isinstance(v, dict)}
+    bugun = simdi[:10]
+    yeni = []
+    for k in sorted(acik):
+        d = durum.get(k)
+        bosluk = None
+        if d and d.get("son_acik"):
+            try:
+                bosluk = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(d["son_acik"], "%Y-%m-%d")).days
+            except Exception:
+                bosluk = None
+        if not d or bosluk is None or bosluk >= tekrar_gun:
+            yeni.append(k)
+            durum[k] = {"bildirildi": simdi, "son_acik": bugun}
+        else:
+            durum[k]["son_acik"] = bugun
+    return yeni, durum
+
+def alim_satim_bildirim(R):
+    kapi = {**BILDIRIM_VARSAYILAN, **(AYAR.get("bildirim_kapilari") or {})}
+    acik = bildirim_kapilari(R, HEALTH, kapi)
+    try:
+        d0 = json.load(open(BILDIRIM_FILE, encoding="utf-8")) if os.path.exists(BILDIRIM_FILE) else {}
+    except Exception:
+        d0 = {}
+    simdi = NOW.strftime("%Y-%m-%d %H:%M")
+    yeni, d1 = bildirim_sec(acik, d0, simdi, int(kapi["tekrar_gun"]))
+    if d1 != d0:
+        os.makedirs("output", exist_ok=True)
+        json.dump(d1, open(BILDIRIM_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    liste = [{"anahtar": k, "baslik": acik[k][0], "metin": acik[k][1]} for k in yeni]
+    if str(os.environ.get("RADAR_BILDIRIM_TEST", "")).lower() == "true":
+        liste.append({"anahtar": "deneme", "baslik": "Deneme bildirimi",
+                      "metin": "Telefon bildirimi denemesi. Bu bildirim geldiyse alım-satım uyarıları da gelecek. Bu kaydı kapatabilirsin."})
+    return {"yeni": liste, "acik": sorted(acik), "calisma": os.environ.get("GITHUB_RUN_ID"),
+            "kapilar": {k: v for k, v in kapi.items() if k != "hatirlatmalar"},
+            "hatirlatma_sayisi": len(kapi.get("hatirlatmalar") or [])}
+
 def borsa_plani_kontrol(R, T):
     """17 Eki (kullanıcı kararı B): borsa pozisyonu satış/koruma kuralları + panik dibi alarmı.
     Tetiklenen ve 'gerceklesti' işaretlenmemiş her kural UYARI üretir → bildirim (Issue) gelir."""
@@ -4196,6 +4305,7 @@ def main():
     R["tetikler"]["kalibrasyon"] = safe("kalibrasyon_hesap", lambda: kalibrasyon_ozet(R))    # 30 Eki
     R["tetikler"]["firsat_radari"] = safe("firsat_radari_hesap", lambda: firsat_radari(R))  # 31 Eki
     R["arsiv"] = safe("gunluk_arsiv", lambda: gunluk_arsiv(R))
+    R["bildirim"] = safe("bildirim_hesap", lambda: alim_satim_bildirim(R))     # 15 Ara: telefona alım-satım anı
 
     # ---- SAĞLIK ----
     R["fonoloji_cagri"] = dict(FONOLOJI_SAYAC)
@@ -4211,7 +4321,11 @@ def main():
     bp_bad = {k: v for k, v in bad.items()
               if not k.startswith(("yahoo_yedek", "yedek_")) and not str(v).startswith("NOT:")}
     R["calisma_suresi_dk"] = round(gecen_dk(), 1)
+    # 15 Ara: alım-satım olayları (fırsat, borsa planı, pozisyon, özel tahvil) arıza sayılmaz — onlar telefona
+    # ayrı bildirimle gider (R["bildirim"]); arıza kaydı sessiz açılır (atama/anma yok)
+    ariza = sorted(k for k, v in bp_bad.items() if not alim_satim_mi(k, v))
     R["saglik"] = {"ozet": "TAMAM" if not bp_bad else "SORUN VAR", "issue_tetikleyen": sorted(bp_bad),
+                   "ariza_ozet": "TAMAM" if not ariza else "SORUN VAR", "ariza_tetikleyen": ariza,
                    "sure_dk": round(gecen_dk(), 1), "en_yavas_moduller_sn": en_yavaslar(),
                    "hatali_moduller": bad, "tum_moduller": HEALTH,
                    "aciklama": "SORUN VAR ise bir veya daha fazla modül kırıldı; yedekler devrede olabilir. GitHub Issue açılır."}
