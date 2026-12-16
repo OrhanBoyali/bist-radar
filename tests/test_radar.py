@@ -1409,8 +1409,8 @@ def main():
         (_vk.get("kapilar") == ["altin_alt", "borsa_plani_azalt1", "firsat_doviz_gecis", "hatirlatma_dun",
                                 "ozel_tahvil_BGP", "rotasyon_YLB_PRD", "yurtdisi_nasdaq"],
                                                                     "Bildirim kapıları: plan/özel tahvil UYARI, döviz geçişi, gram eşiği, Nasdaq −%20, 4 hafta ≥1 mlr aday, tarihli hatırlatma; 'değerlendir' ve altın basamağı gitmez"),
-        (_vk.get("kapilar2") == ["firsat_doviz_gecis", "firsat_yurtdisi_hisse", "rotasyon_YLB_PRD"],
-                                                                    "Bildirim kapıları: eşik dışı Nasdaq/gram ve geçmiş hatırlatma gitmez; yurt dışı AL/ARTIR gider"),
+        (_vk.get("kapilar2") == ["firsat_doviz_gecis", "rotasyon_YLB_PRD"],
+                                                                    "Bildirim kapıları: eşik dışı Nasdaq/gram, geçmiş hatırlatma ve faiz vekilli yurt dışı AL/ARTIR gitmez"),
         (_vk.get("bildirim_sec") == [["a", "b"], [], [], [], ["b"], "2026-12-15 10:17", "2026-12-16"],
                                                                     "Bildirim: her kapı bir kez; kapanıp 3 gün sonra açılırsa yeniden, daha erken açılırsa sessiz"),
         (d_tcmb_yeni["tcmb"]["politika_faizi"]["oran"] == 34.5 and d_tcmb_yeni["tetikler"].get("politika_faizi") == 34.5
