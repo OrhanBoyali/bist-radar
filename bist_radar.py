@@ -3602,8 +3602,10 @@ def bildirim_kapilari(R, saglik, kapi):
     for sinif, x in V.items():
         for s in (x or {}).get("sinyaller") or []:
             a = s.get("anahtar") or ""
-            if a in BILDIRIM_FIRSAT or a.startswith(("tahvil_gir_", "tahvil_cik_")) \
-                    or (a == "yurtdisi_hisse" and s.get("yon") == "AL/ARTIR"):
+            # 16 Ara: radarın yurt dışı "AL/ARTIR"ı ABD 10 yıllık faizin 1 ayda %6 düşmesine dayanıyor (piyasa vekili);
+            # kullanıcının kapısı "Fed artırmayı bırakır / indirim işareti verir" — o yüzden telefona GİTMEZ.
+            # Yurt dışı için telefona yalnız Nasdaq tetiği (yurtdisi_nasdaq); Fed kararını Claude toplantı sonrası elle izler.
+            if a in BILDIRIM_FIRSAT or a.startswith(("tahvil_gir_", "tahvil_cik_")):
                 acik[f"firsat_{a}"] = (f"{s.get('yon')}: {sinif}", f"{s.get('sinyal')} → {s.get('oneri')}")
             if a.startswith("rotasyon_"):
                 aday = ((s.get("kosullar") or {}).get("adaylar") or [{}])[0]
