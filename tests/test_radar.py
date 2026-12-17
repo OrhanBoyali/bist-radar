@@ -78,7 +78,7 @@ def R(usdt="NORMAL", gz=-10.0, a10=-1.0, nz=-3.0, panik="YOK"):
                          "kuresel_akis": {"turkiye_vs_gelismekte": {"durum": "NORMAL"}, "kuresel_kredi": {"durum": "NORMAL"}}},
             "kuresel": {"abd_10y": {"aylik_degisim_pct": a10}, "usdtry_yahoo": {"aylik_degisim_pct": 1.0},
                         "nasdaq": {"zirveden_pct": nz}, "sp500": {"zirveden_pct": -2.0}},
-            "bist100": {"rsi14_tamamlanmis": 25.0},
+            "bist100": {"rsi14_tamamlanmis": 25.0}, "tcmb": {"aofm": {"oran": 37.0, "30g_once": 37.0}},
             "rakip_tarama": {"para_piyasasi": {"siralama": [{"kod": "IRY", "ozel_payi": 41.69}, {"kod": "ZZB", "ozel_payi": 2.0},
                                                             {"kod": "EIL", "ozel_payi": 3.41}]}},
             "tahvil_analiz": {"fonlar": {"YOT": {"kalibrasyon": {"uygulandi": True}, "senaryo": {"basabas_verim_degisimi_puan": -3.8,
@@ -336,6 +336,13 @@ _y3, _d3 = br.bildirim_sec({"a": 1}, _d2, "2026-12-16 10:17")            # b kap
 _y4, _d4 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-17 10:17")    # b 2 gün sonra açıldı → yok
 _y5, _d5 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-18 10:17")    # b 3 gün sonra açıldı → yeniden
 o["bildirim_sec"] = [_y1, _y2, _y3, _y4, _y5, _d2["a"]["bildirildi"], _d3["a"]["son_acik"]]
+# 17 Ara: AOFM yedeği ve eksik veride mevduat sinyali yok
+_iyi = {"oran": 39.0, "30g_once": 37.0, "tarih": "2026-12-16"}
+o["aofm_yedek"] = [br.aofm_yedek({"oran": 38.0, "tarih": "2026-12-17"}, _iyi, "2026-12-17")[1],
+                   br.aofm_yedek({"hata": "alınamadı"}, _iyi, "2026-12-17")[0].get("oran"),
+                   br.aofm_yedek({"hata": "alınamadı"}, _iyi, "2026-12-17")[1],
+                   br.aofm_yedek({"hata": "alınamadı"}, _iyi, "2026-12-30")[1],
+                   br.aofm_yedek(None, None, "2026-12-17")[1]]
 # 14 Ara: kaynak karnesi "1 gündür başarı yok" hafta sonunu saymaz
 from datetime import datetime as _dt
 o["hafta_ici"] = [round(br.hafta_ici_saniye(_dt(2026, 12, 11, 18, 52), _dt(2026, 12, 14, 8, 17)) / 3600, 2),
@@ -732,6 +739,10 @@ def main():
     # 6 Ara: mevduat sinyali beklenen fon getirisini de geçmeli — mock AOFM ~%37 → beklenen ~%36,3
     d_mev_yuksek = calistir(kok={"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 45.0, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)})
     d_mev_sinir = calistir(kok={"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 38.5, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)})
+    # 17 Ara: AOFM alınamadı → beklenen fon getirisi yok → mevduat sinyali ÇIKMAZ; önceki AOFM varsa o kullanılır
+    _mev45 = {"ayarlar.json": json.dumps({**_gercek_ayar, "mevduat_gercek_teklif": {"oran": 45.0, "tarih": "2026-12-06", "banka": "test"}}, ensure_ascii=False)}
+    d_mev_aofm_yok = calistir(kok=_mev45, ek_env={"RADAR_MOCK_EVDS_HATA": "1"})
+    d_mev_aofm_yedek = calistir(tohum={"radar.json": d_mev_yuksek}, kok=_mev45, ek_env={"RADAR_MOCK_EVDS_HATA": "1"})
     # 24 Eki (kullanıcı kararı A): koruma kuralına "panik haftası" istisnası
     _kor = _plan(koruma={"seviye": 12000})
     d_kor_ertele = calistir(kok={"ayarlar.json": _kor}, ek_env={"RADAR_MOCK_HAFTA_PANIK": "1"})
@@ -960,6 +971,13 @@ def main():
         (not any(x.get("anahtar") == "mevduat_teklif"
                  for x in (d_mev_sinir["tetikler"].get("firsat_radari") or {}).get("varliklar", {}).get("mevduat", {}).get("sinyaller", [])),
                                                                     "Sınırdaki teklif (%38,5) beklenen fon getirisini 3 puan geçmiyorsa mevduat sinyali çıkmaz"),
+        (not any(x.get("anahtar") == "mevduat_teklif" for x in (d_mev_aofm_yok["tetikler"].get("firsat_radari") or {}).get("varliklar", {}).get("mevduat", {}).get("sinyaller", []))
+         and str(d_mev_aofm_yok["saglik"]["tum_moduller"].get("mevduat_karsilastirma", "")).startswith("NOT:"),
+                                                                    "Fonlama faizi alınamazsa mevduat sinyali çıkmaz (eksik veri kuralı gevşetmez), not düşülür"),
+        (any(x.get("anahtar") == "mevduat_teklif" for x in (d_mev_aofm_yedek["tetikler"].get("firsat_radari") or {}).get("varliklar", {}).get("mevduat", {}).get("sinyaller", []))
+         and str(d_mev_aofm_yedek["saglik"]["tum_moduller"].get("aofm_onceki_veri", "")).startswith("NOT:")
+         and ((d_mev_aofm_yedek.get("tcmb") or {}).get("aofm") or {}).get("onceki_veri") is True,
+                                                                    "Fonlama faizi alınamazsa önceki çalışmanın değeri kullanılır, kıyas yapılır ve not düşülür"),
         (all("karar_olcusu" in v for v in d["tetikler"].get("reel_getiri", {}).values()) and d["tetikler"].get("tufe_3ay") is not None,
                                                                     "Radar 3 aylık TÜFE'yi ve her fon için hangi ölçüyle karar verdiğini yazar"),
         ((d["tetikler"].get("firsat_radari") or {}).get("ortak", {}).get("tl_stres", {}).get("sonrasi", {}).get("durum") in ("STRES", "YOK"),
@@ -1404,6 +1422,8 @@ def main():
         (_vk.get("evds_birlestir") == [1.0, True, "alınamadı", 2.0, True, ["a"], [], "2026-12-04"],
                                                                     "EVDS birleştirme: alınamayan seri önceki iyi veriyle dolar, yeni veri ve iki kez kopukluk doğru işlenir"),
         (_vk.get("hafta_ici") == [13.42, 25.13, 133.42],             "Kaynak karnesi: 'bir gündür başarı yok' süresi hafta sonunu saymaz"),
+        (_vk.get("aofm_yedek") == [False, 39.0, True, False, False],
+                                                                    "AOFM alınamazsa önceki değer (≤7 gün) kullanılır; daha eskisi kullanılmaz"),
         (_vk.get("as_mi") == [True, True, True, True, False, False],
                                                                     "Bildirim: alım-satım olayları arızadan ayrılır (pozisyon hesap hatası arıza kalır)"),
         (_vk.get("kapilar") == ["altin_alt", "borsa_plani_azalt1", "firsat_doviz_gecis", "hatirlatma_dun",
