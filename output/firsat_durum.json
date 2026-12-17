@@ -6,7 +6,7 @@
   "son": "2026-12-17"
  },
  "altin_basamak_1": {
-  "sinyal": "Gram altın zirveden %-19.72 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+  "sinyal": "Gram altın zirveden %-19.82 — 1. alım basamağı (≤%-18): hedef altın payı %20",
   "yon": "AL/ARTIR",
   "ilk": "2026-12-14",
   "son": "2026-12-17"
@@ -17,15 +17,14 @@
   "ilk": "2026-12-14",
   "son": "2026-12-17"
  },
- "yurtdisi_hisse": {
-  "sinyal": "ABD borsaları düzeltmede (Nasdaq zirveden %-15.04, S&P %-10.81)",
-  "yon": "DEĞERLENDİR",
-  "ilk": "2026-12-15",
-  "son": "2026-12-17"
- },
  "_kalkan": {
   "mevduat_teklif": {
    "sinyal": "TL mevduat (brüt %38.5) para piyasasını hem son 30 günde (brüt ~%34.55) hem beklenen getiride (~%None, fonlama faizine göre) en az 4.0 puan geçiyor",
+   "yon": "DEĞERLENDİR",
+   "kalkti": "2026-12-17"
+  },
+  "yurtdisi_hisse": {
+   "sinyal": "ABD borsaları düzeltmede (Nasdaq zirveden %-15.04, S&P %-10.81)",
    "yon": "DEĞERLENDİR",
    "kalkti": "2026-12-17"
   }
