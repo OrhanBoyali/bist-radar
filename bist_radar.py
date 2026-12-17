@@ -894,6 +894,21 @@ def politika_guncelle():
         HEALTH[anahtar] = (HEALTH[anahtar] + " | " if anahtar in HEALTH else f"{seviye}: ") + mesaj
     return {"secilen": dict(sec), "tcmb": oto, "manuel": dict(POLITIKA_MANUEL), "notlar": [m for _, m in notlar]}
 
+def aofm_yedek(yeni, onceki, bugun, azami_gun=7):
+    """17 Ara: AOFM bu turda alınamadıysa önceki iyi değer (veri tarihi en çok azami_gun eski). Saf hesap.
+    Dönüş: (kullanılacak sözlük, önceki mi)."""
+    if isinstance(yeni, dict) and yeni.get("oran") is not None:
+        return yeni, False
+    if isinstance(onceki, dict) and onceki.get("oran") is not None and onceki.get("tarih"):
+        try:
+            yas = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(onceki["tarih"], "%Y-%m-%d")).days
+        except Exception:
+            yas = None
+        if yas is not None and 0 <= yas <= azami_gun:
+            return {**{k: v for k, v in onceki.items() if k not in ("onceki_veri", "son_deneme_hata")},
+                    "onceki_veri": True, "son_deneme_hata": (yeni or {}).get("hata") if isinstance(yeni, dict) else None}, True
+    return yeni, False
+
 def tcmb_block():
     """Politika faizi: politika_guncelle() (TCMB tablosu, yoksa ayarlar.json) + EVDS AOFM."""
     out = {"politika_faizi": dict(POLITIKA_FAIZI)}
@@ -3368,7 +3383,11 @@ def firsat_radari(R):
     ao = (R.get("tcmb") or {}).get("aofm") or {}
     ppf_bek = beklenen_ppf(ao.get("oran"), ao.get("30g_once"), e["ppf_aofm_agirlik"], e["ppf_aofm_fark"])
     ppf_ref = max([x for x in (ppf, ppf_bek) if x is not None], default=None)
-    if mv is not None and ppf_ref is not None and olgun_mv and mv - ppf_ref >= e["mevduat_fark_yillik"]:
+    # 17 Ara: iki ölçü de ŞART — biri eksikse (13:17 AOFM alınamadı → beklenen yok) kural gevşemez, sinyal çıkmaz
+    if mv is not None and olgun_mv and (ppf is None or ppf_bek is None):
+        HEALTH["mevduat_karsilastirma"] = (f"NOT: mevduat–fon karşılaştırması eksik veri yüzünden yapılmadı "
+                                           f"(fon 30g: {ppf}, beklenen: {ppf_bek}) — sinyal bu turda değerlendirilmedi")
+    if mv is not None and ppf is not None and ppf_bek is not None and olgun_mv and mv - ppf_ref >= e["mevduat_fark_yillik"]:
         koy("mevduat", "mevduat_teklif", "DEĞERLENDİR",
             f"TL mevduat (brüt %{mv}) para piyasasını hem son 30 günde (brüt ~%{ppf}) hem beklenen getiride "
             f"(~%{ppf_bek}, fonlama faizine göre) en az {round(mv - ppf_ref, 1)} puan geçiyor",
@@ -3915,6 +3934,11 @@ def main():
         R["rakip_tarama"] = prev.get("rakip_tarama")
     if bp:
         R["tcmb"] = tcmb_block()
+        # 17 Ara: AOFM alınamazsa önceki çalışmanın değeri (≤7 gün) — yoksa mevduat/fon kıyası eksik kalır
+        R["tcmb"]["aofm"], _aofm_eski = aofm_yedek(R["tcmb"].get("aofm"), (prev.get("tcmb") or {}).get("aofm"),
+                                                   NOW.strftime("%Y-%m-%d"))
+        if _aofm_eski:
+            HEALTH["aofm_onceki_veri"] = f"NOT: fonlama faizi (AOFM) alınamadı → önceki değer kullanıldı (%{R['tcmb']['aofm'].get('oran')}, {R['tcmb']['aofm'].get('tarih')})"
         if os.environ.get("EVDS_API_KEY"):
             if gunluk_saat or not prev.get("evds_resmi"):
                 # 14 Ara: alınamayan seri önceki iyi verinin üstüne yazılmaz (14 Ara 08:17 bağlantı kopukluğu
