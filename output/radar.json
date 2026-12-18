@@ -22,72 +22,65 @@
   }
  },
  "surum": "v3",
- "uretim_zamani_tr": "2026-12-18 18:17:39",
+ "uretim_zamani_tr": "2026-12-18 18:52:48",
  "not": "Kişisel veri yok. BIST verisi ~15 dk gecikmeli. Günlük göstergeler tamamlanmış barlarla.",
  "politika_faizi_oto": {
   "secilen": {
    "oran": 36.0,
-   "karar_tarihi": "2026-12-10",
-   "sonraki_ppk": "2027-01-21",
-   "kaynak": "OTOMATİK (TCMB 1 hafta repo tablosu) + sabit tutma varsayımı"
+   "karar_tarihi": "2026-10-22",
+   "sonraki_ppk": "2026-12-10",
+   "kaynak": "MANUEL (ayarlar.json)"
   },
-  "tcmb": {
-   "oran": 36.0,
-   "yururluk": "2026-10-23",
-   "satir": 58,
-   "kaynak": "TCMB 1 hafta repo tablosu",
-   "onceki": {
-    "oran": 37.0,
-    "yururluk": "2026-01-23"
-   }
-  },
+  "tcmb": null,
   "manuel": {
    "oran": 36.0,
    "karar_tarihi": "2026-10-22",
    "sonraki_ppk": "2026-12-10"
   },
-  "notlar": []
+  "notlar": [
+   "2026-12-10 PPK geçti; TCMB faiz tablosu okunamadı → ayarlar.json politika_faizi güncellenmeli."
+  ]
  },
  "bist100": {
   "kaynak": "borsapy",
   "son_bar_tarihi": "2026-12-18",
   "son_bar_kismi_mi": false,
-  "son_fiyat": 10996.4,
-  "gunluk_degisim_pct": 0.96,
-  "rsi14_tamamlanmis": 48.3193,
+  "son_fiyat": 11009.96,
+  "gunluk_degisim_pct": 1.09,
+  "rsi14_tamamlanmis": 48.7174,
   "rsi14_anlik": null,
   "atr14": 229.4416,
   "52h_zirve_kapanis": 15133.54,
-  "zirveden_pct": -27.34,
-  "haftalik_degisim_pct": 2.05,
-  "aylik_degisim_pct": -3.54,
+  "zirveden_pct": -27.25,
+  "haftalik_degisim_pct": 2.17,
+  "aylik_degisim_pct": -3.42,
   "gun_ici_dusuk": 10878.95,
   "gun_ici_yuksek": 11037.1,
   "hareketli_ortalamalar": {
-   "sma5": 10876.102,
-   "ema5": 10888.0454,
-   "sma10": 10816.576,
-   "ema10": 10878.6629,
-   "sma20": 10880.784,
-   "ema20": 10961.749,
-   "sma50": 11280.9862,
-   "ema50": 11417.4508,
-   "sma100": 12468.5857,
-   "ema100": 12078.1337,
-   "sma200": 13182.9143,
-   "ema200": 12488.916
+   "sma5": 10878.814,
+   "ema5": 10892.5654,
+   "sma10": 10817.932,
+   "ema10": 10881.1283,
+   "sma20": 10881.462,
+   "ema20": 10963.0404,
+   "sma50": 11281.2574,
+   "ema50": 11417.9826,
+   "sma100": 12468.7213,
+   "ema100": 12078.4022,
+   "sma200": 13182.9821,
+   "ema200": 12489.0509
   },
   "haftalik_kapanis": {
    "son_tamamlanan_hafta": 10775.95,
-   "bu_hafta_son": 10996.4,
+   "bu_hafta_son": 11009.96,
    "son_biten_hafta": {
     "hafta_sonu": "2026-12-18",
     "son_islem_gunu": "2026-12-18",
-    "k": 10996.4,
+    "k": 11009.96,
     "onceki_k": 10775.95
    }
   },
-  "hacim_orani_20g": 1.1279,
+  "hacim_orani_20g": 1.1973,
   "son_5_kapanis": [
    {
     "t": "2026-12-14",
@@ -107,12 +100,12 @@
    },
    {
     "t": "2026-12-18",
-    "k": 10996.4
+    "k": 11009.96
    }
   ],
   "oynaklik_yillik_pct": {
-   "20g": 22.2,
-   "60g": 26.3
+   "20g": 22.3,
+   "60g": 26.4
   },
   "son_5_bar": [
    {
@@ -145,9 +138,9 @@
    },
    {
     "t": "2026-12-18",
-    "k": 10996.4,
-    "degisim_pct": 0.96,
-    "hacim_orani": 1.13,
+    "k": 11009.96,
+    "degisim_pct": 1.09,
+    "hacim_orani": 1.2,
     "kismi": false
    }
   ],
@@ -217,9 +210,9 @@
    },
    {
     "t": "2026-12-18",
-    "k": 10996.4,
-    "degisim_pct": 0.96,
-    "hacim_orani": 1.13,
+    "k": 11009.96,
+    "degisim_pct": 1.09,
+    "hacim_orani": 1.2,
     "kismi": false
    }
   ]
@@ -228,42 +221,42 @@
   "kaynak": "borsapy",
   "son_bar_tarihi": "2026-12-18",
   "son_bar_kismi_mi": false,
-  "son_fiyat": 13900.58,
-  "gunluk_degisim_pct": 1.38,
-  "rsi14_tamamlanmis": 50.6696,
+  "son_fiyat": 13918.55,
+  "gunluk_degisim_pct": 1.51,
+  "rsi14_tamamlanmis": 51.0601,
   "rsi14_anlik": null,
   "atr14": 304.5973,
   "52h_zirve_kapanis": 17272.28,
-  "zirveden_pct": -19.52,
-  "haftalik_degisim_pct": 2.28,
-  "aylik_degisim_pct": -2.79,
+  "zirveden_pct": -19.42,
+  "haftalik_degisim_pct": 2.41,
+  "aylik_degisim_pct": -2.67,
   "gun_ici_dusuk": 13690.28,
   "gun_ici_yuksek": 13943.34,
   "hareketli_ortalamalar": {
-   "sma5": 13699.754,
-   "ema5": 13723.883,
-   "sma10": 13623.08,
-   "ema10": 13699.5466,
-   "sma20": 13680.278,
-   "ema20": 13781.8067,
-   "sma50": 14117.4004,
-   "ema50": 14213.7273,
-   "sma100": 15109.4877,
-   "ema100": 14727.8249,
-   "sma200": 15507.4573,
-   "ema200": 14833.3839
+   "sma5": 13703.348,
+   "ema5": 13729.873,
+   "sma10": 13624.877,
+   "ema10": 13702.8139,
+   "sma20": 13681.1765,
+   "ema20": 13783.5182,
+   "sma50": 14117.7598,
+   "ema50": 14214.432,
+   "sma100": 15109.6674,
+   "ema100": 14728.1808,
+   "sma200": 15507.5471,
+   "ema200": 14833.5627
   },
   "haftalik_kapanis": {
    "son_tamamlanan_hafta": 13591.05,
-   "bu_hafta_son": 13900.58,
+   "bu_hafta_son": 13918.55,
    "son_biten_hafta": {
     "hafta_sonu": "2026-12-18",
     "son_islem_gunu": "2026-12-18",
-    "k": 13900.58,
+    "k": 13918.55,
     "onceki_k": 13591.05
    }
   },
-  "hacim_orani_20g": 1.2272,
+  "hacim_orani_20g": 1.2883,
   "son_5_kapanis": [
    {
     "t": "2026-12-14",
@@ -283,11 +276,11 @@
    },
    {
     "t": "2026-12-18",
-    "k": 13900.58
+    "k": 13918.55
    }
   ],
   "oynaklik_yillik_pct": {
-   "20g": 23.0,
+   "20g": 23.1,
    "60g": 26.9
   },
   "son_5_bar": [
@@ -321,9 +314,9 @@
    },
    {
     "t": "2026-12-18",
-    "k": 13900.58,
-    "degisim_pct": 1.38,
-    "hacim_orani": 1.23,
+    "k": 13918.55,
+    "degisim_pct": 1.51,
+    "hacim_orani": 1.29,
     "kismi": false
    }
   ],
@@ -393,9 +386,9 @@
    },
    {
     "t": "2026-12-18",
-    "k": 13900.58,
-    "degisim_pct": 1.38,
-    "hacim_orani": 1.23,
+    "k": 13918.55,
+    "degisim_pct": 1.51,
+    "hacim_orani": 1.29,
     "kismi": false
    }
   ]
@@ -405,15 +398,15 @@
    "kaynak": "borsapy",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 13961.22,
-   "gunluk_degisim_pct": 0.05,
-   "rsi14_tamamlanmis": 33.9738,
+   "son_fiyat": 13964.18,
+   "gunluk_degisim_pct": 0.07,
+   "rsi14_tamamlanmis": 34.0563,
    "rsi14_anlik": null,
    "atr14": 388.6438,
    "52h_zirve_kapanis": 20641.12,
-   "zirveden_pct": -32.36,
-   "haftalik_degisim_pct": -0.88,
-   "aylik_degisim_pct": -13.26,
+   "zirveden_pct": -32.35,
+   "haftalik_degisim_pct": -0.85,
+   "aylik_degisim_pct": -13.24,
    "gun_ici_dusuk": 13891.29,
    "gun_ici_yuksek": 14113.51
   },
@@ -421,47 +414,47 @@
    "kaynak": "borsapy",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 13051.16,
-   "gunluk_degisim_pct": 1.69,
-   "rsi14_tamamlanmis": 46.1946,
+   "son_fiyat": 13070.49,
+   "gunluk_degisim_pct": 1.84,
+   "rsi14_tamamlanmis": 46.5952,
    "rsi14_anlik": null,
-   "atr14": 296.7687,
+   "atr14": 297.6866,
    "52h_zirve_kapanis": 20399.9,
-   "zirveden_pct": -36.02,
-   "haftalik_degisim_pct": 2.74,
-   "aylik_degisim_pct": -3.51,
+   "zirveden_pct": -35.93,
+   "haftalik_degisim_pct": 2.89,
+   "aylik_degisim_pct": -3.36,
    "gun_ici_dusuk": 12820.05,
-   "gun_ici_yuksek": 13057.64
+   "gun_ici_yuksek": 13070.49
   },
   "XHOLD": {
    "kaynak": "borsapy",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 8663.99,
-   "gunluk_degisim_pct": 0.21,
-   "rsi14_tamamlanmis": 40.24,
+   "son_fiyat": 8642.61,
+   "gunluk_degisim_pct": -0.04,
+   "rsi14_tamamlanmis": 39.3463,
    "rsi14_anlik": null,
-   "atr14": 183.419,
+   "atr14": 183.6383,
    "52h_zirve_kapanis": 16025.99,
-   "zirveden_pct": -45.94,
-   "haftalik_degisim_pct": 1.74,
-   "aylik_degisim_pct": -6.13,
-   "gun_ici_dusuk": 8654.92,
+   "zirveden_pct": -46.07,
+   "haftalik_degisim_pct": 1.49,
+   "aylik_degisim_pct": -6.36,
+   "gun_ici_dusuk": 8642.61,
    "gun_ici_yuksek": 8720.19
   },
   "XUTEK": {
    "kaynak": "borsapy",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 36138.79,
-   "gunluk_degisim_pct": 1.62,
-   "rsi14_tamamlanmis": 54.7423,
+   "son_fiyat": 36212.78,
+   "gunluk_degisim_pct": 1.82,
+   "rsi14_tamamlanmis": 55.1443,
    "rsi14_anlik": null,
    "atr14": 1152.7869,
    "52h_zirve_kapanis": 54566.9,
-   "zirveden_pct": -33.77,
-   "haftalik_degisim_pct": 0.96,
-   "aylik_degisim_pct": 2.46,
+   "zirveden_pct": -33.64,
+   "haftalik_degisim_pct": 1.17,
+   "aylik_degisim_pct": 2.67,
    "gun_ici_dusuk": 35193.34,
    "gun_ici_yuksek": 36249.97
   },
@@ -469,42 +462,43 @@
    "kaynak": "borsapy",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 12091.25,
-   "gunluk_degisim_pct": 0.12,
-   "rsi14_tamamlanmis": 34.6797,
+   "son_fiyat": 12070.19,
+   "gunluk_degisim_pct": -0.05,
+   "rsi14_tamamlanmis": 33.986,
    "rsi14_anlik": null,
    "atr14": 252.4842,
    "52h_zirve_kapanis": 21288.18,
-   "zirveden_pct": -43.2,
-   "haftalik_degisim_pct": -0.13,
-   "aylik_degisim_pct": -9.15,
+   "zirveden_pct": -43.3,
+   "haftalik_degisim_pct": -0.31,
+   "aylik_degisim_pct": -9.31,
    "gun_ici_dusuk": 12063.18,
    "gun_ici_yuksek": 12162.46
   }
  },
- "agir_slot": "2026-12-18-sabah",
- "agir_calisma": false,
+ "agir_slot": "2026-12-18-aksam",
+ "agir_calisma": true,
  "agir_zorla": false,
  "genislik": {
   "kaynak": "TradingView tarama (XUTUM)",
   "hisse_sayisi": 574,
-  "yukselen": 248,
-  "dusen": 286,
-  "tabana_kilitli": 9,
-  "tavana_kilitli": 10,
-  "yukselen_orani_pct": 43.2,
-  "medyan_degisim_pct": 0.0
+  "yukselen": 236,
+  "dusen": 297,
+  "tabana_kilitli": 13,
+  "tavana_kilitli": 11,
+  "yukselen_orani_pct": 41.1,
+  "medyan_degisim_pct": -0.21
  },
  "genislik_bist30": {
   "kaynak": "TradingView tarama (XU030)",
   "hisse_sayisi": 30,
-  "yukselen": 21,
+  "yukselen": 23,
   "dusen": 7,
   "tabana_kilitli": 0,
   "tavana_kilitli": 0,
-  "yukselen_orani_pct": 70.0,
-  "medyan_degisim_pct": 0.59
+  "yukselen_orani_pct": 76.7,
+  "medyan_degisim_pct": 0.81
  },
+ "yabanci_kaynak": null,
  "yabanci": {
   "bugun_ort_yabanci_orani": 32.4503,
   "gecmis_gun_sayisi": 40,
@@ -524,360 +518,8 @@
    "FROTO": -0.43,
    "GARAN": -0.29
   },
-  "not_onbellek": "yabancı oranı günde 2 kez güncellenir"
+  "not_onbellek": "yabancı oranı bu turda alınamadı — önceki veri"
  },
- "fonlar": {
-  "YLB": {
-   "kaynak": "fonoloji",
-   "fiyat": 2.0388,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 0.1,
-   "getiri_30g_pct": 2.82,
-   "getiri_90g_pct": 9.02,
-   "getiri_1y_pct": 44.4051,
-   "akis": {
-    "buyukluk_son": 112329588761.87,
-    "buyukluk_30g_degisim_pct": -0.9,
-    "yatirimci_son": 375738,
-    "yatirimci_30g_degisim_pct": 1.31
-   },
-   "bilgi": {
-    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU",
-    "category": "Para Piyasası Şemsiye Fonu",
-    "risk_value": 1,
-    "buy_valor": 0,
-    "sell_valor": 0,
-    "fund_size": 112329588761.87,
-    "investor_count": 375738,
-    "trading_status": "TEFAS'ta İşlem Görmüyor",
-    "management_company": "Yapı Kredi Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "YLB",
-    "date": "2026-12-18",
-    "stock": 0,
-    "government_bond": 15.25,
-    "treasury_bill": 0,
-    "corporate_bond": 2.72,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 82.03,
-    "other": 0,
-    "fund": 0
-   }
-  },
-  "IJV": {
-   "kaynak": "fonoloji",
-   "fiyat": 6.3121,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 0.1,
-   "getiri_30g_pct": 3.05,
-   "getiri_90g_pct": 8.82,
-   "getiri_1y_pct": 45.0638,
-   "akis": {
-    "buyukluk_son": 2337602962.41,
-    "buyukluk_30g_degisim_pct": -7.99,
-    "yatirimci_son": 2071,
-    "yatirimci_30g_degisim_pct": -6.03
-   },
-   "bilgi": {
-    "name": "İSTANBUL PORTFÖY BİRİNCİ PARA PİYASASI (TL) FONU",
-    "category": "Para Piyasası Şemsiye Fonu",
-    "risk_value": 1,
-    "buy_valor": 0,
-    "sell_valor": 0,
-    "fund_size": 2337602962.41,
-    "investor_count": 2071,
-    "trading_status": "AKTİF",
-    "management_company": "İstanbul Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "IJV",
-    "date": "2026-12-17",
-    "stock": 0,
-    "government_bond": 10.08,
-    "treasury_bill": 0,
-    "corporate_bond": 16.01,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 73.91,
-    "other": 0,
-    "fund": 0
-   }
-  },
-  "ZBJ": {
-   "kaynak": "fonoloji",
-   "fiyat": 5.8186,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 0.1,
-   "getiri_30g_pct": 2.85,
-   "getiri_90g_pct": 9.24,
-   "getiri_1y_pct": 45.8369,
-   "akis": {
-    "buyukluk_son": 55631433771.93,
-    "buyukluk_30g_degisim_pct": -9.71,
-    "yatirimci_son": 38337,
-    "yatirimci_30g_degisim_pct": 3.35
-   },
-   "bilgi": {
-    "name": "ZİRAAT PORTFÖY BAŞAK PARA PİYASASI (TL) FONU",
-    "category": "Para Piyasası Şemsiye Fonu",
-    "risk_value": 1,
-    "buy_valor": 0,
-    "sell_valor": 0,
-    "fund_size": 55631433771.93,
-    "investor_count": 38337,
-    "trading_status": "AKTİF",
-    "management_company": "Ziraat Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "ZBJ",
-    "date": "2026-12-18",
-    "stock": 0,
-    "government_bond": 17.34,
-    "treasury_bill": 0,
-    "corporate_bond": 7.4,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 75.26,
-    "other": 0,
-    "fund": 0
-   }
-  },
-  "BGP": {
-   "kaynak": "fonoloji",
-   "fiyat": 7.3477,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 0.1,
-   "getiri_30g_pct": 2.93,
-   "getiri_90g_pct": 9.28,
-   "getiri_1y_pct": 45.4519,
-   "akis": {
-    "buyukluk_son": 69101695503.66,
-    "buyukluk_30g_degisim_pct": -7.36,
-    "yatirimci_son": 33134,
-    "yatirimci_30g_degisim_pct": 4.81
-   },
-   "bilgi": {
-    "name": "AK PORTFÖY ÜÇÜNCÜ PARA PİYASASI (TL) FONU",
-    "category": "Para Piyasası Şemsiye Fonu",
-    "risk_value": 1,
-    "buy_valor": 0,
-    "sell_valor": 0,
-    "fund_size": 69101695503.66,
-    "investor_count": 33134,
-    "trading_status": "AKTİF",
-    "management_company": "Ak Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "BGP",
-    "date": "2026-12-18",
-    "stock": 0,
-    "government_bond": 15.64,
-    "treasury_bill": 0,
-    "corporate_bond": 6.6,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 77.76,
-    "other": 0,
-    "fund": 0
-   }
-  },
-  "YOT": {
-   "kaynak": "fonoloji",
-   "fiyat": 43.3363,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 0.1,
-   "getiri_30g_pct": 0.79,
-   "getiri_90g_pct": 5.57,
-   "getiri_1y_pct": 29.2695,
-   "akis": {
-    "buyukluk_son": 1412446384.87,
-    "buyukluk_30g_degisim_pct": -14.55,
-    "yatirimci_son": 9392,
-    "yatirimci_30g_degisim_pct": -1.43
-   },
-   "bilgi": {
-    "name": "YAPI KREDİ PORTFÖY BORÇLANMA ARAÇLARI FONU",
-    "category": "Borçlanma Araçları Şemsiye Fonu",
-    "risk_value": 4,
-    "buy_valor": 1,
-    "sell_valor": 1,
-    "fund_size": 1412446384.87,
-    "investor_count": 9392,
-    "trading_status": "AKTİF",
-    "management_company": "Yapı Kredi Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "YOT",
-    "date": "2026-12-18",
-    "stock": 0,
-    "government_bond": 90.32,
-    "treasury_bill": 0,
-    "corporate_bond": 0.55,
-    "eurobond": 0.4,
-    "gold": 0,
-    "cash": 0.84,
-    "other": 0,
-    "fund": 7.89
-   }
-  },
-  "TIE": {
-   "kaynak": "fonoloji",
-   "fiyat": 0.6184,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 1.82,
-   "getiri_30g_pct": -5.65,
-   "getiri_90g_pct": -18.08,
-   "getiri_1y_pct": 10.0153,
-   "akis": {
-    "buyukluk_son": 1586198946.1,
-    "buyukluk_30g_degisim_pct": -7.61,
-    "yatirimci_son": 18280,
-    "yatirimci_30g_degisim_pct": -2.51
-   },
-   "bilgi": {
-    "name": "İŞ PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
-    "category": "Hisse Senedi Şemsiye Fonu",
-    "risk_value": 6,
-    "buy_valor": 1,
-    "sell_valor": 2,
-    "fund_size": 1586198946.1,
-    "investor_count": 18280,
-    "trading_status": "AKTİF",
-    "management_company": "İş Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "TIE",
-    "date": "2026-12-17",
-    "stock": 96.41,
-    "government_bond": 0,
-    "treasury_bill": 0,
-    "corporate_bond": 0,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 2.88,
-    "other": 0,
-    "fund": 0.71
-   }
-  },
-  "AKU": {
-   "kaynak": "fonoloji",
-   "fiyat": 0.8439,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 1.58,
-   "getiri_30g_pct": -3.64,
-   "getiri_90g_pct": -12.73,
-   "getiri_1y_pct": 18.8701,
-   "akis": {
-    "buyukluk_son": 2219862814.74,
-    "buyukluk_30g_degisim_pct": -2.67,
-    "yatirimci_son": 17526,
-    "yatirimci_30g_degisim_pct": -1.38
-   },
-   "bilgi": {
-    "name": "AK PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
-    "category": "Hisse Senedi Şemsiye Fonu",
-    "risk_value": 6,
-    "buy_valor": 1,
-    "sell_valor": 2,
-    "fund_size": 2219862814.74,
-    "investor_count": 17526,
-    "trading_status": "AKTİF",
-    "management_company": "Ak Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "AKU",
-    "date": "2026-12-18",
-    "stock": 87.15,
-    "government_bond": 0,
-    "treasury_bill": 0,
-    "corporate_bond": 0,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 9.62,
-    "other": 0,
-    "fund": 3.23
-   }
-  },
-  "DLY": {
-   "kaynak": "fonoloji",
-   "fiyat": 6.8026,
-   "fiyat_tarihi": "2026-12-18",
-   "gunluk_getiri_pct": 0.1,
-   "getiri_30g_pct": 2.76,
-   "getiri_90g_pct": 8.96,
-   "getiri_1y_pct": 44.3165,
-   "akis": {
-    "buyukluk_son": 62478633573.28,
-    "buyukluk_30g_degisim_pct": -11.85,
-    "yatirimci_son": 299528,
-    "yatirimci_30g_degisim_pct": -0.95
-   },
-   "bilgi": {
-    "name": "DENİZ PORTFÖY PARA PİYASASI (TL) FONU",
-    "category": "Para Piyasası Şemsiye Fonu",
-    "risk_value": 1,
-    "buy_valor": 0,
-    "sell_valor": 0,
-    "fund_size": 62478633573.28,
-    "investor_count": 299528,
-    "trading_status": "AKTİF",
-    "management_company": "Deniz Portföy Yönetimi A.Ş."
-   },
-   "portfoy": {
-    "code": "DLY",
-    "date": "2026-12-18",
-    "stock": 0,
-    "government_bond": 20.26,
-    "treasury_bill": 0.02,
-    "corporate_bond": 3.92,
-    "eurobond": 0,
-    "gold": 0,
-    "cash": 75.72,
-    "other": 0.08,
-    "fund": 0
-   }
-  }
- },
- "fonlar_zamani": "2026-12-18 08:17 (önbellek — TEFAS günde 1 fiyat)",
- "fon_akis": {
-  "referans_tarih": "2026-11-18",
-  "gun": 30,
-  "YLB": {
-   "buyukluk_degisim_pct": -0.9,
-   "yatirimci_degisim_pct": 1.31
-  },
-  "IJV": {
-   "buyukluk_degisim_pct": -7.99,
-   "yatirimci_degisim_pct": -6.03
-  },
-  "ZBJ": {
-   "buyukluk_degisim_pct": -9.71,
-   "yatirimci_degisim_pct": 3.35
-  },
-  "BGP": {
-   "buyukluk_degisim_pct": -7.36,
-   "yatirimci_degisim_pct": 4.81
-  },
-  "YOT": {
-   "buyukluk_degisim_pct": -14.55,
-   "yatirimci_degisim_pct": -1.43
-  },
-  "TIE": {
-   "buyukluk_degisim_pct": -7.61,
-   "yatirimci_degisim_pct": -2.51
-  },
-  "AKU": {
-   "buyukluk_degisim_pct": -2.67,
-   "yatirimci_degisim_pct": -1.38
-  },
-  "DLY": {
-   "buyukluk_degisim_pct": -11.85,
-   "yatirimci_degisim_pct": -0.95
-  }
- },
- "pozisyon_takip": {},
  "fonlar_borsapy": {
   "YLB": {
    "fiyat": 2.0388,
@@ -1008,7 +650,7 @@
     "category": "Borçlanma Araçları Fonu",
     "risk_value": 4,
     "daily_return": 0.1019,
-    "category_rank": 53,
+    "category_rank": 55,
     "buy_valor": 1,
     "sell_valor": 1
    },
@@ -1036,7 +678,7 @@
     "category": "Hisse Senedi Fonu",
     "risk_value": 6,
     "daily_return": 1.8156,
-    "category_rank": 47,
+    "category_rank": 53,
     "buy_valor": 1,
     "sell_valor": 2
    },
@@ -1064,7 +706,7 @@
     "category": "Hisse Senedi Fonu",
     "risk_value": 6,
     "daily_return": 1.5817,
-    "category_rank": 20,
+    "category_rank": 23,
     "buy_valor": 1,
     "sell_valor": 2
    },
@@ -1171,7 +813,7 @@
    },
    "portfoy": {
     "code": "IJV",
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "stock": 0,
     "government_bond": 10.08,
     "treasury_bill": 0,
@@ -1327,16 +969,330 @@
    },
    "portfoy": {
     "code": "TIE",
-    "date": "2026-12-17",
-    "stock": 96.41,
+    "date": "2026-12-18",
+    "stock": 96.51,
     "government_bond": 0,
     "treasury_bill": 0,
     "corporate_bond": 0,
     "eurobond": 0,
     "gold": 0,
-    "cash": 2.88,
+    "cash": 2.79,
     "other": 0,
-    "fund": 0.71
+    "fund": 0.7
+   }
+  },
+  "AKU": {
+   "kaynak": "fonoloji",
+   "fiyat": 0.8439,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 1.58,
+   "getiri_30g_pct": -3.64,
+   "getiri_90g_pct": -12.73,
+   "getiri_1y_pct": 18.8701,
+   "akis": {
+    "buyukluk_son": 2219862814.74,
+    "buyukluk_30g_degisim_pct": -2.67,
+    "yatirimci_son": 17526,
+    "yatirimci_30g_degisim_pct": -1.38
+   },
+   "bilgi": {
+    "name": "AK PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
+    "category": "Hisse Senedi Şemsiye Fonu",
+    "risk_value": 6,
+    "buy_valor": 1,
+    "sell_valor": 2,
+    "fund_size": 2219862814.74,
+    "investor_count": 17526,
+    "trading_status": "AKTİF",
+    "management_company": "Ak Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "AKU",
+    "date": "2026-12-18",
+    "stock": 87.15,
+    "government_bond": 0,
+    "treasury_bill": 0,
+    "corporate_bond": 0,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 9.62,
+    "other": 0,
+    "fund": 3.23
+   }
+  },
+  "DLY": {
+   "kaynak": "fonoloji",
+   "fiyat": 6.8026,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 0.1,
+   "getiri_30g_pct": 2.76,
+   "getiri_90g_pct": 8.96,
+   "getiri_1y_pct": 44.3165,
+   "akis": {
+    "buyukluk_son": 62478633573.28,
+    "buyukluk_30g_degisim_pct": -11.85,
+    "yatirimci_son": 299528,
+    "yatirimci_30g_degisim_pct": -0.95
+   },
+   "bilgi": {
+    "name": "DENİZ PORTFÖY PARA PİYASASI (TL) FONU",
+    "category": "Para Piyasası Şemsiye Fonu",
+    "risk_value": 1,
+    "buy_valor": 0,
+    "sell_valor": 0,
+    "fund_size": 62478633573.28,
+    "investor_count": 299528,
+    "trading_status": "AKTİF",
+    "management_company": "Deniz Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "DLY",
+    "date": "2026-12-18",
+    "stock": 0,
+    "government_bond": 20.26,
+    "treasury_bill": 0.02,
+    "corporate_bond": 3.92,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 75.72,
+    "other": 0.08,
+    "fund": 0
+   }
+  }
+ },
+ "fonlar": {
+  "YLB": {
+   "kaynak": "fonoloji",
+   "fiyat": 2.0388,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 0.1,
+   "getiri_30g_pct": 2.82,
+   "getiri_90g_pct": 9.02,
+   "getiri_1y_pct": 44.4051,
+   "akis": {
+    "buyukluk_son": 112329588761.87,
+    "buyukluk_30g_degisim_pct": -0.9,
+    "yatirimci_son": 375738,
+    "yatirimci_30g_degisim_pct": 1.31
+   },
+   "bilgi": {
+    "name": "YAPI KREDİ PORTFÖY PARA PİYASASI FONU",
+    "category": "Para Piyasası Şemsiye Fonu",
+    "risk_value": 1,
+    "buy_valor": 0,
+    "sell_valor": 0,
+    "fund_size": 112329588761.87,
+    "investor_count": 375738,
+    "trading_status": "TEFAS'ta İşlem Görmüyor",
+    "management_company": "Yapı Kredi Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "YLB",
+    "date": "2026-12-18",
+    "stock": 0,
+    "government_bond": 15.25,
+    "treasury_bill": 0,
+    "corporate_bond": 2.72,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 82.03,
+    "other": 0,
+    "fund": 0
+   }
+  },
+  "IJV": {
+   "kaynak": "fonoloji",
+   "fiyat": 6.3121,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 0.1,
+   "getiri_30g_pct": 3.05,
+   "getiri_90g_pct": 8.82,
+   "getiri_1y_pct": 45.0638,
+   "akis": {
+    "buyukluk_son": 2337602962.41,
+    "buyukluk_30g_degisim_pct": -7.99,
+    "yatirimci_son": 2071,
+    "yatirimci_30g_degisim_pct": -6.03
+   },
+   "bilgi": {
+    "name": "İSTANBUL PORTFÖY BİRİNCİ PARA PİYASASI (TL) FONU",
+    "category": "Para Piyasası Şemsiye Fonu",
+    "risk_value": 1,
+    "buy_valor": 0,
+    "sell_valor": 0,
+    "fund_size": 2337602962.41,
+    "investor_count": 2071,
+    "trading_status": "AKTİF",
+    "management_company": "İstanbul Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "IJV",
+    "date": "2026-12-18",
+    "stock": 0,
+    "government_bond": 10.08,
+    "treasury_bill": 0,
+    "corporate_bond": 16.01,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 73.91,
+    "other": 0,
+    "fund": 0
+   }
+  },
+  "ZBJ": {
+   "kaynak": "fonoloji",
+   "fiyat": 5.8186,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 0.1,
+   "getiri_30g_pct": 2.85,
+   "getiri_90g_pct": 9.24,
+   "getiri_1y_pct": 45.8369,
+   "akis": {
+    "buyukluk_son": 55631433771.93,
+    "buyukluk_30g_degisim_pct": -9.71,
+    "yatirimci_son": 38337,
+    "yatirimci_30g_degisim_pct": 3.35
+   },
+   "bilgi": {
+    "name": "ZİRAAT PORTFÖY BAŞAK PARA PİYASASI (TL) FONU",
+    "category": "Para Piyasası Şemsiye Fonu",
+    "risk_value": 1,
+    "buy_valor": 0,
+    "sell_valor": 0,
+    "fund_size": 55631433771.93,
+    "investor_count": 38337,
+    "trading_status": "AKTİF",
+    "management_company": "Ziraat Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "ZBJ",
+    "date": "2026-12-18",
+    "stock": 0,
+    "government_bond": 17.34,
+    "treasury_bill": 0,
+    "corporate_bond": 7.4,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 75.26,
+    "other": 0,
+    "fund": 0
+   }
+  },
+  "BGP": {
+   "kaynak": "fonoloji",
+   "fiyat": 7.3477,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 0.1,
+   "getiri_30g_pct": 2.93,
+   "getiri_90g_pct": 9.28,
+   "getiri_1y_pct": 45.4519,
+   "akis": {
+    "buyukluk_son": 69101695503.66,
+    "buyukluk_30g_degisim_pct": -7.36,
+    "yatirimci_son": 33134,
+    "yatirimci_30g_degisim_pct": 4.81
+   },
+   "bilgi": {
+    "name": "AK PORTFÖY ÜÇÜNCÜ PARA PİYASASI (TL) FONU",
+    "category": "Para Piyasası Şemsiye Fonu",
+    "risk_value": 1,
+    "buy_valor": 0,
+    "sell_valor": 0,
+    "fund_size": 69101695503.66,
+    "investor_count": 33134,
+    "trading_status": "AKTİF",
+    "management_company": "Ak Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "BGP",
+    "date": "2026-12-18",
+    "stock": 0,
+    "government_bond": 15.64,
+    "treasury_bill": 0,
+    "corporate_bond": 6.6,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 77.76,
+    "other": 0,
+    "fund": 0
+   }
+  },
+  "YOT": {
+   "kaynak": "fonoloji",
+   "fiyat": 43.3363,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 0.1,
+   "getiri_30g_pct": 0.79,
+   "getiri_90g_pct": 5.57,
+   "getiri_1y_pct": 29.2695,
+   "akis": {
+    "buyukluk_son": 1412446384.87,
+    "buyukluk_30g_degisim_pct": -14.55,
+    "yatirimci_son": 9392,
+    "yatirimci_30g_degisim_pct": -1.43
+   },
+   "bilgi": {
+    "name": "YAPI KREDİ PORTFÖY BORÇLANMA ARAÇLARI FONU",
+    "category": "Borçlanma Araçları Şemsiye Fonu",
+    "risk_value": 4,
+    "buy_valor": 1,
+    "sell_valor": 1,
+    "fund_size": 1412446384.87,
+    "investor_count": 9392,
+    "trading_status": "AKTİF",
+    "management_company": "Yapı Kredi Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "YOT",
+    "date": "2026-12-18",
+    "stock": 0,
+    "government_bond": 90.32,
+    "treasury_bill": 0,
+    "corporate_bond": 0.55,
+    "eurobond": 0.4,
+    "gold": 0,
+    "cash": 0.84,
+    "other": 0,
+    "fund": 7.89
+   }
+  },
+  "TIE": {
+   "kaynak": "fonoloji",
+   "fiyat": 0.6184,
+   "fiyat_tarihi": "2026-12-18",
+   "gunluk_getiri_pct": 1.82,
+   "getiri_30g_pct": -5.65,
+   "getiri_90g_pct": -18.08,
+   "getiri_1y_pct": 10.0153,
+   "akis": {
+    "buyukluk_son": 1586198946.1,
+    "buyukluk_30g_degisim_pct": -7.61,
+    "yatirimci_son": 18280,
+    "yatirimci_30g_degisim_pct": -2.51
+   },
+   "bilgi": {
+    "name": "İŞ PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
+    "category": "Hisse Senedi Şemsiye Fonu",
+    "risk_value": 6,
+    "buy_valor": 1,
+    "sell_valor": 2,
+    "fund_size": 1586198946.1,
+    "investor_count": 18280,
+    "trading_status": "AKTİF",
+    "management_company": "İş Portföy Yönetimi A.Ş."
+   },
+   "portfoy": {
+    "code": "TIE",
+    "date": "2026-12-18",
+    "stock": 96.51,
+    "government_bond": 0,
+    "treasury_bill": 0,
+    "corporate_bond": 0,
+    "eurobond": 0,
+    "gold": 0,
+    "cash": 2.79,
+    "other": 0,
+    "fund": 0.7
    }
   },
   "AKU": {
@@ -1486,32 +1442,99 @@
    "fark_pct": 0.0
   }
  },
+ "fonlar_zamani": "2026-12-18 18:52",
+ "fon_akis": {
+  "referans_tarih": "2026-11-18",
+  "gun": 30,
+  "YLB": {
+   "buyukluk_degisim_pct": -0.9,
+   "yatirimci_degisim_pct": 1.31
+  },
+  "IJV": {
+   "buyukluk_degisim_pct": -7.99,
+   "yatirimci_degisim_pct": -6.03
+  },
+  "ZBJ": {
+   "buyukluk_degisim_pct": -9.71,
+   "yatirimci_degisim_pct": 3.35
+  },
+  "BGP": {
+   "buyukluk_degisim_pct": -7.36,
+   "yatirimci_degisim_pct": 4.81
+  },
+  "YOT": {
+   "buyukluk_degisim_pct": -14.55,
+   "yatirimci_degisim_pct": -1.43
+  },
+  "TIE": {
+   "buyukluk_degisim_pct": -7.61,
+   "yatirimci_degisim_pct": -2.51
+  },
+  "AKU": {
+   "buyukluk_degisim_pct": -2.67,
+   "yatirimci_degisim_pct": -1.38
+  },
+  "DLY": {
+   "buyukluk_degisim_pct": -11.85,
+   "yatirimci_degisim_pct": -0.95
+  }
+ },
+ "fon_tutarlilik": {
+  "YLB": {
+   "fiyat_yasi_is_gunu": -1
+  },
+  "IJV": {
+   "fiyat_yasi_is_gunu": -1
+  },
+  "ZBJ": {
+   "fiyat_yasi_is_gunu": -1
+  },
+  "BGP": {
+   "fiyat_yasi_is_gunu": -1
+  },
+  "YOT": {
+   "fiyat_yasi_is_gunu": -1
+  },
+  "TIE": {
+   "fiyat_yasi_is_gunu": -1,
+   "endeks_gun": 1.88,
+   "fon_eksi_endeks": -0.06
+  },
+  "AKU": {
+   "fiyat_yasi_is_gunu": -1,
+   "endeks_gun": 1.88,
+   "fon_eksi_endeks": -0.3
+  },
+  "DLY": {
+   "fiyat_yasi_is_gunu": -1
+  }
+ },
  "rakip_tarama": {
-  "evren": 2132,
-  "zaman": "2026-12-18 08:17",
+  "evren": 2131,
+  "zaman": "2026-12-18 18:52",
   "kunye_durumu": {
    "yenilenen": 150,
    "hata": 0,
-   "kapsam": 1777,
-   "evren": 1857,
+   "kapsam": 1776,
+   "evren": 1856,
    "hiz_siniri_durdurdu": false
   },
   "para_piyasasi": {
    "surum": 7,
    "fon_sayisi": 113,
    "temiz_havuz": 99,
-   "medyan_1m": 2.9023,
+   "medyan_1m": 2.9056,
    "medyan_1y": 44.5784,
    "elenen_tasfiye": [
-    "HYV",
-    "HPH",
     "PRY",
     "TP2",
     "TLV",
     "PPT",
     "PAB",
+    "HPH",
     "BPZ",
     "AC4",
+    "HYV",
     "HPP",
     "PKM",
     "PNU"
@@ -6390,6 +6413,78 @@
     },
     {
      "sira": 68,
+     "kod": "KLU",
+     "ad": "KUVEYT TÜRK PORTFÖY PARA PİYASASI KATILIM (TL) FONU",
+     "1a": 2.8876,
+     "3a": 9.0019,
+     "1y": 43.6617,
+     "bizim": false,
+     "kamu_payi": 9.86,
+     "ozel_payi": 0.21,
+     "hisse_payi": 0.0,
+     "nakit_repo_payi": 89.93,
+     "eurobond_payi": 0.0,
+     "altin_payi": 0.0,
+     "fon_payi": 0.0,
+     "buyukluk": 78014088313.89,
+     "yatirimci": 113358,
+     "alis_valoru": 0,
+     "satis_valoru": 0,
+     "risk": 1,
+     "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+     "tefas_durum": "AKTİF",
+     "max_dusus_1y": 0,
+     "reel_getiri_1y": 10.6419,
+     "yonetim_ucreti": null,
+     "kunye_kaynak": "fonoloji",
+     "t": "2026-12-15",
+     "g": [
+      [
+       "2026-10-13",
+       81374271118.7
+      ],
+      [
+       "2026-10-20",
+       81023834524.31
+      ],
+      [
+       "2026-10-27",
+       81553517513.05
+      ],
+      [
+       "2026-11-03",
+       79939960552.04
+      ],
+      [
+       "2026-11-10",
+       78982150256.55
+      ],
+      [
+       "2026-11-17",
+       78127908502.84
+      ],
+      [
+       "2026-11-24",
+       78019356305.93
+      ],
+      [
+       "2026-12-01",
+       77437203562.18
+      ],
+      [
+       "2026-12-08",
+       77480688977.72
+      ],
+      [
+       "2026-12-15",
+       78014088313.89
+      ]
+     ],
+     "tefas_kapali": false,
+     "kucuk": false
+    },
+    {
+     "sira": 69,
      "kod": "YVD",
      "ad": "YAPI KREDİ PORTFÖY İKİNCİ PARA PİYASASI (TL) FONU",
      "1a": 2.7685,
@@ -6461,7 +6556,7 @@
      "kucuk": false
     },
     {
-     "sira": 69,
+     "sira": 70,
      "kod": "RRP",
      "ad": "RE-PIE PORTFÖY PARA PİYASASI KATILIM (TL) FON",
      "1a": 2.8176,
@@ -6533,7 +6628,7 @@
      "kucuk": true
     },
     {
-     "sira": 70,
+     "sira": 71,
      "kod": "GAL",
      "ad": "GARANTİ PORTFÖY İKİNCİ PARA PİYASASI (TL) FONU",
      "1a": 2.7592,
@@ -6605,7 +6700,7 @@
      "kucuk": false
     },
     {
-     "sira": 71,
+     "sira": 72,
      "kod": "SLF",
      "ad": "ROTA PORTFÖY ŞEKERBANK PARA PİYASASI (TL) FONU",
      "1a": 2.9205,
@@ -6677,7 +6772,7 @@
      "kucuk": true
     },
     {
-     "sira": 72,
+     "sira": 73,
      "kod": "LKT",
      "ad": "AKTİF PORTFÖY İKİNCİ PARA PİYASASI (TL) FONU",
      "1a": 2.816,
@@ -6749,7 +6844,7 @@
      "kucuk": true
     },
     {
-     "sira": 73,
+     "sira": 74,
      "kod": "NRG",
      "ad": "NEO PORTFÖY BİRİNCİ PARA PİYASASI FONU",
      "1a": 2.0391,
@@ -6821,7 +6916,7 @@
      "kucuk": false
     },
     {
-     "sira": 74,
+     "sira": 75,
      "kod": "NVB",
      "ad": "NEO PORTFÖY İKİNCİ PARA PİYASASI (TL) FON",
      "1a": 2.1631,
@@ -6893,7 +6988,7 @@
      "kucuk": false
     },
     {
-     "sira": 75,
+     "sira": 76,
      "kod": "TCB",
      "ad": "TACİRLER PORTFÖY PARA PİYASASI FONU",
      "1a": 2.9748,
@@ -6965,7 +7060,7 @@
      "kucuk": false
     },
     {
-     "sira": 76,
+     "sira": 77,
      "kod": "PKR",
      "ad": "ROTA PORTFÖY PARA PİYASASI KATILIM FONU",
      "1a": 3.1298,
@@ -7037,7 +7132,7 @@
      "kucuk": true
     },
     {
-     "sira": 77,
+     "sira": 78,
      "kod": "KPP",
      "ad": "KARE PORTFÖY PARA PİYASASI FONU",
      "1a": 2.9725,
@@ -7109,7 +7204,7 @@
      "kucuk": true
     },
     {
-     "sira": 78,
+     "sira": 79,
      "kod": "AAL",
      "ad": "ATA PORTFÖY PARA PİYASASI (TL) FONU",
      "1a": 2.9629,
@@ -7181,7 +7276,7 @@
      "kucuk": false
     },
     {
-     "sira": 79,
+     "sira": 80,
      "kod": "PRH",
      "ad": "AURA PORTFÖY PARA PİYASASI (TL) FONU",
      "1a": 1.4575,
@@ -7253,7 +7348,7 @@
      "kucuk": true
     },
     {
-     "sira": 80,
+     "sira": 81,
      "kod": "MPE",
      "ad": "MT PORTFÖY PARA PİYASASI KATILIM (TL) FONU",
      "1a": 2.8876,
@@ -7325,7 +7420,79 @@
      "kucuk": true
     },
     {
-     "sira": 81,
+     "sira": 82,
+     "kod": "GO6",
+     "ad": "ONE PORTFÖY PARA PİYASASI (TL) FONU",
+     "1a": 2.747,
+     "3a": -8.3827,
+     "1y": 25.2217,
+     "bizim": false,
+     "kamu_payi": 12.08,
+     "ozel_payi": 39.25,
+     "hisse_payi": 0.0,
+     "nakit_repo_payi": 48.67,
+     "eurobond_payi": 0.0,
+     "altin_payi": 0.0,
+     "fon_payi": 0.0,
+     "buyukluk": 596012448.8,
+     "yatirimci": 1585,
+     "alis_valoru": 0,
+     "satis_valoru": 0,
+     "risk": 1,
+     "kurucu": "One Portföy Yönetimi A.Ş.",
+     "tefas_durum": "AKTİF",
+     "max_dusus_1y": -14.1598,
+     "reel_getiri_1y": -3.6942,
+     "yonetim_ucreti": null,
+     "kunye_kaynak": "fonoloji",
+     "t": "2026-12-14",
+     "g": [
+      [
+       "2026-10-12",
+       1260887955.34
+      ],
+      [
+       "2026-10-19",
+       1202569978.58
+      ],
+      [
+       "2026-10-26",
+       996973740.54
+      ],
+      [
+       "2026-11-02",
+       962013134.6
+      ],
+      [
+       "2026-11-09",
+       916864835.71
+      ],
+      [
+       "2026-11-16",
+       700413957.53
+      ],
+      [
+       "2026-11-23",
+       628588745.16
+      ],
+      [
+       "2026-11-30",
+       614875446.74
+      ],
+      [
+       "2026-12-07",
+       612505780.44
+      ],
+      [
+       "2026-12-14",
+       596012448.8
+      ]
+     ],
+     "tefas_kapali": false,
+     "kucuk": false
+    },
+    {
+     "sira": 83,
      "kod": "BVF",
      "ad": "BV PORTFÖY PARA PİYASASI (TL) FON",
      "1a": -4.9365,
@@ -7395,150 +7562,6 @@
      ],
      "tefas_kapali": false,
      "kucuk": true
-    },
-    {
-     "sira": 82,
-     "kod": "KLU",
-     "ad": "KUVEYT TÜRK PORTFÖY PARA PİYASASI KATILIM (TL) FONU",
-     "1a": 0.0,
-     "3a": 0.0,
-     "1y": 0.0,
-     "bizim": false,
-     "kamu_payi": 9.86,
-     "ozel_payi": 0.21,
-     "hisse_payi": 0.0,
-     "nakit_repo_payi": 89.93,
-     "eurobond_payi": 0.0,
-     "altin_payi": 0.0,
-     "fon_payi": 0.0,
-     "buyukluk": 78014088313.89,
-     "yatirimci": 113358,
-     "alis_valoru": 0,
-     "satis_valoru": 0,
-     "risk": 1,
-     "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
-     "tefas_durum": "AKTİF",
-     "max_dusus_1y": 0,
-     "reel_getiri_1y": 10.6419,
-     "yonetim_ucreti": null,
-     "kunye_kaynak": "fonoloji",
-     "t": "2026-12-15",
-     "g": [
-      [
-       "2026-10-13",
-       81374271118.7
-      ],
-      [
-       "2026-10-20",
-       81023834524.31
-      ],
-      [
-       "2026-10-27",
-       81553517513.05
-      ],
-      [
-       "2026-11-03",
-       79939960552.04
-      ],
-      [
-       "2026-11-10",
-       78982150256.55
-      ],
-      [
-       "2026-11-17",
-       78127908502.84
-      ],
-      [
-       "2026-11-24",
-       78019356305.93
-      ],
-      [
-       "2026-12-01",
-       77437203562.18
-      ],
-      [
-       "2026-12-08",
-       77480688977.72
-      ],
-      [
-       "2026-12-15",
-       78014088313.89
-      ]
-     ],
-     "tefas_kapali": false,
-     "kucuk": false
-    },
-    {
-     "sira": 83,
-     "kod": "GO6",
-     "ad": "ONE PORTFÖY PARA PİYASASI (TL) FONU",
-     "1a": 0.0,
-     "3a": 0.0,
-     "1y": 0.0,
-     "bizim": false,
-     "kamu_payi": 12.08,
-     "ozel_payi": 39.25,
-     "hisse_payi": 0.0,
-     "nakit_repo_payi": 48.67,
-     "eurobond_payi": 0.0,
-     "altin_payi": 0.0,
-     "fon_payi": 0.0,
-     "buyukluk": 596012448.8,
-     "yatirimci": 1585,
-     "alis_valoru": 0,
-     "satis_valoru": 0,
-     "risk": 1,
-     "kurucu": "One Portföy Yönetimi A.Ş.",
-     "tefas_durum": "AKTİF",
-     "max_dusus_1y": -14.1598,
-     "reel_getiri_1y": -3.6942,
-     "yonetim_ucreti": null,
-     "kunye_kaynak": "fonoloji",
-     "t": "2026-12-14",
-     "g": [
-      [
-       "2026-10-12",
-       1260887955.34
-      ],
-      [
-       "2026-10-19",
-       1202569978.58
-      ],
-      [
-       "2026-10-26",
-       996973740.54
-      ],
-      [
-       "2026-11-02",
-       962013134.6
-      ],
-      [
-       "2026-11-09",
-       916864835.71
-      ],
-      [
-       "2026-11-16",
-       700413957.53
-      ],
-      [
-       "2026-11-23",
-       628588745.16
-      ],
-      [
-       "2026-11-30",
-       614875446.74
-      ],
-      [
-       "2026-12-07",
-       612505780.44
-      ],
-      [
-       "2026-12-14",
-       596012448.8
-      ]
-     ],
-     "tefas_kapali": false,
-     "kucuk": false
     },
     {
      "sira": 84,
@@ -8098,8 +8121,8 @@
      "sira": 93,
      "kod": "GOP",
      "ad": "GOLDEN GLOBAL PORTFÖY PARA PİYASASI KATILIM FONU",
-     "1a": 0.0,
-     "3a": 0.0,
+     "1a": 0.996,
+     "3a": 4.2002,
      "1y": null,
      "bizim": false,
      "kamu_payi": 0.0,
@@ -8170,8 +8193,8 @@
      "sira": 94,
      "kod": "KHP",
      "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
-     "1a": 0.0,
-     "3a": 0.0,
+     "1a": 3.4879,
+     "3a": 11.2382,
      "1y": null,
      "bizim": false,
      "kamu_payi": 0.0,
@@ -8411,8 +8434,8 @@
      "sira": 98,
      "kod": "VPA",
      "ad": "VAKIF KATILIM PORTFÖY PARA PİYASASI KATILIM FONU",
-     "1a": 0.0,
-     "3a": 0.0,
+     "1a": 2.8907,
+     "3a": 9.0495,
      "1y": null,
      "bizim": false,
      "kamu_payi": 16.2,
@@ -8702,6 +8725,26 @@
        "alis_valoru": 0,
        "piyasa_disi_gun": 1,
        "basabas_gun": null
+      },
+      {
+       "kod": "KHP",
+       "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "sira": 94,
+       "fark_1m": 0.6649,
+       "fark_3m": 2.2154,
+       "fark_1y": null,
+       "buyukluk": 15773019049.51,
+       "yatirimci": 921,
+       "satis_valoru": 0,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+       "tefas_kapali": false,
+       "kucuk": false,
+       "risk": 1,
+       "max_dusus_1y": 0,
+       "yonetim_ucreti": null,
+       "alis_valoru": 0,
+       "piyasa_disi_gun": 1,
+       "basabas_gun": null
       }
      ],
      "buyuk_adaylar": [
@@ -8784,6 +8827,26 @@
        "alis_valoru": 0,
        "piyasa_disi_gun": 1,
        "basabas_gun": null
+      },
+      {
+       "kod": "KHP",
+       "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "sira": 94,
+       "fark_1m": 0.6649,
+       "fark_3m": 2.2154,
+       "fark_1y": null,
+       "buyukluk": 15773019049.51,
+       "yatirimci": 921,
+       "satis_valoru": 0,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+       "tefas_kapali": false,
+       "kucuk": false,
+       "risk": 1,
+       "max_dusus_1y": 0,
+       "yonetim_ucreti": null,
+       "alis_valoru": 0,
+       "piyasa_disi_gun": 1,
+       "basabas_gun": null
       }
      ]
     },
@@ -8813,6 +8876,26 @@
        "alis_valoru": 0,
        "piyasa_disi_gun": 1,
        "basabas_gun": 29.9
+      },
+      {
+       "kod": "KHP",
+       "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "sira": 94,
+       "fark_1m": 0.6366,
+       "fark_3m": 1.995,
+       "fark_1y": null,
+       "buyukluk": 15773019049.51,
+       "yatirimci": 921,
+       "satis_valoru": 0,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+       "tefas_kapali": false,
+       "kucuk": false,
+       "risk": 1,
+       "max_dusus_1y": 0,
+       "yonetim_ucreti": null,
+       "alis_valoru": 0,
+       "piyasa_disi_gun": 1,
+       "basabas_gun": null
       }
      ],
      "buyuk_adaylar": [
@@ -8835,6 +8918,26 @@
        "alis_valoru": 0,
        "piyasa_disi_gun": 1,
        "basabas_gun": 29.9
+      },
+      {
+       "kod": "KHP",
+       "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "sira": 94,
+       "fark_1m": 0.6366,
+       "fark_3m": 1.995,
+       "fark_1y": null,
+       "buyukluk": 15773019049.51,
+       "yatirimci": 921,
+       "satis_valoru": 0,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+       "tefas_kapali": false,
+       "kucuk": false,
+       "risk": 1,
+       "max_dusus_1y": 0,
+       "yonetim_ucreti": null,
+       "alis_valoru": 0,
+       "piyasa_disi_gun": 1,
+       "basabas_gun": null
       }
      ]
     },
@@ -8884,6 +8987,26 @@
        "alis_valoru": 0,
        "piyasa_disi_gun": 1,
        "basabas_gun": 28.7
+      },
+      {
+       "kod": "KHP",
+       "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "sira": 94,
+       "fark_1m": 0.5558,
+       "fark_3m": 1.9631,
+       "fark_1y": null,
+       "buyukluk": 15773019049.51,
+       "yatirimci": 921,
+       "satis_valoru": 0,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+       "tefas_kapali": false,
+       "kucuk": false,
+       "risk": 1,
+       "max_dusus_1y": 0,
+       "yonetim_ucreti": null,
+       "alis_valoru": 0,
+       "piyasa_disi_gun": 1,
+       "basabas_gun": null
       }
      ],
      "buyuk_adaylar": [
@@ -8926,6 +9049,26 @@
        "alis_valoru": 0,
        "piyasa_disi_gun": 1,
        "basabas_gun": 28.7
+      },
+      {
+       "kod": "KHP",
+       "ad": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "sira": 94,
+       "fark_1m": 0.5558,
+       "fark_3m": 1.9631,
+       "fark_1y": null,
+       "buyukluk": 15773019049.51,
+       "yatirimci": 921,
+       "satis_valoru": 0,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş.",
+       "tefas_kapali": false,
+       "kucuk": false,
+       "risk": 1,
+       "max_dusus_1y": 0,
+       "yonetim_ucreti": null,
+       "alis_valoru": 0,
+       "piyasa_disi_gun": 1,
+       "basabas_gun": null
       }
      ]
     }
@@ -9543,18 +9686,18 @@
    "bizim": {}
   },
   "evren_ozeti": {
-   "toplam_fon": 2132,
-   "temiz_fon": 693,
+   "toplam_fon": 2131,
+   "temiz_fon": 691,
    "kategori_sayisi": 8,
    "kategoriler": {
     "Borçlanma Araçları Şemsiye Fonu": {
-     "fon_sayisi": 72,
-     "medyan_1a": 2.0271,
-     "medyan_3a": 6.6402,
-     "medyan_1y": 39.1558,
+     "fon_sayisi": 71,
+     "medyan_1a": 2.0286,
+     "medyan_3a": 6.8119,
+     "medyan_1y": 38.8184,
      "en_iyi_5_buyuk": [
       {
-       "index": 113,
+       "index": 125,
        "kod": "YBS",
        "ad": "YAPI KREDİ PORTFÖY ÖZEL SEKTÖR BORÇLANMA ARAÇLARI FONU",
        "1a": 2.9865,
@@ -9564,7 +9707,7 @@
        "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş."
       },
       {
-       "index": 158,
+       "index": 171,
        "kod": "GUB",
        "ad": "GARANTİ PORTFÖY ÖZEL SEKTÖR BORÇLANMA ARAÇLARI FONU",
        "1a": 2.9466,
@@ -9574,7 +9717,7 @@
        "kurucu": "Garanti Portföy Yönetimi A.Ş."
       },
       {
-       "index": 160,
+       "index": 173,
        "kod": "BRR",
        "ad": "AK PORTFÖY İKİNCİ KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
        "1a": 2.1595,
@@ -9584,7 +9727,7 @@
        "kurucu": "Ak Portföy Yönetimi A.Ş."
       },
       {
-       "index": 214,
+       "index": 231,
        "kod": "OSL",
        "ad": "OSMANLI PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
        "1a": 2.5898,
@@ -9594,7 +9737,7 @@
        "kurucu": "Osmanlı Portföy Yönetimi A.Ş."
       },
       {
-       "index": 217,
+       "index": 234,
        "kod": "AVT",
        "ad": "AK PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
        "1a": 2.7391,
@@ -9606,13 +9749,33 @@
      ]
     },
     "Değişken Şemsiye Fonu": {
-     "fon_sayisi": 151,
-     "medyan_1a": -0.8639,
-     "medyan_3a": -5.461,
-     "medyan_1y": 15.2779,
+     "fon_sayisi": 150,
+     "medyan_1a": -2.1738,
+     "medyan_3a": -7.3469,
+     "medyan_1y": 19.0039,
      "en_iyi_5_buyuk": [
       {
-       "index": 304,
+       "index": 101,
+       "kod": "YIT",
+       "ad": "GARANTİ PORTFÖY YARI İLETKEN TEKNOLOJİLERİ DEĞİŞKEN FON",
+       "1a": -1.1411,
+       "3a": -12.4635,
+       "1y": 45.854,
+       "buyukluk": 1333732960.14,
+       "kurucu": "Garanti Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 306,
+       "kod": "TE4",
+       "ad": "TEB PORTFÖY BİRİNCİ DEĞİŞKEN FON",
+       "1a": 1.4862,
+       "3a": 6.9448,
+       "1y": 42.0544,
+       "buyukluk": 1564550515.4,
+       "kurucu": "Teb Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 339,
        "kod": "HPO",
        "ad": "HSBC PORTFÖY ÇOKLU VARLIK BİRİNCİ DEĞİŞKEN FON",
        "1a": 3.0275,
@@ -9622,17 +9785,17 @@
        "kurucu": "HSBC Portföy Yönetimi A.Ş."
       },
       {
-       "index": 345,
+       "index": 386,
        "kod": "DVT",
        "ad": "DENİZ PORTFÖY METAVERSE VE DİJİTAL YAŞAM TEKNOLOJİLERİ DEĞİŞKEN FON",
-       "1a": -0.1685,
-       "3a": -10.8686,
-       "1y": 36.495,
+       "1a": -0.1797,
+       "3a": -10.8786,
+       "1y": 36.4797,
        "buyukluk": 611612617.02,
        "kurucu": "Deniz Portföy Yönetimi A.Ş."
       },
       {
-       "index": 349,
+       "index": 390,
        "kod": "IJC",
        "ad": "İŞ PORTFÖY YARI İLETKEN TEKNOLOJİLERİ DEĞİŞKEN FON",
        "1a": -0.0796,
@@ -9640,37 +9803,47 @@
        "1y": 36.2063,
        "buyukluk": 3042268614.66,
        "kurucu": "İş Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 371,
-       "kod": "SUA",
-       "ad": "ÜNLÜ PORTFÖY BİRİNCİ DEĞİŞKEN FON",
-       "1a": 1.9284,
-       "3a": 4.1402,
-       "1y": 34.0346,
-       "buyukluk": 1212188856.17,
-       "kurucu": "Ünlü Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 380,
-       "kod": "GMA",
-       "ad": "AZİMUT PORTFÖY BİRİNCİ DEĞİŞKEN FON",
-       "1a": -0.5011,
-       "3a": -0.0245,
-       "1y": 32.8164,
-       "buyukluk": 2348138966.58,
-       "kurucu": "Azimut Portföy Yönetimi A.Ş."
       }
      ]
     },
     "Fon Sepeti Şemsiye Fonu": {
      "fon_sayisi": 84,
-     "medyan_1a": -0.4903,
-     "medyan_3a": -0.9151,
-     "medyan_1y": 5.4618,
+     "medyan_1a": -2.1768,
+     "medyan_3a": -8.051,
+     "medyan_1y": 18.5337,
      "en_iyi_5_buyuk": [
       {
-       "index": 355,
+       "index": 72,
+       "kod": "NBO",
+       "ad": "NEO PORTFÖY BORÇLANMA ARACI FONLARI FON SEPETİ FONU",
+       "1a": 2.4541,
+       "3a": 8.1208,
+       "1y": 47.2355,
+       "buyukluk": 883269189.89,
+       "kurucu": "Neo Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 317,
+       "kod": "TCF",
+       "ad": "TEB PORTFÖY ÜÇÜNCÜ FON SEPETİ FONU",
+       "1a": 2.2603,
+       "3a": 7.6088,
+       "1y": 41.5672,
+       "buyukluk": 2543922010.9,
+       "kurucu": "Teb Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 365,
+       "kod": "ARL",
+       "ad": "AK PORTFÖY BİRİNCİ FON SEPETİ FONU",
+       "1a": 5.835,
+       "3a": 13.5739,
+       "1y": 38.8481,
+       "buyukluk": 4497168877.49,
+       "kurucu": "Ak Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 396,
        "kod": "TGE",
        "ad": "İŞ PORTFÖY EMTİA YABANCI BYF FON SEPETİ FONU",
        "1a": -4.523,
@@ -9680,55 +9853,35 @@
        "kurucu": "İş Portföy Yönetimi A.Ş."
       },
       {
-       "index": 362,
+       "index": 400,
        "kod": "TEJ",
        "ad": "AZİMUT PORTFÖY TEKNOLOJİ FON SEPETİ FONU",
-       "1a": -0.5386,
-       "3a": -10.4043,
-       "1y": 35.5537,
+       "1a": -0.389,
+       "3a": -10.2696,
+       "1y": 35.7576,
        "buyukluk": 503834572.94,
        "kurucu": "Azimut Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 412,
-       "kod": "OJT",
-       "ad": "QNB PORTFÖY TEKNOLOJİ FON SEPETİ FONU",
-       "1a": -0.5676,
-       "3a": -9.8608,
-       "1y": 30.6098,
-       "buyukluk": 3070681293.43,
-       "kurucu": "QNB Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 422,
-       "kod": "OVD",
-       "ad": "QNB PORTFÖY EMTİA FON SEPETİ FONU",
-       "1a": -3.0932,
-       "3a": -9.6261,
-       "1y": 29.7094,
-       "buyukluk": 580003767.59,
-       "kurucu": "QNB Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 543,
-       "kod": "ILZ",
-       "ad": "İŞ PORTFÖY TEMKİNLİ FON SEPETİ FONU",
-       "1a": -1.6298,
-       "3a": 2.0932,
-       "1y": 24.1929,
-       "buyukluk": 946381355.25,
-       "kurucu": "İş Portföy Yönetimi A.Ş."
       }
      ]
     },
     "Hisse Senedi Şemsiye Fonu": {
-     "fon_sayisi": 175,
-     "medyan_1a": -6.6044,
-     "medyan_3a": -14.5799,
-     "medyan_1y": 1.2881,
+     "fon_sayisi": 174,
+     "medyan_1a": -7.1452,
+     "medyan_3a": -15.4042,
+     "medyan_1y": 2.1159,
      "en_iyi_5_buyuk": [
       {
-       "index": 381,
+       "index": 427,
+       "kod": "GUH",
+       "ad": "GARANTİ PORTFÖY YABANCI TEKNOLOJİ HİSSE SENEDİ FONU",
+       "1a": 3.5442,
+       "3a": -11.7563,
+       "1y": 33.11,
+       "buyukluk": 3927026616.1,
+       "kurucu": "Garanti Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 434,
        "kod": "AFS",
        "ad": "AK PORTFÖY SAĞLIK SEKTÖRÜ YABANCI HİSSE SENEDİ FONU",
        "1a": -3.3602,
@@ -9738,17 +9891,7 @@
        "kurucu": "Ak Portföy Yönetimi A.Ş."
       },
       {
-       "index": 394,
-       "kod": "YAY",
-       "ad": "YAPI KREDİ PORTFÖY YABANCI TEKNOLOJİ SEKTÖRÜ HİSSE SENEDİ FONU",
-       "1a": 4.5142,
-       "3a": -11.3794,
-       "1y": 31.6817,
-       "buyukluk": 9869818262.27,
-       "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 564,
+       "index": 676,
        "kod": "YHK",
        "ad": "YAPI KREDİ PORTFÖY KATILIM HİSSE SENEDİ FONU (HİSSE SENEDİ YOĞUN FON)",
        "1a": -8.3099,
@@ -9758,7 +9901,7 @@
        "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş."
       },
       {
-       "index": 583,
+       "index": 696,
        "kod": "GSP",
        "ad": "AZİMUT PYŞ KAR PAYI ÖDEYEN HİSSE SENEDİ FONU (HİSSE SENEDİ YOĞUN FON)",
        "1a": -4.1649,
@@ -9768,7 +9911,7 @@
        "kurucu": "Azimut Portföy Yönetimi A.Ş."
       },
       {
-       "index": 592,
+       "index": 708,
        "kod": "AFA",
        "ad": "AK PORTFÖY AMERİKA YABANCI HİSSE SENEDİ FONU",
        "1a": -3.6742,
@@ -9786,7 +9929,7 @@
      "medyan_1y": 24.4887,
      "en_iyi_5_buyuk": [
       {
-       "index": 393,
+       "index": 450,
        "kod": "ITP",
        "ad": "İŞ PORTFÖY TEKNOLOJİ KARMA FON",
        "1a": -0.5399,
@@ -9796,7 +9939,7 @@
        "kurucu": "İş Portföy Yönetimi A.Ş."
       },
       {
-       "index": 531,
+       "index": 635,
        "kod": "YAK",
        "ad": "YAPI KREDİ PORTFÖY KARMA FON",
        "1a": -1.4109,
@@ -9806,7 +9949,7 @@
        "kurucu": "Yapı Kredi Portföy Yönetimi A.Ş."
       },
       {
-       "index": 623,
+       "index": 749,
        "kod": "IKP",
        "ad": "İŞ PORTFÖY YENİLENEBİLİR ENERJİ KARMA FON",
        "1a": -2.4656,
@@ -9816,7 +9959,7 @@
        "kurucu": "İş Portföy Yönetimi A.Ş."
       },
       {
-       "index": 902,
+       "index": 1088,
        "kod": "IPJ",
        "ad": "İŞ PORTFÖY ELEKTRİKLİ ARAÇLAR KARMA FON",
        "1a": -1.9553,
@@ -9829,12 +9972,22 @@
     },
     "Katılım Şemsiye Fonu": {
      "fon_sayisi": 105,
-     "medyan_1a": 0.0,
-     "medyan_3a": 0.0,
-     "medyan_1y": 23.4688,
+     "medyan_1a": 1.3876,
+     "medyan_3a": 4.4425,
+     "medyan_1y": 35.725,
      "en_iyi_5_buyuk": [
       {
        "index": 35,
+       "kod": "KTJ",
+       "ad": "KUVEYT TÜRK PORTFÖY TEKNOLOJİ KATILIM FONU",
+       "1a": 2.8946,
+       "3a": -1.349,
+       "1y": 54.688,
+       "buyukluk": 1303219870.01,
+       "kurucu": "Kuveyt Türk Portföy Yönetimi A.Ş."
+      },
+      {
+       "index": 40,
        "kod": "CPU",
        "ad": "AKTİF PORTFÖY TEKNOLOJİ KATILIM FONU",
        "1a": -1.9274,
@@ -9844,7 +9997,7 @@
        "kurucu": "Aktif Portföy Yönetimi A.Ş."
       },
       {
-       "index": 105,
+       "index": 117,
        "kod": "AIS",
        "ad": "AK PORTFÖY PARA PİYASASI KATILIM FONU",
        "1a": 3.0636,
@@ -9854,7 +10007,7 @@
        "kurucu": "Ak Portföy Yönetimi A.Ş."
       },
       {
-       "index": 110,
+       "index": 122,
        "kod": "NSP",
        "ad": "NUROL PORTFÖY PARA PİYASASI KATILIM FONU",
        "1a": 3.0551,
@@ -9864,7 +10017,7 @@
        "kurucu": "Nurol Portföy Yönetimi A.Ş."
       },
       {
-       "index": 135,
+       "index": 148,
        "kod": "KSK",
        "ad": "AZİMUT PORTFÖY İKİNCİ PARA PİYASASI KATILIM FONU",
        "1a": 2.9261,
@@ -9872,37 +10025,27 @@
        "1y": 45.1578,
        "buyukluk": 2954750900.41,
        "kurucu": "Azimut Portföy Yönetimi A.Ş."
-      },
-      {
-       "index": 142,
-       "kod": "GPN",
-       "ad": "GARANTİ PORTFÖY PARA PİYASASI KATILIM (TL) FONU",
-       "1a": 3.0687,
-       "3a": 9.3592,
-       "1y": 45.0504,
-       "buyukluk": 8551499830.79,
-       "kurucu": "Garanti Portföy Yönetimi A.Ş."
       }
      ]
     },
     "Kıymetli Madenler Şemsiye Fonu": {
-     "fon_sayisi": 24,
-     "medyan_1a": -3.2775,
-     "medyan_3a": -10.0114,
-     "medyan_1y": 0.8296,
+     "fon_sayisi": 25,
+     "medyan_1a": -3.2326,
+     "medyan_3a": -10.0642,
+     "medyan_1y": 1.0163,
      "en_iyi_5_buyuk": [
       {
-       "index": 1102,
+       "index": 1321,
        "kod": "PTN",
        "ad": "PHİLLİP PORTFÖY ALTIN FONU",
        "1a": -2.3899,
        "3a": -8.5143,
        "1y": 6.6886,
-       "buyukluk": 809753768.49,
+       "buyukluk": 795141834.99,
        "kurucu": "Phillip Portföy Yönetimi A.Ş."
       },
       {
-       "index": 1143,
+       "index": 1367,
        "kod": "OJK",
        "ad": "QNB PORTFÖY ALTIN FONU",
        "1a": -3.1429,
@@ -9912,7 +10055,7 @@
        "kurucu": "QNB Portföy Yönetimi A.Ş."
       },
       {
-       "index": 1160,
+       "index": 1386,
        "kod": "DBA",
        "ad": "DENİZ PORTFÖY ALTIN FONU",
        "1a": -3.1511,
@@ -9922,7 +10065,7 @@
        "kurucu": "Deniz Portföy Yönetimi A.Ş."
       },
       {
-       "index": 1165,
+       "index": 1392,
        "kod": "MKG",
        "ad": "AKTİF PORTFÖY ALTIN KATILIM FONU",
        "1a": -3.3403,
@@ -9932,7 +10075,7 @@
        "kurucu": "Aktif Portföy Yönetimi A.Ş."
       },
       {
-       "index": 1175,
+       "index": 1402,
        "kod": "HBF",
        "ad": "HSBC PORTFÖY ALTIN FONU",
        "1a": -3.0908,
@@ -9950,7 +10093,7 @@
      "medyan_1y": 44.6105,
      "en_iyi_5_buyuk": [
       {
-       "index": 45,
+       "index": 50,
        "kod": "HVT",
        "ad": "ALLBATROSS PORTFÖY BİRİNCİ PARA PİYASASI (TL) FONU",
        "1a": 3.0796,
@@ -9960,7 +10103,7 @@
        "kurucu": "Allbatross Portföy Yönetimi A.Ş."
       },
       {
-       "index": 60,
+       "index": 65,
        "kod": "IRY",
        "ad": "INVEO PORTFÖY PARA PİYASASI (TL) FONU",
        "1a": 3.1822,
@@ -9970,7 +10113,7 @@
        "kurucu": "Inveo Portföy Yönetimi A.Ş."
       },
       {
-       "index": 68,
+       "index": 74,
        "kod": "PRD",
        "ad": "PİRAMİT PORTFÖY PARA PİYASASI (TL) FONU",
        "1a": 3.0872,
@@ -9980,7 +10123,7 @@
        "kurucu": "Piramit Portföy Yönetimi A.Ş."
       },
       {
-       "index": 81,
+       "index": 90,
        "kod": "EIL",
        "ad": "ASTRA PORTFÖY PARA PİYASASI (TL) FONU",
        "1a": 2.6279,
@@ -9990,7 +10133,7 @@
        "kurucu": "Astra Portföy Yönetimi A.Ş."
       },
       {
-       "index": 90,
+       "index": 100,
        "kod": "PPN",
        "ad": "NUROL PORTFÖY PARA PİYASASI (TL) FONU",
        "1a": 2.9962,
@@ -10040,9 +10183,9 @@
     },
     "KHP": {
      "ilk_goruldu": "2026-10-26",
-     "aday_gun_sayisi": 17,
+     "aday_gun_sayisi": 18,
      "takvim_gun": 53,
-     "bugun_hala_aday": false,
+     "bugun_hala_aday": true,
      "olgun": false,
      "son_fark_1y": null
     },
@@ -10158,9 +10301,9 @@
     },
     "KHP": {
      "ilk_goruldu": "2026-10-26",
-     "aday_gun_sayisi": 17,
+     "aday_gun_sayisi": 18,
      "takvim_gun": 53,
-     "bugun_hala_aday": false,
+     "bugun_hala_aday": true,
      "olgun": false,
      "son_fark_1y": null
     },
@@ -10250,9 +10393,9 @@
     },
     "KHP": {
      "ilk_goruldu": "2026-10-26",
-     "aday_gun_sayisi": 17,
+     "aday_gun_sayisi": 18,
      "takvim_gun": 53,
-     "bugun_hala_aday": false,
+     "bugun_hala_aday": true,
      "olgun": false,
      "son_fark_1y": null
     },
@@ -10379,42 +10522,42 @@
   "varlik_siniflari": {
    "siniflar": {
     "Altın / kıymetli maden": {
-     "fon_sayisi": 53,
+     "fon_sayisi": 54,
      "buyuk_fon_sayisi": 31,
-     "medyan_max_dusus_1y": -24.9967,
-     "akis_30g_pct": -3.56,
-     "akis_kapsam": 42,
-     "1a": -3.1103,
-     "3a": -9.431,
-     "1y": 0.0731,
+     "medyan_max_dusus_1y": -25.0051,
+     "akis_30g_pct": -3.58,
+     "akis_kapsam": 43,
+     "1a": -3.2715,
+     "3a": -9.9585,
+     "1y": 0.2486,
      "en_iyi_3_buyuk": [
       {
-       "index": 1203,
-       "fund_code": "GUM",
-       "name": "AK PORTFÖY GÜMÜŞ FON SEPETI FONU",
-       "return_1m": 0.0,
-       "return_3m": 0.0,
-       "return_1y": 0.0
+       "index": 1550,
+       "fund_code": "TTA",
+       "name": "İŞ PORTFÖY ALTIN FONU",
+       "return_1m": -1.7847,
+       "return_3m": -7.3759,
+       "return_1y": -3.1618
       },
       {
-       "index": 1562,
-       "fund_code": "YZG",
-       "name": "YAPI KREDİ PORTFÖY GÜMÜŞ FON SEPETİ FONU",
-       "return_1m": 0.0,
-       "return_3m": 0.0,
-       "return_1y": 0.0
+       "index": 1321,
+       "fund_code": "PTN",
+       "name": "PHİLLİP PORTFÖY ALTIN FONU",
+       "return_1m": -2.3899,
+       "return_3m": -8.5143,
+       "return_1y": 6.6886
       },
       {
-       "index": 1516,
-       "fund_code": "GMC",
-       "name": "TEB PORTFÖY GÜMÜŞ FON SEPETİ FONU",
-       "return_1m": 0.0,
-       "return_3m": 0.0,
-       "return_1y": 0.0
+       "index": 1408,
+       "fund_code": "GGK",
+       "name": "INVEO PORTFÖY ALTIN FON",
+       "return_1m": -2.8329,
+       "return_3m": -8.8996,
+       "return_1y": 1.2029
       }
      ],
-     "ppf_farki_1a": -6.01,
-     "ppf_farki_3a": -18.52
+     "ppf_farki_1a": -6.17,
+     "ppf_farki_3a": -19.06
     },
     "BIST endeks hisse": {
      "fon_sayisi": 21,
@@ -10427,7 +10570,7 @@
      "1y": 10.3712,
      "en_iyi_3_buyuk": [
       {
-       "index": 791,
+       "index": 957,
        "fund_code": "AKU",
        "name": "AK PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
        "return_1m": -3.6396,
@@ -10435,7 +10578,7 @@
        "return_1y": 18.8701
       },
       {
-       "index": 1644,
+       "index": 1574,
        "fund_code": "SAS",
        "name": "AK PORTFÖY SABANCI TOPLULUĞU ŞİRKETLERİ ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
        "return_1m": -9.6364,
@@ -10443,7 +10586,7 @@
        "return_1y": -5.4497
       },
       {
-       "index": 1694,
+       "index": 1632,
        "fund_code": "ADP",
        "name": "AK PORTFÖY BIST BANKA ENDEKSİ HİSSE SENEDİ (TL) FONU (HİSSE SENEDİ YOĞUN FON)",
        "return_1m": -14.3705,
@@ -10451,8 +10594,8 @@
        "return_1y": -11.8775
       }
      ],
-     "ppf_farki_1a": -9.51,
-     "ppf_farki_3a": -25.21
+     "ppf_farki_1a": -9.52,
+     "ppf_farki_3a": -25.22
     },
     "Borçlanma (karma)": {
      "fon_sayisi": 3,
@@ -10460,21 +10603,21 @@
      "medyan_max_dusus_1y": -0.2167,
      "akis_30g_pct": -26.79,
      "akis_kapsam": 2,
-     "1a": 0.9893,
-     "3a": 3.6244,
-     "1y": 19.7466,
+     "1a": 2.2163,
+     "3a": 7.6847,
+     "1y": 43.3644,
      "en_iyi_3_buyuk": [
       {
-       "index": 1459,
+       "index": 72,
        "fund_code": "NBO",
        "name": "NEO PORTFÖY BORÇLANMA ARACI FONLARI FON SEPETİ FONU",
-       "return_1m": 0.0,
-       "return_3m": 0.0,
-       "return_1y": 0.0
+       "return_1m": 2.4541,
+       "return_3m": 8.1208,
+       "return_1y": 47.2355
       }
      ],
-     "ppf_farki_1a": -1.91,
-     "ppf_farki_3a": -5.47
+     "ppf_farki_1a": -0.69,
+     "ppf_farki_3a": -1.41
     },
     "Enflasyona endeksli": {
      "fon_sayisi": 1,
@@ -10486,21 +10629,21 @@
      "3a": 6.9836,
      "1y": 37.0875,
      "en_iyi_3_buyuk": [],
-     "ppf_farki_1a": -0.12,
+     "ppf_farki_1a": -0.13,
      "ppf_farki_3a": -2.11
     },
     "Eurobond / döviz": {
      "fon_sayisi": 14,
      "buyuk_fon_sayisi": 9,
      "medyan_max_dusus_1y": -3.1021,
-     "akis_30g_pct": -1.64,
+     "akis_30g_pct": -1.65,
      "akis_kapsam": 14,
-     "1a": 0.6159,
-     "3a": 4.0764,
-     "1y": 18.4985,
+     "1a": 0.7285,
+     "3a": 4.3422,
+     "1y": 18.709,
      "en_iyi_3_buyuk": [
       {
-       "index": 551,
+       "index": 661,
        "fund_code": "ZPF",
        "name": "ZİRAAT PORTFÖY KATILIM FONU (DÖVİZ)",
        "return_1m": 1.9354,
@@ -10508,7 +10651,7 @@
        "return_1y": 24.0162
       },
       {
-       "index": 732,
+       "index": 894,
        "fund_code": "TDG",
        "name": "İŞ PORTFÖY YABANCI BORÇLANMA ARAÇLARI FONU",
        "return_1m": 2.6554,
@@ -10516,29 +10659,29 @@
        "return_1y": 19.9562
       },
       {
-       "index": 813,
-       "fund_code": "FUB",
-       "name": "QNB PORTFÖY EUROBOND (DÖVİZ) BORÇLANMA ARAÇLARI FONU",
-       "return_1m": 1.1621,
-       "return_3m": 4.6294,
-       "return_1y": 18.3083
+       "index": 983,
+       "fund_code": "TPL",
+       "name": "TEB PORTFÖY EUROBOND (DÖVİZ) BORÇLANMA ARAÇLARI FONU",
+       "return_1m": 0.6377,
+       "return_3m": 4.6621,
+       "return_1y": 18.3543
       }
      ],
-     "ppf_farki_1a": -2.28,
-     "ppf_farki_3a": -5.02
+     "ppf_farki_1a": -2.17,
+     "ppf_farki_3a": -4.75
     },
     "Hisse (aktif)": {
-     "fon_sayisi": 294,
-     "buyuk_fon_sayisi": 75,
-     "medyan_max_dusus_1y": -21.5674,
-     "akis_30g_pct": -7.97,
-     "akis_kapsam": 273,
-     "1a": -4.7404,
-     "3a": -11.3587,
-     "1y": 6.3173,
+     "fon_sayisi": 293,
+     "buyuk_fon_sayisi": 74,
+     "medyan_max_dusus_1y": -21.7642,
+     "akis_30g_pct": -8.17,
+     "akis_kapsam": 272,
+     "1a": -5.3932,
+     "3a": -12.7184,
+     "1y": 9.1744,
      "en_iyi_3_buyuk": [
       {
-       "index": 381,
+       "index": 434,
        "fund_code": "AFS",
        "name": "AK PORTFÖY SAĞLIK SEKTÖRÜ YABANCI HİSSE SENEDİ FONU",
        "return_1m": -3.3602,
@@ -10546,37 +10689,37 @@
        "return_1y": 32.6006
       },
       {
-       "index": 1302,
-       "fund_code": "GUH",
-       "name": "GARANTİ PORTFÖY YABANCI TEKNOLOJİ HİSSE SENEDİ FONU",
-       "return_1m": 0.0,
-       "return_3m": 0.0,
-       "return_1y": 0.0
+       "index": 432,
+       "fund_code": "GMA",
+       "name": "AZİMUT PORTFÖY BİRİNCİ DEĞİŞKEN FON",
+       "return_1m": -0.5011,
+       "return_3m": -0.0245,
+       "return_1y": 32.8164
       },
       {
-       "index": 1303,
-       "fund_code": "YIT",
-       "name": "GARANTİ PORTFÖY YARI İLETKEN TEKNOLOJİLERİ DEĞİŞKEN FON",
-       "return_1m": 0.0,
-       "return_3m": 0.0,
-       "return_1y": 0.0
+       "index": 1009,
+       "fund_code": "TMC",
+       "name": "İŞ PORTFÖY TEMA DEĞİŞKEN FON",
+       "return_1m": -5.4617,
+       "return_3m": -1.1632,
+       "return_1y": 17.9562
       }
      ],
-     "ppf_farki_1a": -7.64,
-     "ppf_farki_3a": -20.45
+     "ppf_farki_1a": -8.3,
+     "ppf_farki_3a": -21.82
     },
     "Kamu borçlanma (devlet tahvili)": {
-     "fon_sayisi": 23,
+     "fon_sayisi": 22,
      "buyuk_fon_sayisi": 4,
-     "medyan_max_dusus_1y": -4.7876,
-     "akis_30g_pct": -16.84,
-     "akis_kapsam": 23,
-     "1a": 0.9606,
-     "3a": 5.4495,
-     "1y": 26.3706,
+     "medyan_max_dusus_1y": -4.5779,
+     "akis_30g_pct": -16.87,
+     "akis_kapsam": 22,
+     "1a": 0.9063,
+     "3a": 5.2537,
+     "1y": 25.8407,
      "en_iyi_3_buyuk": [
       {
-       "index": 448,
+       "index": 520,
        "fund_code": "FI3",
        "name": "QNB PORTFÖY BORÇLANMA ARAÇLARI FONU",
        "return_1m": 0.9606,
@@ -10584,7 +10727,7 @@
        "return_1y": 28.119
       },
       {
-       "index": 500,
+       "index": 587,
        "fund_code": "TI6",
        "name": "İŞ PORTFÖY BORÇLANMA ARAÇLARI (TL) FONU",
        "return_1m": 0.852,
@@ -10592,7 +10735,7 @@
        "return_1y": 25.4245
       },
       {
-       "index": 431,
+       "index": 498,
        "fund_code": "YOT",
        "name": "YAPI KREDİ PORTFÖY BORÇLANMA ARAÇLARI FONU",
        "return_1m": 0.794,
@@ -10600,8 +10743,8 @@
        "return_1y": 29.2695
       }
      ],
-     "ppf_farki_1a": -1.94,
-     "ppf_farki_3a": -3.64
+     "ppf_farki_1a": -2.0,
+     "ppf_farki_3a": -3.84
     },
     "Karma / değişken": {
      "fon_sayisi": 52,
@@ -10609,12 +10752,12 @@
      "medyan_max_dusus_1y": -5.4202,
      "akis_30g_pct": -5.64,
      "akis_kapsam": 41,
-     "1a": 0.0,
-     "3a": 0.0,
-     "1y": 21.4744,
+     "1a": -0.0119,
+     "3a": 0.6353,
+     "1y": 26.4196,
      "en_iyi_3_buyuk": [
       {
-       "index": 304,
+       "index": 339,
        "fund_code": "HPO",
        "name": "HSBC PORTFÖY ÇOKLU VARLIK BİRİNCİ DEĞİŞKEN FON",
        "return_1m": 3.0275,
@@ -10622,24 +10765,24 @@
        "return_1y": 40.4595
       },
       {
-       "index": 371,
-       "fund_code": "SUA",
-       "name": "ÜNLÜ PORTFÖY BİRİNCİ DEĞİŞKEN FON",
-       "return_1m": 1.9284,
-       "return_3m": 4.1402,
-       "return_1y": 34.0346
+       "index": 306,
+       "fund_code": "TE4",
+       "name": "TEB PORTFÖY BİRİNCİ DEĞİŞKEN FON",
+       "return_1m": 1.4862,
+       "return_3m": 6.9448,
+       "return_1y": 42.0544
       },
       {
-       "index": 428,
-       "fund_code": "TI4",
-       "name": "İŞ PORTFÖY TEMKİNLİ DEĞİŞKEN FON",
-       "return_1m": -0.0175,
-       "return_3m": 3.1705,
-       "return_1y": 29.5245
+       "index": 423,
+       "fund_code": "GPB",
+       "name": "GARANTİ PORTFÖY BİRİNCİ DEĞİŞKEN FON",
+       "return_1m": 1.4226,
+       "return_3m": 4.9044,
+       "return_1y": 33.5353
       }
      ],
-     "ppf_farki_1a": -2.9,
-     "ppf_farki_3a": -9.09
+     "ppf_farki_1a": -2.91,
+     "ppf_farki_3a": -8.46
     },
     "Kira sertifikası / katılım": {
      "fon_sayisi": 46,
@@ -10647,12 +10790,20 @@
      "medyan_max_dusus_1y": -1.1103,
      "akis_30g_pct": 0.93,
      "akis_kapsam": 42,
-     "1a": 0.4651,
-     "3a": 1.191,
-     "1y": 28.6195,
+     "1a": 2.3086,
+     "3a": 5.833,
+     "1y": 37.2052,
      "en_iyi_3_buyuk": [
       {
-       "index": 2103,
+       "index": 277,
+       "fund_code": "MPF",
+       "name": "AKTİF PORTFÖY KISA VADELİ KİRA SERTİFİKASI KATILIM (TL) FONU",
+       "return_1m": 2.871,
+       "return_3m": 9.0102,
+       "return_1y": 42.8235
+      },
+      {
+       "index": 2102,
        "fund_code": "VTL",
        "name": "V PORTFÖY KISA VADELİ KİRA SERTİFİKALARI KATILIM (TL) FONU",
        "return_1m": 2.8435,
@@ -10660,24 +10811,16 @@
        "return_1y": null
       },
       {
-       "index": 263,
+       "index": 292,
        "fund_code": "HPV",
        "name": "ZİRAAT PORTFÖY HALKBANK KISA VADELİ KİRA SERTİFİKALARI KATILIM (TL) FONU",
        "return_1m": 2.991,
        "return_3m": 8.9533,
        "return_1y": 42.4809
-      },
-      {
-       "index": 164,
-       "fund_code": "RBT",
-       "name": "ALBARAKA PORTFÖY KİRA SERTİFİKALARI  KATILIM FONU",
-       "return_1m": 2.6136,
-       "return_3m": 8.9372,
-       "return_1y": 44.6953
       }
      ],
-     "ppf_farki_1a": -2.43,
-     "ppf_farki_3a": -7.9
+     "ppf_farki_1a": -0.59,
+     "ppf_farki_3a": -3.26
     },
     "Kısa vadeli borçlanma": {
      "fon_sayisi": 25,
@@ -10690,7 +10833,7 @@
      "1y": 41.6304,
      "en_iyi_3_buyuk": [
       {
-       "index": 226,
+       "index": 246,
        "fund_code": "GYL",
        "name": "INVEO PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
        "return_1m": 3.0006,
@@ -10698,7 +10841,7 @@
        "return_1y": 43.681
       },
       {
-       "index": 217,
+       "index": 234,
        "fund_code": "AVT",
        "name": "AK PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
        "return_1m": 2.7391,
@@ -10706,7 +10849,7 @@
        "return_1y": 43.923
       },
       {
-       "index": 214,
+       "index": 231,
        "fund_code": "OSL",
        "name": "OSMANLI PORTFÖY KISA VADELİ BORÇLANMA ARAÇLARI (TL) FONU",
        "return_1m": 2.5898,
@@ -10714,8 +10857,8 @@
        "return_1y": 43.9682
       }
      ],
-     "ppf_farki_1a": -0.58,
-     "ppf_farki_3a": -0.8
+     "ppf_farki_1a": -0.59,
+     "ppf_farki_3a": -0.81
     },
     "Para piyasası": {
      "fon_sayisi": 99,
@@ -10723,12 +10866,20 @@
      "medyan_max_dusus_1y": 0.0,
      "akis_30g_pct": -7.21,
      "akis_kapsam": 96,
-     "1a": 2.8958,
-     "3a": 9.0929,
+     "1a": 2.9023,
+     "3a": 9.0969,
      "1y": 44.5881,
      "en_iyi_3_buyuk": [
       {
-       "index": 60,
+       "index": 2042,
+       "fund_code": "KHP",
+       "name": "KUVEYT TÜRK PORTFÖY PAYLAŞIMLI HESAP PARA PİYASASI KATILIM FONU",
+       "return_1m": 3.4879,
+       "return_3m": 11.2382,
+       "return_1y": null
+      },
+      {
+       "index": 65,
        "fund_code": "IRY",
        "name": "INVEO PORTFÖY PARA PİYASASI (TL) FONU",
        "return_1m": 3.1822,
@@ -10736,20 +10887,12 @@
        "return_1y": 47.3716
       },
       {
-       "index": 68,
+       "index": 74,
        "fund_code": "PRD",
        "name": "PİRAMİT PORTFÖY PARA PİYASASI (TL) FONU",
        "return_1m": 3.0872,
        "return_3m": 9.7672,
        "return_1y": 47.0377
-      },
-      {
-       "index": 45,
-       "fund_code": "HVT",
-       "name": "ALLBATROSS PORTFÖY BİRİNCİ PARA PİYASASI (TL) FONU",
-       "return_1m": 3.0796,
-       "return_3m": 9.626,
-       "return_1y": 50.0691
       }
      ]
     },
@@ -10759,12 +10902,12 @@
      "medyan_max_dusus_1y": -0.9903,
      "akis_30g_pct": -0.04,
      "akis_kapsam": 11,
-     "1a": 3.014,
-     "3a": 8.074,
+     "1a": 3.0122,
+     "3a": 8.0733,
      "1y": 43.6889,
      "en_iyi_3_buyuk": [
       {
-       "index": 113,
+       "index": 125,
        "fund_code": "YBS",
        "name": "YAPI KREDİ PORTFÖY ÖZEL SEKTÖR BORÇLANMA ARAÇLARI FONU",
        "return_1m": 2.9865,
@@ -10772,7 +10915,7 @@
        "return_1y": 45.5087
       },
       {
-       "index": 158,
+       "index": 171,
        "fund_code": "GUB",
        "name": "GARANTİ PORTFÖY ÖZEL SEKTÖR BORÇLANMA ARAÇLARI FONU",
        "return_1m": 2.9466,
@@ -10780,7 +10923,7 @@
        "return_1y": 44.7938
       },
       {
-       "index": 218,
+       "index": 235,
        "fund_code": "TBV",
        "name": "İŞ PORTFÖY ÖZEL SEKTÖR BORÇLANMA ARAÇLARI (TL) FONU",
        "return_1m": 3.0795,
@@ -10788,7 +10931,7 @@
        "return_1y": 43.9162
       }
      ],
-     "ppf_farki_1a": 0.12,
+     "ppf_farki_1a": 0.11,
      "ppf_farki_3a": -1.02
     }
    },
@@ -10798,48 +10941,38 @@
      "3a": -9.93,
      "1y": null,
      "ppf_farki_1a": -4.85,
-     "ppf_farki_3a": -19.02
+     "ppf_farki_3a": -19.03
     },
     "Dolar (USD/TRY)": {
      "1a": 1.75,
      "3a": 5.07,
      "1y": null,
      "ppf_farki_1a": -1.15,
-     "ppf_farki_3a": -4.02
+     "ppf_farki_3a": -4.03
     },
     "TL mevduat (1 ay, brüt)": {
-     "yillik_oran": 43.44,
-     "1a": 3.57,
-     "3a": 10.83,
-     "not": "faiz oranından hesaplanan beklenen getiri, gerçekleşen değil",
-     "ppf_farki_1a": 0.67,
-     "ppf_farki_3a": 1.74
+     "hata": "API Error: EVDS REST request failed: _ssl.c:1001: The handsh"
     }
    },
-   "para_piyasasi_ustu": {
-    "TL mevduat (1 ay, brüt)": {
-     "fark_1a": 0.67,
-     "fark_3a": 1.74,
-     "ardisik_is_gunu": 57,
-     "olgun": true
-    }
-   },
+   "para_piyasasi_ustu": {},
    "not": "Vergi farkları (fon stopajı, hisse yoğun fon, mevduat, fiziki altın/döviz) karar anında ayrıca hesaplanır."
   }
  },
  "tcmb": {
   "politika_faizi": {
    "oran": 36.0,
-   "karar_tarihi": "2026-12-10",
-   "sonraki_ppk": "2027-01-21",
-   "kaynak": "OTOMATİK (TCMB 1 hafta repo tablosu) + sabit tutma varsayımı"
+   "karar_tarihi": "2026-10-22",
+   "sonraki_ppk": "2026-12-10",
+   "kaynak": "MANUEL (ayarlar.json)"
   },
-  "ppk_kalan_gun": 34,
+  "ppk_kalan_gun": -8,
   "aofm": {
    "oran": 39.0,
    "tarih": "2026-12-18",
    "30g_once": 36.0,
-   "kaynak": "TCMB EVDS (TP.APIFON4)"
+   "kaynak": "TCMB EVDS (TP.APIFON4)",
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   }
  },
  "evds_resmi": {
@@ -10875,7 +11008,9 @@
      "v": 298.41
     }
    ],
-   "son_4_hafta_toplam": -537.86
+   "son_4_hafta_toplam": -537.86,
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "yabanci_dibs_net_haftalik": {
    "kod": "TP.MKNETHAR.M8",
@@ -10909,7 +11044,9 @@
      "v": -235.46
     }
    ],
-   "son_4_hafta_toplam": -2518.36
+   "son_4_hafta_toplam": -2518.36,
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "mevduat_tl_1ay": {
    "kod": "TP.TRY.MT01",
@@ -10942,7 +11079,9 @@
      "t": "2026-12-11",
      "v": 43.44
     }
-   ]
+   ],
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "mevduat_tl_3ay": {
    "kod": "TP.TRY.MT02",
@@ -10975,7 +11114,9 @@
      "t": "2026-12-11",
      "v": 44.04
     }
-   ]
+   ],
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "tufe_endeks": {
    "kod": "TP.TUKFIY2025.GENEL",
@@ -11011,7 +11152,9 @@
    ],
    "aylik_pct": 1.11,
    "yillik_pct": 30.08,
-   "uc_aylik_pct": 5.63
+   "uc_aylik_pct": 5.63,
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "pka_12ay_enflasyon": {
    "kod": "TP.ENFBEK.PKA12ENF",
@@ -11044,7 +11187,9 @@
      "t": "2026-11-01",
      "v": 24.04
     }
-   ]
+   ],
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "brut_doviz_rezerv": {
    "kod": "TP.AB.N07",
@@ -11078,7 +11223,9 @@
      "v": 7377373680.0
     }
    ],
-   "4hafta_degisim_pct": -7.7
+   "4hafta_degisim_pct": -7.7,
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "net_uluslararasi_rezerv": {
    "kod": "TP.AB.N06",
@@ -11112,7 +11259,9 @@
      "v": 1794606518.0
     }
    ],
-   "4hafta_degisim_pct": -13.3
+   "4hafta_degisim_pct": -13.3,
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "dth_yurtici": {
    "kod": "TP.HPBITABLO4.2",
@@ -11148,7 +11297,9 @@
    ],
    "son_mlr_usd": 224.0,
    "4hafta_degisim_mlr_usd": -4.6,
-   "4hafta_degisim_pct": -2.03
+   "4hafta_degisim_pct": -2.03,
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "usd_tcmb": {
    "kod": "TP.DK.USD.S.YTL",
@@ -11181,7 +11332,9 @@
      "t": "2026-12-18",
      "v": 51.31
     }
-   ]
+   ],
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "pka_kur_beklentisi": {
    "kod": "TP.PKAUO.S05.C.U",
@@ -11221,7 +11374,9 @@
     "TP.PKAUO.S05.A.U | Cari Ay Sonu Bankalararası Döviz Piyasası ABD Dolar Kuru Beklentisi (TL)",
     "TP.PKAUO.S05.B.U | Cari Yıl Sonu Bankalararası Döviz Piyasası ABD Dolar Kuru Beklentisi (TL)",
     "TP.PKAUO.S05.C.U | 12 Ay Sonrasının Bankalararası Döviz Piyasası ABD Dolar Kuru Beklentisi (TL)"
-   ]
+   ],
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   },
   "pka_faiz_beklentisi": {
    "kod": "TP.PKAUO.S04.H.U",
@@ -11267,10 +11422,12 @@
     "TP.PKAUO.S04.D.U | 12 Ay Sonrası TCMB Politika Faiz Oranı Beklentisi (%)",
     "TP.PKAUO.S04.I.U | Gelecek Yıl Sonu TCMB Politika Faiz Oranı Beklentisi (%)",
     "TP.PKAUO.S04.E.U | 24 Ay Sonrası TCMB Politika Faiz Oranı Beklentisi (%)"
-   ]
+   ],
+   "onceki_veri": true,
+   "son_deneme_hata": "alınamadı"
   }
  },
- "evds_resmi_zamani": "2026-12-18 08:17 (önbellek)",
+ "evds_resmi_zamani": "2026-12-18 18:52 (kısmen önceki veri)",
  "rezerv_rt": {
   "tablo_tarihi": "2026-12-11",
   "dosya_tarihi": "2026-12-18",
@@ -11286,13 +11443,7 @@
   },
   "dogrulandi": true
  },
- "enflasyon": {
-  "date": "2026-11-01",
-  "year_month": "11-2026",
-  "yearly_inflation": 30.08,
-  "monthly_inflation": 1.11,
-  "type": "TUFE"
- },
+ "enflasyon": null,
  "tahvil": [
   {
    "name": "Türkiye 2 Yıllık Tahvil Faizi",
@@ -11325,6 +11476,18 @@
   "ilk": "2026-10-08",
   "son": "2026-12-18"
  },
+ "verim_tv": {
+  "kod": "TVC:TR02Y",
+  "birim": "yıllık bileşik (TradingView yarıyıllık verimden çevrildi)",
+  "gozlem": 730,
+  "ilk": "2024-03-04",
+  "son": "2026-12-18",
+  "arsivle_ortak_gun": 51,
+  "ortalama_fark_puan": 0.04,
+  "dogrulandi": true,
+  "zaman": "2026-12-18 18:52"
+ },
+ "verim_evds": null,
  "doviz_altin": {
   "USD": {
    "symbol": "USD",
@@ -11385,106 +11548,100 @@
  },
  "takvim_tr": [],
  "takvim_abd_onemli": [],
- "gram_altin_1y": {
-  "son": 6119.813,
-  "zirve_1y": 7549.471,
-  "zirveden_pct": -18.94,
-  "son_tarih": "2026-12-17"
- },
  "kuresel": {
   "brent_yahoo": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 88.22,
-   "gunluk_degisim_pct": -1.61,
-   "rsi14_tamamlanmis": 42.8535,
+   "son_fiyat": 88.2,
+   "gunluk_degisim_pct": -1.63,
+   "rsi14_tamamlanmis": 42.8215,
    "rsi14_anlik": null,
    "atr14": 3.5408,
    "52h_zirve_kapanis": 118.35,
-   "zirveden_pct": -25.46,
-   "haftalik_degisim_pct": 4.07,
-   "aylik_degisim_pct": -4.06,
+   "zirveden_pct": -25.48,
+   "haftalik_degisim_pct": 4.05,
+   "aylik_degisim_pct": -4.08,
    "gun_ici_dusuk": 86.64,
-   "gun_ici_yuksek": 88.35
+   "gun_ici_yuksek": 88.57
   },
   "sp500": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 7224.7202,
-   "gunluk_degisim_pct": 0.39,
+   "son_fiyat": 7288.0298,
+   "gunluk_degisim_pct": 1.27,
    "rsi14_tamamlanmis": 47.607,
-   "rsi14_anlik": 48.8529,
+   "rsi14_anlik": 51.4519,
    "atr14": 135.3478,
    "52h_zirve_kapanis": 7818.9302,
-   "zirveden_pct": -7.6,
-   "haftalik_degisim_pct": 2.24,
-   "aylik_degisim_pct": -1.35,
+   "zirveden_pct": -6.79,
+   "haftalik_degisim_pct": 3.14,
+   "aylik_degisim_pct": -0.49,
    "gun_ici_dusuk": 7181.0601,
-   "gun_ici_yuksek": 7229.54
+   "gun_ici_yuksek": 7292.8999
   },
   "nasdaq": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 24472.2109,
-   "gunluk_degisim_pct": 0.21,
+   "son_fiyat": 24714.1113,
+   "gunluk_degisim_pct": 1.2,
    "rsi14_tamamlanmis": 51.7198,
-   "rsi14_anlik": 52.1943,
+   "rsi14_anlik": 54.283,
    "atr14": 607.481,
    "52h_zirve_kapanis": 27599.7891,
-   "zirveden_pct": -11.33,
-   "haftalik_degisim_pct": 3.75,
-   "aylik_degisim_pct": 0.17,
+   "zirveden_pct": -10.46,
+   "haftalik_degisim_pct": 4.77,
+   "aylik_degisim_pct": 1.16,
    "gun_ici_dusuk": 24312.7441,
-   "gun_ici_yuksek": 24526.9082
+   "gun_ici_yuksek": 24738.377
   },
   "vix": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 19.52,
-   "gunluk_degisim_pct": -4.22,
+   "son_fiyat": 18.37,
+   "gunluk_degisim_pct": -9.86,
    "rsi14_tamamlanmis": 46.1714,
-   "rsi14_anlik": 44.8851,
+   "rsi14_anlik": 43.273,
    "atr14": 4.1118,
    "52h_zirve_kapanis": 35.89,
-   "zirveden_pct": -45.61,
-   "haftalik_degisim_pct": -16.04,
-   "aylik_degisim_pct": -31.36,
-   "gun_ici_dusuk": 19.51,
+   "zirveden_pct": -48.82,
+   "haftalik_degisim_pct": -20.99,
+   "aylik_degisim_pct": -35.41,
+   "gun_ici_dusuk": 18.36,
    "gun_ici_yuksek": 21.19
   },
   "dolar_endeksi": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 106.409,
-   "gunluk_degisim_pct": 0.34,
-   "rsi14_tamamlanmis": 69.0932,
+   "son_fiyat": 106.397,
+   "gunluk_degisim_pct": 0.33,
+   "rsi14_tamamlanmis": 69.0178,
    "rsi14_anlik": null,
-   "atr14": 0.6065,
+   "atr14": 0.6081,
    "52h_zirve_kapanis": 106.62,
-   "zirveden_pct": -0.2,
-   "haftalik_degisim_pct": 0.85,
-   "aylik_degisim_pct": 2.45,
+   "zirveden_pct": -0.21,
+   "haftalik_degisim_pct": 0.84,
+   "aylik_degisim_pct": 2.44,
    "gun_ici_dusuk": 105.812,
-   "gun_ici_yuksek": 106.424
+   "gun_ici_yuksek": 106.446
   },
   "abd_10y": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 4.981,
-   "gunluk_degisim_pct": 0.2,
-   "rsi14_tamamlanmis": 51.582,
+   "son_fiyat": 4.985,
+   "gunluk_degisim_pct": 0.28,
+   "rsi14_tamamlanmis": 51.9255,
    "rsi14_anlik": null,
    "atr14": 0.0702,
    "52h_zirve_kapanis": 5.311,
-   "zirveden_pct": -6.21,
-   "haftalik_degisim_pct": 2.01,
-   "aylik_degisim_pct": -1.68,
+   "zirveden_pct": -6.14,
+   "haftalik_degisim_pct": 2.09,
+   "aylik_degisim_pct": -1.6,
    "gun_ici_dusuk": 4.975,
    "gun_ici_yuksek": 4.993
   },
@@ -11492,95 +11649,95 @@
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 3648.6001,
-   "gunluk_degisim_pct": -2.3,
-   "rsi14_tamamlanmis": 41.8042,
+   "son_fiyat": 3654.1001,
+   "gunluk_degisim_pct": -2.16,
+   "rsi14_tamamlanmis": 42.0979,
    "rsi14_anlik": null,
-   "atr14": 108.1857,
+   "atr14": 108.1928,
    "52h_zirve_kapanis": 5318.3999,
-   "zirveden_pct": -31.4,
-   "haftalik_degisim_pct": -2.54,
-   "aylik_degisim_pct": -2.49,
-   "gun_ici_dusuk": 3644.3,
+   "zirveden_pct": -31.29,
+   "haftalik_degisim_pct": -2.39,
+   "aylik_degisim_pct": -2.35,
+   "gun_ici_dusuk": 3644.2,
    "gun_ici_yuksek": 3731.8
   },
   "tur_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 27.705,
-   "gunluk_degisim_pct": 0.2,
+   "son_fiyat": 27.8,
+   "gunluk_degisim_pct": 0.54,
    "rsi14_tamamlanmis": 34.6997,
-   "rsi14_anlik": 35.2824,
+   "rsi14_anlik": 36.2648,
    "atr14": 0.6027,
    "52h_zirve_kapanis": 43.74,
-   "zirveden_pct": -36.66,
-   "haftalik_degisim_pct": -4.23,
-   "aylik_degisim_pct": -11.06,
+   "zirveden_pct": -36.44,
+   "haftalik_degisim_pct": -3.91,
+   "aylik_degisim_pct": -10.75,
    "gun_ici_dusuk": 27.5801,
-   "gun_ici_yuksek": 27.705
+   "gun_ici_yuksek": 27.83
   },
   "eem_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 56.57,
-   "gunluk_degisim_pct": -1.67,
+   "son_fiyat": 57.015,
+   "gunluk_degisim_pct": -0.9,
    "rsi14_tamamlanmis": 46.7626,
-   "rsi14_anlik": 43.8983,
+   "rsi14_anlik": 45.1811,
    "atr14": 1.4564,
    "52h_zirve_kapanis": 71.21,
-   "zirveden_pct": -20.56,
-   "haftalik_degisim_pct": -1.27,
-   "aylik_degisim_pct": -2.26,
+   "zirveden_pct": -19.93,
+   "haftalik_degisim_pct": -0.5,
+   "aylik_degisim_pct": -1.49,
    "gun_ici_dusuk": 56.425,
-   "gun_ici_yuksek": 56.745
+   "gun_ici_yuksek": 57.045
   },
   "emb_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 89.725,
-   "gunluk_degisim_pct": -0.29,
+   "son_fiyat": 89.8,
+   "gunluk_degisim_pct": -0.21,
    "rsi14_tamamlanmis": 41.7579,
-   "rsi14_anlik": 38.437,
+   "rsi14_anlik": 39.3221,
    "atr14": 0.385,
    "52h_zirve_kapanis": 97.74,
-   "zirveden_pct": -8.2,
-   "haftalik_degisim_pct": -0.41,
-   "aylik_degisim_pct": -1.17,
+   "zirveden_pct": -8.12,
+   "haftalik_degisim_pct": -0.32,
+   "aylik_degisim_pct": -1.09,
    "gun_ici_dusuk": 89.54,
-   "gun_ici_yuksek": 89.725
+   "gun_ici_yuksek": 89.835
   },
   "hyg_etf": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": true,
-   "son_fiyat": 75.995,
-   "gunluk_degisim_pct": -0.35,
+   "son_fiyat": 76.075,
+   "gunluk_degisim_pct": -0.24,
    "rsi14_tamamlanmis": 44.2075,
-   "rsi14_anlik": 38.3089,
+   "rsi14_anlik": 39.9166,
    "atr14": 0.251,
    "52h_zirve_kapanis": 81.18,
-   "zirveden_pct": -6.39,
-   "haftalik_degisim_pct": -0.16,
-   "aylik_degisim_pct": -0.85,
+   "zirveden_pct": -6.29,
+   "haftalik_degisim_pct": -0.06,
+   "aylik_degisim_pct": -0.75,
    "gun_ici_dusuk": 75.84,
-   "gun_ici_yuksek": 76.01
+   "gun_ici_yuksek": 76.1
   },
   "bitcoin": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 44937.5195,
-   "gunluk_degisim_pct": 0.37,
-   "rsi14_tamamlanmis": 30.7049,
+   "son_fiyat": 45204.9297,
+   "gunluk_degisim_pct": 0.97,
+   "rsi14_tamamlanmis": 31.6557,
    "rsi14_anlik": null,
    "atr14": 2987.2525,
    "52h_zirve_kapanis": 86602.9141,
-   "zirveden_pct": -48.11,
-   "haftalik_degisim_pct": -5.57,
-   "aylik_degisim_pct": -24.94,
+   "zirveden_pct": -47.8,
+   "haftalik_degisim_pct": -5.0,
+   "aylik_degisim_pct": -24.49,
    "gun_ici_dusuk": 43881.8672,
    "gun_ici_yuksek": 45415.1172
   },
@@ -11588,15 +11745,15 @@
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 51.4143,
-   "gunluk_degisim_pct": 0.31,
-   "rsi14_tamamlanmis": 89.9137,
+   "son_fiyat": 51.4108,
+   "gunluk_degisim_pct": 0.3,
+   "rsi14_tamamlanmis": 89.8705,
    "rsi14_anlik": null,
    "atr14": 0.0901,
-   "52h_zirve_kapanis": 51.4143,
+   "52h_zirve_kapanis": 51.4108,
    "zirveden_pct": 0.0,
-   "haftalik_degisim_pct": 0.45,
-   "aylik_degisim_pct": 1.89,
+   "haftalik_degisim_pct": 0.44,
+   "aylik_degisim_pct": 1.88,
    "gun_ici_dusuk": 51.2269,
    "gun_ici_yuksek": 51.4304
   },
@@ -11604,25 +11761,25 @@
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-18",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 4.818,
-   "gunluk_degisim_pct": 0.27,
-   "rsi14_tamamlanmis": 52.1771,
+   "son_fiyat": 4.825,
+   "gunluk_degisim_pct": 0.42,
+   "rsi14_tamamlanmis": 52.7186,
    "rsi14_anlik": null,
    "atr14": 0.0775,
    "52h_zirve_kapanis": 5.089,
-   "zirveden_pct": -5.33,
-   "haftalik_degisim_pct": 1.77,
-   "aylik_degisim_pct": -1.35,
+   "zirveden_pct": -5.19,
+   "haftalik_degisim_pct": 1.92,
+   "aylik_degisim_pct": -1.21,
    "gun_ici_dusuk": 4.806,
    "gun_ici_yuksek": 4.833
   }
  },
  "usdt_prim": {
-  "usdt_try": 51.238,
+  "usdt_try": 51.216,
   "kaynak": "BtcTurk",
   "usdtry": 51.3043,
   "usdtry_kaynak": "doviz.com (borsapy)",
-  "prim_pct": -0.13,
+  "prim_pct": -0.17,
   "olagan_30g_pct": -0.03,
   "gozlem_gun": 22,
   "esikler": {
@@ -11632,20 +11789,10 @@
   "durum": "NORMAL"
  },
  "gram_altin_canli": {
-  "canli": 6008.64,
-  "ons_usd": 3648.6,
-  "ons_tarih": "2026-12-18",
-  "usdtry": 51.4143,
-  "kalibrasyon_orani": 0.9963,
-  "gozlem": 20,
-  "borsapy_son": 6119.81,
-  "borsapy_tarih": "2026-12-17",
-  "borsapy_update_time": "2026-12-17T00:00:00",
-  "fark_pct": -1.82,
-  "yontem": "ons × USD/TRY / 31,1035 × kalibrasyon (son 20 gün, borsapy gram kapanışlarına göre)",
-  "zirve_1y": 7549.47,
-  "zirveden_pct": -20.41,
-  "durum": "OK"
+  "durum": "SERİ EKSİK",
+  "eksik": [
+   "gram"
+  ]
  },
  "risk_primi": {
   "prim_bp": 297.5,
@@ -11668,29 +11815,29 @@
   }
  },
  "tetikler": {
-  "korunan_taban_mesafe_pct": -15.41,
-  "tez_cizgisi_mesafe_pct": -12.73,
+  "korunan_taban_mesafe_pct": -15.31,
+  "tez_cizgisi_mesafe_pct": -12.62,
   "k3_tetik_13000_alti_kapanis": true,
   "k3_yaklasiyor_anlik": false,
-  "tez_cizgisi_referans_kapanis": 10996.4,
+  "tez_cizgisi_referans_kapanis": 11009.96,
   "tez_cizgisi_haftalik_kirildi": true,
   "korunan_taban_3gun": false,
   "ma200_ustu": false,
-  "banka_minus_endeks_pct": -0.91,
+  "banka_minus_endeks_pct": -1.02,
   "kamu_alim_proxy": "YOK",
   "kamu_alim_proxy_not": "ZAYIF PROXY: banka primi faiz indirimi beklentisinden de gelebilir; haberle teyit şart",
-  "genislik_tabana_kilitli_tum": 9,
-  "genislik_yukselen_orani_tum": 43.2,
-  "genislik_yukselen_orani_bist30": 70.0,
-  "generaller_eksi_ordu_puan": 26.8,
-  "yapay_taban_sinyali": false,
-  "yapay_taban_gerekce": "yok",
+  "genislik_tabana_kilitli_tum": 13,
+  "genislik_yukselen_orani_tum": 41.1,
+  "genislik_yukselen_orani_bist30": 76.7,
+  "generaller_eksi_ordu_puan": 35.6,
+  "yapay_taban_sinyali": true,
+  "yapay_taban_gerekce": "generaller-ordu farkı >30 puan",
   "yabanci_1hafta_puan": 0.1477,
-  "nasdaq_zirveden_pct": -11.33,
+  "nasdaq_zirveden_pct": -10.46,
   "nasdaq_duzeltme_tetik": false,
-  "altin_zirveden_pct": -31.4,
+  "altin_zirveden_pct": -31.29,
   "altin_duzeltme_tetik": true,
-  "vix": 19.52,
+  "vix": 18.37,
   "brent": 89.43,
   "brent_kaynak": "borsapy",
   "brent_tarih": "2026-12-17",
@@ -11703,20 +11850,20 @@
     89.72
    ],
    "yahoo_tarih": "2026-12-17",
-   "yahoo_canli": 88.22,
+   "yahoo_canli": 88.2,
    "fark_pct": -0.26,
    "aralik_disi_pct": 0.0
   },
-  "gram_altin_zirveden_pct_borsapy": -18.94,
-  "gram_altin": 6008.64,
-  "gram_altin_zirveden_pct": -20.41,
-  "gram_altin_kaynak": "canlı (ons × USD/TRY, kalibre)",
+  "gram_altin_zirveden_pct_borsapy": null,
+  "gram_altin": null,
+  "gram_altin_zirveden_pct": null,
+  "gram_altin_kaynak": "borsapy (önceki günün kapanışı)",
   "politika_faizi": 36.0,
-  "ppk_kalan_gun": 34,
+  "ppk_kalan_gun": -8,
   "aofm": 39.0,
   "aofm_eksi_politika": 3.0,
   "ortulu_para_politikasi": "SIKILAŞMA",
-  "politika_faizi_kaynak": "OTOMATİK (TCMB 1 hafta repo tablosu) + sabit tutma varsayımı",
+  "politika_faizi_kaynak": "MANUEL (ayarlar.json)",
   "aofm_30g_degisim_puan": 3.0,
   "aofm_30g_yon": "SIKILAŞMA — fon getirileri önümüzdeki haftalarda artar",
   "fon_akis_pencere_gun": 30,
@@ -11782,14 +11929,17 @@
     "HVT",
     "IRY",
     "PRD",
-    "VKR"
+    "VKR",
+    "KHP"
    ],
    "ZBJ": [
-    "IRY"
+    "IRY",
+    "KHP"
    ],
    "BGP": [
     "IRY",
-    "PRD"
+    "PRD",
+    "KHP"
    ],
    "TIE": [
     "AKU",
@@ -11826,17 +11976,8 @@
     }
    ]
   },
-  "varlik_sinifi_ppf_ustu": {
-   "TL mevduat (1 ay, brüt)": {
-    "fark_1a": 0.67,
-    "fark_3a": 1.74,
-    "ardisik_is_gunu": 57,
-    "olgun": true
-   }
-  },
-  "varlik_sinifi_olgun": [
-   "TL mevduat (1 ay, brüt)"
-  ],
+  "varlik_sinifi_ppf_ustu": {},
+  "varlik_sinifi_olgun": [],
   "tahvil_zamanlama": {
    "iki_yil_verim": 41.81,
    "iki_yil_eksi_politika": 5.81,
@@ -11844,8 +11985,8 @@
    "pka_politika_faizi_beklentisi": 36.0,
    "beklenen_indirim_puan": 0.0,
    "yabanci_dibs_net_4hafta": null,
-   "kamu_borclanma_ppf_farki_1a": -1.94,
-   "kamu_borclanma_ppf_farki_3a": -3.64,
+   "kamu_borclanma_ppf_farki_1a": -2.0,
+   "kamu_borclanma_ppf_farki_3a": -3.84,
    "aofm_30g_yon": "SIKILAŞMA — fon getirileri önümüzdeki haftalarda artar"
   },
   "rakip_supheli": {
@@ -11871,7 +12012,7 @@
   "dolar_makasi_puan": 15.37,
   "dolar_gecis_tetik": false,
   "k3_donus_kapisi": {
-   "ma200": 13182.9143,
+   "ma200": 13182.9821,
    "ma200_ustu_2gun": false,
    "genislik_katilim": false,
    "yabanci_net_alici": true,
@@ -11915,8 +12056,8 @@
   "reel_getiri_yontem": "NET: getiri×(1-0.175) − TÜFE. 6 Ara: karar 90 günlük fon getirisi − son 3 ay TÜFE (aylık ortalama; Ocak/Nisan zam ayları tek başına alarm üretmesin), yoksa 30 gün − aylık TÜFE; ALARM <0.5, ACİL ≤0.0 (aylık %)",
   "kur_capraz": {
    "yahoo": {
-    "son": 51.4143,
-    "20g_pct": 1.89,
+    "son": 51.4108,
+    "20g_pct": 1.88,
     "tarih": "2026-12-18"
    },
    "doviz_com": {
@@ -11925,8 +12066,8 @@
     "tarih": "2026-12-17"
    },
    "seviye_fark_pct": 0.21,
-   "20g_fark_puan": 0.23,
-   "tl_stres_20g_pct": 1.89,
+   "20g_fark_puan": 0.22,
+   "tl_stres_20g_pct": 1.88,
    "tl_stres_kaynak": "Yahoo"
   },
   "bist_capraz": {
@@ -11962,9 +12103,9 @@
    }
   },
   "borsa_plani": {
-   "son_kapanis": 10996.4,
+   "son_kapanis": 11009.96,
    "son_kapanis_tarihi": "2026-12-18",
-   "haftalik_kapanis": 10996.4,
+   "haftalik_kapanis": 11009.96,
    "kurallar": [
     {
      "ad": "azalt1",
@@ -11972,7 +12113,7 @@
      "seviye": 12200,
      "islem": "TIE'nin ~1/3'ünü sat (adet Claude'un ana kaydında)",
      "durum": "BEKLİYOR",
-     "uzaklik_pct": 10.95
+     "uzaklik_pct": 10.81
     },
     {
      "ad": "azalt2",
@@ -11980,7 +12121,7 @@
      "seviye": 12600,
      "islem": "TIE'nin ~1/3'ünü daha sat (adet ana kayıtta)",
      "durum": "BEKLİYOR",
-     "uzaklik_pct": 14.58
+     "uzaklik_pct": 14.44
     },
     {
      "ad": "plan1",
@@ -11988,7 +12129,7 @@
      "seviye": 14000,
      "islem": "kalan pozisyonun yarısını sat",
      "durum": "BEKLİYOR",
-     "uzaklik_pct": 27.31
+     "uzaklik_pct": 27.16
     },
     {
      "ad": "plan2",
@@ -11996,7 +12137,7 @@
      "seviye": 14450,
      "islem": "kalan pozisyonun tamamını sat",
      "durum": "BEKLİYOR",
-     "uzaklik_pct": 31.41
+     "uzaklik_pct": 31.24
     },
     {
      "ad": "koruma",
@@ -12004,23 +12145,23 @@
      "seviye": 10500,
      "islem": "kalan pozisyonun yarısını sat (koruma)",
      "durum": "YAPILDI",
-     "uzaklik_pct": -4.51
+     "uzaklik_pct": -4.63
     },
     {
      "ad": "iz_koruma",
      "tip": "haftalik_kapanis_alti",
-     "seviye": 9900.0,
+     "seviye": 9910.0,
      "islem": "kalan TIE'nin tamamını sat (iz süren koruma)",
      "durum": "BEKLİYOR",
-     "uzaklik_pct": -9.97,
-     "dayanak": "en yüksek haftalık kapanış 10,996 (2026-12-18) − %10"
+     "uzaklik_pct": -9.99,
+     "dayanak": "en yüksek haftalık kapanış 11,010 (2026-12-18) − %10"
     }
    ],
    "refleks": {
     "durum": {
      "baslangic": "2026-12-07",
      "adimlar": [],
-     "en_yuksek_haftalik": 10996.4,
+     "en_yuksek_haftalik": 11009.96,
      "en_yuksek_tarih": "2026-12-18",
      "sonraki_adim": "2027-01-18"
     },
@@ -12048,9 +12189,9 @@
     },
     "donus_gun": {
      "t": "2026-12-18",
-     "k": 10996.4,
-     "degisim_pct": 0.96,
-     "hacim_orani": 1.13,
+     "k": 11009.96,
+     "degisim_pct": 1.09,
+     "hacim_orani": 1.2,
      "kismi": false
     },
     "panik_gunu_taban": 17.0
@@ -12088,50 +12229,50 @@
   },
   "kuresel_akis": {
    "turkiye_vs_gelismekte": {
-    "tur_5g_pct": -4.23,
-    "eem_5g_pct": -1.27,
-    "fark_5g_puan": -2.96,
-    "tur_20g_pct": -11.06,
-    "eem_20g_pct": -2.26,
-    "fark_20g_puan": -8.8,
+    "tur_5g_pct": -3.91,
+    "eem_5g_pct": -0.5,
+    "fark_5g_puan": -3.41,
+    "tur_20g_pct": -10.75,
+    "eem_20g_pct": -1.49,
+    "fark_20g_puan": -9.26,
     "durum": "NORMAL",
     "seans_ici": true,
     "okuma": "TUR: Türkiye hisseleri (dolar, ABD'de işlem görür); EEM: tüm gelişmekte olan ülkeler"
    },
    "kuresel_kredi": {
-    "hyg_20g_pct": -0.85,
-    "emb_20g_pct": -1.17,
-    "hyg_zirveden_pct": -6.39,
-    "emb_zirveden_pct": -8.2,
+    "hyg_20g_pct": -0.75,
+    "emb_20g_pct": -1.09,
+    "hyg_zirveden_pct": -6.29,
+    "emb_zirveden_pct": -8.12,
     "durum": "NORMAL"
    },
    "bitcoin": {
-    "son_usd": 44937.5195,
-    "gunluk_pct": 0.37,
-    "haftalik_pct": -5.57,
-    "zirveden_pct": -48.11,
-    "son_cumadan_beri_pct": -4.25,
+    "son_usd": 45204.9297,
+    "gunluk_pct": 0.97,
+    "haftalik_pct": -5.0,
+    "zirveden_pct": -47.8,
+    "son_cumadan_beri_pct": -3.68,
     "son_cuma": "2026-12-11"
    }
   },
   "bist_dolar": {
-   "son": 213.88,
+   "son": 214.16,
    "tarih": "2026-12-18",
-   "usdtry": 51.4143,
+   "usdtry": 51.4108,
    "52h_zirve": 333.69,
    "52h_dip": 208.99,
-   "zirveden_pct": -35.9,
-   "dipten_pct": 2.34,
-   "yuzdelik_1y": 4.4,
-   "20g_degisim_pct": -2.85,
+   "zirveden_pct": -35.82,
+   "dipten_pct": 2.47,
+   "yuzdelik_1y": 4.8,
+   "20g_degisim_pct": -2.72,
    "durum": "52 HAFTANIN DİBİNE YAKIN (dolar bazında ucuz)"
   },
   "usdt_prim": {
-   "usdt_try": 51.238,
+   "usdt_try": 51.216,
    "kaynak": "BtcTurk",
    "usdtry": 51.3043,
    "usdtry_kaynak": "doviz.com (borsapy)",
-   "prim_pct": -0.13,
+   "prim_pct": -0.17,
    "olagan_30g_pct": -0.03,
    "gozlem_gun": 22,
    "esikler": {
@@ -12180,8 +12321,8 @@
   },
   "kalibrasyon": {
    "bist_oynaklik": {
-    "gerceklesen_20g": 22.2,
-    "gerceklesen_60g": 26.3,
+    "gerceklesen_20g": 22.3,
+    "gerceklesen_60g": 26.4,
     "simulasyon_varsayimi": 27.0,
     "durum": "UYUMLU"
    },
@@ -12242,26 +12383,11 @@
        },
        "oneri": "Altın payını %25-30'a çıkarmayı değerlendir (kademeli; banka altın hesabı ya da fiziki)",
        "ilk_gorulme": "2026-12-14"
-      },
-      {
-       "anahtar": "altin_basamak_1",
-       "yon": "AL/ARTIR",
-       "sinyal": "Gram altın zirveden %-20.41 — 1. alım basamağı (≤%-18): hedef altın payı %20",
-       "kosullar": {
-        "gram_zirveden": -20.41,
-        "basamak": 1,
-        "esik": -18.0,
-        "hedef_pay": 20.0,
-        "fed_gevseme": false,
-        "sonraki": "zirveden %-24 → pay %22.5"
-       },
-       "oneri": "Altın payını hedefe (%20) tamamla — tutar ana kayıttaki adetlerle; kaynak para piyasası fonu. Sonraki: zirveden %-24 → pay %22.5. Not: Fed gevşemiyor — düşüş sürebilir, bu yüzden kademeli",
-       "ilk_gorulme": "2026-12-14"
       }
      ],
      "bekle": {
-      "gram_zirveden_pct": -20.41,
-      "gram_kaynak": "canlı (ons × USD/TRY, kalibre)",
+      "gram_zirveden_pct": null,
+      "gram_kaynak": "borsapy (önceki günün kapanışı)",
       "fed_gevseme": false,
       "tl_stres": 1,
       "stres_sonrasi": {
@@ -12275,7 +12401,7 @@
         "basamak": 1,
         "zirveden": -18.0,
         "hedef_pay": 20.0,
-        "ulasildi": true
+        "ulasildi": false
        },
        {
         "basamak": 2,
@@ -12362,8 +12488,8 @@
     "yurtdisi": {
      "sinyaller": [],
      "bekle": {
-      "nasdaq_zirveden": -11.33,
-      "sp500_zirveden": -7.6,
+      "nasdaq_zirveden": -10.46,
+      "sp500_zirveden": -6.79,
       "fed_gevseme": false
      },
      "durum": "BEKLE"
@@ -12414,7 +12540,7 @@
      }
     },
     "fed_gevseme_beklentisi": {
-     "abd10y_1a_pct": -1.68,
+     "abd10y_1a_pct": -1.6,
      "durum": false
     }
    },
@@ -12758,7 +12884,7 @@
  "bildirim": {
   "yeni": [],
   "acik": [],
-  "calisma": "50324688637",
+  "calisma": "50331388365",
   "kapilar": {
    "nasdaq_zirveden_alt": -20.0,
    "rotasyon_min_buyukluk": 1000000000,
@@ -12769,9 +12895,9 @@
   "hatirlatma_sayisi": 1
  },
  "fonoloji_cagri": {
-  "cagri": 0,
-  "limit_429": 0,
-  "bekleme_sn": 0.0,
+  "cagri": 184,
+  "limit_429": 3,
+  "bekleme_sn": 92.0,
   "hata": 0
  },
  "kaynak_karnesi": {
@@ -12780,31 +12906,38 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 08:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
-   "bu_calisma": null
+   "bu_calisma": [
+    8,
+    8
+   ]
   },
   "tefas": {
    "durum": "İYİ",
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 08:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
-   "bu_calisma": null
+   "bu_calisma": [
+    25,
+    25
+   ]
   },
   "evds": {
    "durum": "İYİ",
    "son_deneme_sayisi": 20,
-   "basari_pct": 95,
-   "ardisik_basarisiz": 0,
+   "basari_pct": 90,
+   "ardisik_basarisiz": 1,
    "son_basari": "2026-12-18 18:17",
    "basarisiz_saatler": {
-    "13": 1
+    "13": 1,
+    "18": 1
    },
    "bu_calisma": [
-    1,
-    1
+    13,
+    0
    ]
   },
   "yahoo": {
@@ -12812,7 +12945,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 18:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
    "bu_calisma": [
     15,
@@ -12824,7 +12957,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 18:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
    "bu_calisma": [
     9,
@@ -12834,24 +12967,28 @@
   "yabanci_payi": {
    "durum": "İYİ",
    "son_deneme_sayisi": 20,
-   "basari_pct": 95,
-   "ardisik_basarisiz": 0,
+   "basari_pct": 90,
+   "ardisik_basarisiz": 1,
    "son_basari": "2026-12-18 08:17",
    "basarisiz_saatler": {
-    "08": 1
+    "08": 1,
+    "18": 1
    },
-   "bu_calisma": null
+   "bu_calisma": [
+    2,
+    0
+   ]
   },
   "doviz_altin": {
    "durum": "İYİ",
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 18:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
    "bu_calisma": [
-    9,
-    9
+    8,
+    8
    ]
   },
   "tahvil_faizi": {
@@ -12859,7 +12996,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 18:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -12871,16 +13008,19 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 08:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
-   "bu_calisma": null
+   "bu_calisma": [
+    1,
+    1
+   ]
   },
   "takvim": {
    "durum": "İYİ",
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 18:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -12892,7 +13032,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-18 18:17",
+   "son_basari": "2026-12-18 18:52",
    "basarisiz_saatler": {},
    "bu_calisma": [
     1,
@@ -12900,38 +13040,94 @@
    ]
   }
  },
- "calisma_suresi_dk": 0.4,
+ "calisma_suresi_dk": 25.5,
  "saglik": {
-  "ozet": "TAMAM",
-  "issue_tetikleyen": [],
-  "ariza_ozet": "TAMAM",
-  "ariza_tetikleyen": [],
-  "sure_dk": 0.4,
+  "ozet": "SORUN VAR",
+  "issue_tetikleyen": [
+   "enflasyon",
+   "evds_aofm",
+   "evds_brut_doviz_rezerv",
+   "evds_mevduat_tl_1ay",
+   "evds_mevduat_tl_3ay",
+   "evds_net_uluslararasi_rezerv",
+   "evds_pka_12ay_enflasyon",
+   "evds_pka_faiz",
+   "evds_pka_kur",
+   "evds_tufe_endeks",
+   "evds_yabanci_dibs_net_haftalik",
+   "evds_yabanci_hisse_net_haftalik",
+   "politika_faizi_guncelle",
+   "yabanci_orani_toplu"
+  ],
+  "ariza_ozet": "SORUN VAR",
+  "ariza_tetikleyen": [
+   "enflasyon",
+   "evds_aofm",
+   "evds_brut_doviz_rezerv",
+   "evds_mevduat_tl_1ay",
+   "evds_mevduat_tl_3ay",
+   "evds_net_uluslararasi_rezerv",
+   "evds_pka_12ay_enflasyon",
+   "evds_pka_faiz",
+   "evds_pka_kur",
+   "evds_tufe_endeks",
+   "evds_yabanci_dibs_net_haftalik",
+   "evds_yabanci_hisse_net_haftalik",
+   "politika_faizi_guncelle",
+   "yabanci_orani_toplu"
+  ],
+  "sure_dk": 25.5,
   "en_yavas_moduller_sn": {
-   "politika_tcmb": 3.7,
-   "enflasyon": 3.5,
-   "genislik_tum_piyasa": 2.2,
-   "borsapy_endeks_XU100": 1.2,
-   "borsapy_endeks_XHOLD": 1.2,
-   "evds_aofm": 1.2,
-   "tahvil": 0.7,
-   "borsapy_endeks_XUMAL": 0.5,
-   "fx_USD": 0.5,
-   "yahoo_brent_yahoo": 0.5
+   "yabanci_orani": 251.2,
+   "rakip_tarama": 226.0,
+   "evds_pka_faiz": 121.1,
+   "evds_pka_kur": 120.9,
+   "yabanci_orani_toplu": 60.5,
+   "evds_aofm": 60.5,
+   "evds_yabanci_hisse_net_haftalik": 60.5,
+   "evds_yabanci_dibs_net_haftalik": 60.5,
+   "evds_mevduat_tl_1ay": 60.5,
+   "evds_mevduat_tl_3ay": 60.5
   },
   "hatali_moduller": {
+   "politika_tcmb": "NOT: ConnectionError: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Merkez+Bankasi+Faiz+Oranlari/1+Hafta+Repo  — elle girilen politika faizi kullanılıyor",
+   "politika_faizi_guncelle": "UYARI: 2026-12-10 PPK geçti; TCMB faiz tablosu okunamadı → ayarlar.json politika_faizi güncellenmeli.",
+   "yabanci_orani_toplu": "HATA: APIError: API Error: Failed to screen stocks: timed out",
+   "yabanci_orani_kismi": "NOT: yabancı oranı kaynağı yavaş — 150 sn sınırında 0/30 hisse alındı",
+   "yabanci_orani": "NOT: HATA: ValueError: yabancı oranı: 0/30 hisse alınabildi (0 hata) → önceki veri kullanıldı",
+   "evds_aofm": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "aofm_onceki_veri": "NOT: fonlama faizi (AOFM) alınamadı → önceki değer kullanıldı (%39.0, 2026-12-18)",
+   "evds_yabanci_hisse_net_haftalik": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_yabanci_dibs_net_haftalik": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_mevduat_tl_1ay": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_mevduat_tl_3ay": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_tufe_endeks": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_pka_12ay_enflasyon": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_brut_doviz_rezerv": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_net_uluslararasi_rezerv": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_dth_yurtici": "NOT: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out — yeni seri (gösterge)",
+   "evds_usd_tcmb": "NOT: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out — yeni seri (gösterge)",
+   "evds_pka_kur": "HATA: ValueError: 12 ay kur beklentisi bulunamadı; adaylar: [bie_pkauo alınamadı: APIError]; [bie_urbek alınamadı: APIError]",
+   "evds_pka_faiz": "HATA: ValueError: politika faizi beklentisi bulunamadı; adaylar: [bie_pkauo alınamadı: APIError]; [bie_urbek alınamadı: APIError]",
+   "evds_onceki_veri": "NOT: EVDS'den 12 seri alınamadı → önceki veri korundu: yabanci_hisse_net_haftalik, yabanci_dibs_net_haftalik, mevduat_tl_1ay, mevduat_tl_3ay, tufe_endeks, pka_12ay_enflasyon, brut_doviz_rezerv, net_uluslararasi_rezerv, dth_yurtici, usd_tcmb, pka_kur_beklentisi, pka_faiz_beklentisi",
+   "rezerv_rt": "NOT: ConnectionError: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/cc755e33-b5c0-4632-bfe4-2434d35da011/RT20261218TR.pdf?MOD=AJPERES (Caused by NewConnectionError(\" — swap hariç rezerv göstergesi bu turda güncellenmedi",
+   "enflasyon": "HATA: APIError: API Error: Failed to fetch inflation data: [Errno 101] Network is unreachable",
    "tahvil": "NOT: borsapy (doviz.com) okunamadı (HATA: DataNotAvailableError: Bond table not found on page) → yedek kaynak: doviz.com (kendi okuma)",
+   "verim_evds": "NOT: süre bütçesi (25 dk) doldu — bu turda atlandı, önceki veri korunur",
+   "gram_altin_gecmis": "NOT: süre bütçesi (25 dk) doldu — bu turda atlandı, önceki veri korunur",
    "ozel_tahvil_BGP": "NOT: BGP özel sektör tahvili payı %6.6 (30 günde +6.35 puan) — 2026-12-13 'gördüm' işaretli (%7.61); %9.61 olursa yeniden uyarır",
+   "tahvil_analiz": "NOT: süre bütçesi (25 dk) doldu — bu turda atlandı, önceki veri korunur",
    "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %30.91'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_altin_tl_sigorta": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): TL stresi var — altın sigortasını büyütme zamanı",
-   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): Gram altın zirveden %-20.41 — 1. alım basamağı (≤%-18): hedef altın payı %20",
-   "firsat_rotasyon_YLB": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): YLB yerine PRD — 1 yılda 2.6326 puan önde, 25 gündür aday"
+   "firsat_rotasyon_YLB": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): YLB yerine PRD — 1 yılda 2.6326 puan önde, 25 gündür aday",
+   "firsat_altin_basamak_1_kalkti": "NOT: fırsat radarı sinyali kalktı: Gram altın zirveden %-20.41 — 1. alım basamağı (≤%-18): hedef altın payı %20"
   },
   "tum_moduller": {
    "ayarlar": "OK",
    "borsapy_import": "OK",
    "yfinance_import": "OK",
-   "politika_tcmb": "OK",
+   "politika_tcmb": "NOT: ConnectionError: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Merkez+Bankasi+Faiz+Oranlari/1+Hafta+Repo  — elle girilen politika faizi kullanılıyor",
+   "politika_faizi_guncelle": "UYARI: 2026-12-10 PPK geçti; TCMB faiz tablosu okunamadı → ayarlar.json politika_faizi güncellenmeli.",
    "borsapy_endeks_XU100": "OK",
    "borsapy_endeks_XU030": "OK",
    "borsapy_endeks_XBANK": "OK",
@@ -12941,11 +13137,66 @@
    "borsapy_endeks_XUMAL": "OK",
    "genislik_tum_piyasa": "OK",
    "genislik_bist30": "OK",
-   "evds_aofm": "OK",
-   "enflasyon": "OK",
+   "yabanci_orani_toplu": "HATA: APIError: API Error: Failed to screen stocks: timed out",
+   "yabanci_orani_kismi": "NOT: yabancı oranı kaynağı yavaş — 150 sn sınırında 0/30 hisse alındı",
+   "yabanci_orani": "NOT: HATA: ValueError: yabancı oranı: 0/30 hisse alınabildi (0 hata) → önceki veri kullanıldı",
+   "fonoloji_YLB": "OK",
+   "fonoloji_IJV": "OK",
+   "fonoloji_ZBJ": "OK",
+   "fonoloji_BGP": "OK",
+   "fonoloji_YOT": "OK",
+   "fonoloji_TIE": "OK",
+   "fonoloji_AKU": "OK",
+   "fonoloji_DLY": "OK",
+   "fon_bilgi_YLB": "OK",
+   "fon_ucret_YLB": "OK",
+   "fon_YLB": "OK",
+   "fon_bilgi_IJV": "OK",
+   "fon_ucret_IJV": "OK",
+   "fon_IJV": "OK",
+   "fon_bilgi_ZBJ": "OK",
+   "fon_ucret_ZBJ": "OK",
+   "fon_ZBJ": "OK",
+   "fon_bilgi_BGP": "OK",
+   "fon_ucret_BGP": "OK",
+   "fon_BGP": "OK",
+   "fon_bilgi_YOT": "OK",
+   "fon_ucret_YOT": "OK",
+   "fon_YOT": "OK",
+   "fon_bilgi_TIE": "OK",
+   "fon_ucret_TIE": "OK",
+   "fon_TIE": "OK",
+   "fon_bilgi_AKU": "OK",
+   "fon_ucret_AKU": "OK",
+   "fon_AKU": "OK",
+   "fon_bilgi_DLY": "OK",
+   "fon_ucret_DLY": "OK",
+   "fon_DLY": "OK",
+   "fon_akis": "OK",
+   "fon_tutarlilik": "OK",
+   "rakip_tarama": "OK",
+   "evds_aofm": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "aofm_onceki_veri": "NOT: fonlama faizi (AOFM) alınamadı → önceki değer kullanıldı (%39.0, 2026-12-18)",
+   "evds_yabanci_hisse_net_haftalik": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_yabanci_dibs_net_haftalik": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_mevduat_tl_1ay": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_mevduat_tl_3ay": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_tufe_endeks": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_pka_12ay_enflasyon": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_brut_doviz_rezerv": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_net_uluslararasi_rezerv": "HATA: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out",
+   "evds_dth_yurtici": "NOT: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out — yeni seri (gösterge)",
+   "evds_usd_tcmb": "NOT: APIError: API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out — yeni seri (gösterge)",
+   "evds_pka_kur": "HATA: ValueError: 12 ay kur beklentisi bulunamadı; adaylar: [bie_pkauo alınamadı: APIError]; [bie_urbek alınamadı: APIError]",
+   "evds_pka_faiz": "HATA: ValueError: politika faizi beklentisi bulunamadı; adaylar: [bie_pkauo alınamadı: APIError]; [bie_urbek alınamadı: APIError]",
+   "evds_onceki_veri": "NOT: EVDS'den 12 seri alınamadı → önceki veri korundu: yabanci_hisse_net_haftalik, yabanci_dibs_net_haftalik, mevduat_tl_1ay, mevduat_tl_3ay, tufe_endeks, pka_12ay_enflasyon, brut_doviz_rezerv, net_uluslararasi_rezerv, dth_yurtici, usd_tcmb, pka_kur_beklentisi, pka_faiz_beklentisi",
+   "rezerv_rt": "NOT: ConnectionError: HTTPSConnectionPool(host='www.tcmb.gov.tr', port=443): Max retries exceeded with url: /wps/wcm/connect/cc755e33-b5c0-4632-bfe4-2434d35da011/RT20261218TR.pdf?MOD=AJPERES (Caused by NewConnectionError(\" — swap hariç rezerv göstergesi bu turda güncellenmedi",
+   "enflasyon": "HATA: APIError: API Error: Failed to fetch inflation data: [Errno 101] Network is unreachable",
    "tahvil": "NOT: borsapy (doviz.com) okunamadı (HATA: DataNotAvailableError: Bond table not found on page) → yedek kaynak: doviz.com (kendi okuma)",
    "tahvil_doviz_kendi": "OK",
    "verim_arsivi": "OK",
+   "verim_gecmisi_tv": "OK",
+   "verim_evds": "NOT: süre bütçesi (25 dk) doldu — bu turda atlandı, önceki veri korunur",
    "fx_USD": "OK",
    "fx_EUR": "OK",
    "fx_gram-altin": "OK",
@@ -12956,7 +13207,7 @@
    "fx_usd_gecmis": "OK",
    "takvim_tr": "OK",
    "takvim_abd": "OK",
-   "gram_altin_gecmis": "OK",
+   "gram_altin_gecmis": "NOT: süre bütçesi (25 dk) doldu — bu turda atlandı, önceki veri korunur",
    "yahoo_brent_yahoo": "OK",
    "yahoo_sp500": "OK",
    "yahoo_nasdaq": "OK",
@@ -12984,11 +13235,12 @@
    "bist_dolar_hesap": "OK",
    "ozel_tahvil_BGP": "NOT: BGP özel sektör tahvili payı %6.6 (30 günde +6.35 puan) — 2026-12-13 'gördüm' işaretli (%7.61); %9.61 olursa yeniden uyarır",
    "ozel_tahvil_hesap": "OK",
+   "tahvil_analiz": "NOT: süre bütçesi (25 dk) doldu — bu turda atlandı, önceki veri korunur",
    "kalibrasyon_hesap": "OK",
    "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %30.91'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_altin_tl_sigorta": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): TL stresi var — altın sigortasını büyütme zamanı",
-   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): Gram altın zirveden %-20.41 — 1. alım basamağı (≤%-18): hedef altın payı %20",
    "firsat_rotasyon_YLB": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): YLB yerine PRD — 1 yılda 2.6326 puan önde, 25 gündür aday",
+   "firsat_altin_basamak_1_kalkti": "NOT: fırsat radarı sinyali kalktı: Gram altın zirveden %-20.41 — 1. alım basamağı (≤%-18): hedef altın payı %20",
    "firsat_radari_hesap": "OK",
    "gunluk_arsiv": "OK",
    "bildirim_hesap": "OK",
