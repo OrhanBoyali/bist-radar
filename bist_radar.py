@@ -921,7 +921,7 @@ def tcmb_block():
         out["aofm"] = {"not": "EVDS_API_KEY tanımlı değil — fiili fonlama maliyeti alınmıyor"}
         return out
     def _aofm():
-        ev = bp.evds_series("TP.APIFON4", period="3mo", frequency="daily")   # frekans açıkça (22 Eyl dersi)
+        ev = evds_cagir(bp.evds_series, "TP.APIFON4", period="3mo", frequency="daily")   # frekans açıkça (22 Eyl dersi)
         df = ev.to_frame() if isinstance(ev, pd.Series) else ev
         df = to_dt_index(df.copy())
         num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
@@ -958,7 +958,7 @@ def evds_kesif():
     out = {"zaman": NOW.strftime("%Y-%m-%d %H:%M")}
     for ad, terim in KESIF_TERIMLER.items():
         try:
-            df = bp.evds_search(terim)
+            df = evds_cagir(bp.evds_search, terim)
             out[ad] = {"terim": terim, "sonuc": J(df.head(20)) if hasattr(df, "head") else J(df)}
         except Exception as e:
             out[ad] = {"terim": terim, "hata": f"{type(e).__name__}: {str(e)[:150]}"}
@@ -996,7 +996,7 @@ def evds_kesif2():
             out["grup_" + ad] = {"grup": grup, "hata": f"{type(ex).__name__}: {str(ex)[:150]}"}
     for ad, terim in KESIF2_TERIMLER.items():
         try:
-            out["ara_" + ad] = {"terim": terim, "sonuc": J(bp.evds_search(terim).head(25))}
+            out["ara_" + ad] = {"terim": terim, "sonuc": J(evds_cagir(bp.evds_search, terim).head(25))}
         except Exception as ex:
             out["ara_" + ad] = {"terim": terim, "hata": f"{type(ex).__name__}: {str(ex)[:150]}"}
     try:
@@ -1029,9 +1029,40 @@ EVDS_DENEME = {"dth_yurtici", "usd_tcmb"}        # 6 Ara: yeni seriler — kod/b
 EVDS_ESKI_ESIK = {"haftalik": 21, "aylik": 70}   # bu kadar gün yeni veri yoksa uyarı
 DTH_ARALIK_MN_USD = (50_000, 600_000)            # makullük: yurt içi yerleşik DTH (milyon $)
 
+# ---- 19 Ara: EVDS DEVRE KESİCİ ----
+# 18 Ara 18:52: GitHub sunucusu EVDS'ye bağlanamadı; her seri SSL zaman aşımında ~1–2 dk bekledi → 25 dk süre
+# bütçesi EVDS'de bitti, gram altın geçmişi ve tahvil analizi atlandı (gram canlı fiyat boş kaldı).
+# Art arda EVDS_KESICI_ESIK bağlantı hatasından sonra bu turdaki diğer EVDS çağrıları hemen atlanır
+# (hata yine kaydedilir, önceki veri evds_birlestir/aofm_yedek ile korunur).
+EVDS_KESICI = {"ardisik": 0, "acik": False, "atlanan": 0}
+EVDS_KESICI_ESIK = 2
+
+def baglanti_hatasi_mi(ex):
+    m = f"{type(ex).__name__}: {ex}".lower()
+    return any(x in m for x in ("timed out", "timeout", "handshake", "connectionerror", "max retries",
+                                "network is unreachable", "connection reset", "connection refused"))
+
+def evds_cagir(fn, *a, **k):
+    """bp.evds_series / bp.evds_search çağrısı, devre kesiciyle."""
+    if EVDS_KESICI["acik"]:
+        EVDS_KESICI["atlanan"] += 1
+        raise ConnectionError("EVDS devre kesici açık — bu turda EVDS'ye ulaşılamadı, deneme atlandı")
+    try:
+        sonuc = fn(*a, **k)
+    except Exception as ex:
+        if baglanti_hatasi_mi(ex):
+            EVDS_KESICI["ardisik"] += 1
+            if EVDS_KESICI["ardisik"] >= EVDS_KESICI_ESIK and not EVDS_KESICI["acik"]:
+                EVDS_KESICI["acik"] = True
+                HEALTH["evds_devre_kesici"] = (f"NOT: EVDS'ye art arda {EVDS_KESICI['ardisik']} kez bağlanılamadı → "
+                                               f"bu turdaki diğer EVDS çağrıları atlandı (önceki veri korunur, süre bütçesi korunur)")
+        raise
+    EVDS_KESICI["ardisik"] = 0
+    return sonuc
+
 def _evds_frame(code, yil=2, freq=None):
     start = (NOW - timedelta(days=365 * yil)).strftime("%Y-%m-%d")
-    df = bp.evds_series(code, start=start, frequency=freq) if freq else bp.evds_series(code, start=start)
+    df = evds_cagir(bp.evds_series, code, start=start, frequency=freq) if freq else evds_cagir(bp.evds_series, code, start=start)
     df = df.to_frame() if isinstance(df, pd.Series) else df
     df = to_dt_index(df.copy())
     num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
@@ -2385,7 +2416,7 @@ def verim_gecmisi_evds():
     else:
         for terim in VERIM_ARAMA_TERIMLERI:
             try:
-                df = bp.evds_search(terim, scope="series")
+                df = evds_cagir(bp.evds_search, terim, scope="series")
             except Exception as e:
                 adaylar.append(f"[{terim}: {type(e).__name__}: {str(e)[:60]}]")
                 continue
@@ -2420,7 +2451,7 @@ def verim_gecmisi_evds():
                                 f"o zamana kadar kaba tahmin kullanılır")
         return {k: v for k, v in out.items() if k != "seri"}
     start = (NOW - timedelta(days=550)).strftime("%Y-%m-%d")
-    df = bp.evds_series(secilen[0], start=start, frequency="daily")
+    df = evds_cagir(bp.evds_series, secilen[0], start=start, frequency="daily")
     df = df.to_frame() if isinstance(df, pd.Series) else df
     df = to_dt_index(df.copy())
     num = [c for c in df.columns if pd.api.types.is_numeric_dtype(df[c])]
