@@ -343,6 +343,10 @@ o["aofm_yedek"] = [br.aofm_yedek({"oran": 38.0, "tarih": "2026-12-17"}, _iyi, "2
                    br.aofm_yedek({"hata": "alınamadı"}, _iyi, "2026-12-17")[1],
                    br.aofm_yedek({"hata": "alınamadı"}, _iyi, "2026-12-30")[1],
                    br.aofm_yedek(None, None, "2026-12-17")[1]]
+# 19 Ara: bağlantı hatası tanıma (EVDS devre kesici)
+o["baglanti"] = [br.baglanti_hatasi_mi(Exception("API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out")),
+                 br.baglanti_hatasi_mi(ConnectionError("Max retries exceeded")), br.baglanti_hatasi_mi(OSError("[Errno 101] Network is unreachable")),
+                 br.baglanti_hatasi_mi(ValueError("12 ay kur beklentisi bulunamadı")), br.baglanti_hatasi_mi(KeyError("TP.X"))]
 # 14 Ara: kaynak karnesi "1 gündür başarı yok" hafta sonunu saymaz
 from datetime import datetime as _dt
 o["hafta_ici"] = [round(br.hafta_ici_saniye(_dt(2026, 12, 11, 18, 52), _dt(2026, 12, 14, 8, 17)) / 3600, 2),
@@ -1227,6 +1231,10 @@ def main():
          and str(d_evds_koru["saglik"]["tum_moduller"].get("evds_brut_doviz_rezerv", "")).startswith("HATA")
          and "kısmen önceki veri" in str(d_evds_koru.get("evds_resmi_zamani")),
                                                                     "EVDS kopukluğu: arıza yine bildirilir, korunan seriler not ve zaman damgasında görünür"),
+        (str(d_evds_koru["saglik"]["tum_moduller"].get("evds_devre_kesici", "")).startswith("NOT:")
+         and sum("devre kesici" in str(v) for k, v in d_evds_koru["saglik"]["tum_moduller"].items() if k.startswith("evds_")) >= 5,
+                                                                    "EVDS devre kesici: art arda 2 bağlantı hatasından sonra diğer EVDS çağrıları beklemeden atlanır (süre bütçesi korunur)"),
+        ("evds_devre_kesici" not in d["saglik"]["tum_moduller"],   "EVDS devre kesici: EVDS erişilebilirken devreye girmez"),
         (_tls(d_tl_tasi).get("durum") == "VAR" and _tls(d_tl_tasi).get("tasinan") == ["rezerv_dususu"]
          and "rezerv_dususu" in _tls(d_tl_tasi).get("eksik_girdi", [])
          and _tl_tasi_dosya.get("durum") == "STRES"
@@ -1422,6 +1430,7 @@ def main():
         (_vk.get("evds_birlestir") == [1.0, True, "alınamadı", 2.0, True, ["a"], [], "2026-12-04"],
                                                                     "EVDS birleştirme: alınamayan seri önceki iyi veriyle dolar, yeni veri ve iki kez kopukluk doğru işlenir"),
         (_vk.get("hafta_ici") == [13.42, 25.13, 133.42],             "Kaynak karnesi: 'bir gündür başarı yok' süresi hafta sonunu saymaz"),
+        (_vk.get("baglanti") == [True, True, True, False, False],   "EVDS devre kesici: yalnız bağlantı/zaman aşımı hataları sayılır, veri hataları sayılmaz"),
         (_vk.get("aofm_yedek") == [False, 39.0, True, False, False],
                                                                     "AOFM alınamazsa önceki değer (≤7 gün) kullanılır; daha eskisi kullanılmaz"),
         (_vk.get("as_mi") == [True, True, True, True, False, False],
