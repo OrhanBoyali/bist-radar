@@ -20,6 +20,15 @@
   "ozel_tahvil_onay": {
     "BGP": {"seviye": 7.61, "tarih": "2026-12-13"}
   },
+  "_kural_sinavlari_not": "22 Ara: her kuralın 'hâlâ doğru mu?' diye son sınandığı tarih ve o günkü fonlama faizi. 35 günden eski ya da faiz 2+ puan değişmişse raporda not çıkar; Claude kuralı yeniden sınayıp tarihi günceller. Varlık sınavı (borsa, altın, dolar, ABD hissesi ↔ para piyasası fonu) radarda her ağır çalışmada kendiliğinden yapılır (output/kural_sinavi.json).",
+  "kural_sinavlari": {
+    "borsa_plani": {"tarih": "2026-12-22", "aofm": 39.0},
+    "altin_payi": {"tarih": "2026-12-22", "aofm": 39.0},
+    "altin_stres_payi": {"tarih": "2026-12-22", "aofm": 39.0},
+    "doviz_gecisi": {"tarih": "2026-12-22", "aofm": 39.0},
+    "mevduat_farki": {"tarih": "2026-12-22", "aofm": 39.0},
+    "yurtdisi_tetigi": {"tarih": "2026-12-22", "aofm": 39.0}
+  },
   "_bildirim_not": "15 Ara (kullanıcı kararı A): telefona yalnız anlaşılmış alım-satım kapıları gider (GitHub kaydı kullanıcıya atanır + adı anılır → GitHub Mobile anlık bildirimi). Kapılar: borsa planı kuralları, pozisyon kuralları, özel tahvil eşikleri (BGP %9,61/%10), fırsat radarı döviz geçişi / altın zirve-stres sonrası / mevduat teklifi / tahvil gir-çık, gram altın tamamlama seviyesi, Nasdaq zirveden tetik, fon geçişinde aday büyüklüğü (rotasyon_hafta hafta üst üste ≥ rotasyon_min_buyukluk), tarihli hatırlatmalar. Her kapı bir kez; kapanıp tekrar_gun gün sonra açılırsa yeniden. Veri arızaları sessiz kayıt (atama yok). gram_altin_alt: altın payının ~%23,5'e indiği fiyat — Claude portföy değiştikçe günceller. Metinler herkese açık: tutar/adet yazılmaz. 16 Ara: radarın yurt dışı AL/ARTIR'ı (ABD 10Y faiz 1 ayda −%6 vekili) telefona gitmez — kullanıcının kapısı Fed'in gerçek kararı; Claude Fed toplantısı sonrası elle bakar.",
   "bildirim_kapilari": {
     "gram_altin_alt": 5650,
