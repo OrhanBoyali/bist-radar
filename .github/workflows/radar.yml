@@ -63,12 +63,20 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh issue list --label alim-satim --state all --limit 100 --json body --jq '{kayitlar: .}' > bildirim_giden.json || rm -f bildirim_giden.json
-      - run: python bist_radar.py
+      - id: radar
+        run: python bist_radar.py
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
           FONOLOJI_KEY: ${{ secrets.FONOLOJI_KEY }}
           RADAR_AGIR: ${{ inputs.agir }}
           RADAR_BILDIRIM_TEST: ${{ inputs.test_bildirim }}
+
+      - name: Arıza durumunu hesapla
+        if: always()
+        continue-on-error: true
+        env:
+          BETIK_SONUC: ${{ steps.radar.outcome }}
+        run: python3 ariza.py durum
 
       - name: JSON'u depoya yaz
         run: |
@@ -87,39 +95,27 @@ jobs:
           done
           echo "::error::Depoya yazılamadı (5 deneme)"; exit 1
 
-      # 15 Ara (kullanıcı kararı): veri arızası SESSİZ kayıt — atama/anma yok, telefon çalmaz; Claude gündemde bakar.
-      # Alım-satım olayları (fırsat, borsa planı, pozisyon, özel tahvil) arıza sayılmaz, aşağıda ayrı bildirilir.
-      - name: Veri arızası varsa sessiz kayıt aç
+      # 22 Ara (kullanıcı kararı; 15 Ara'daki "sessiz kayıt"ın yerine): arıza iki çalışma üst üste sürerse telefona gider
+      # (kayıt kullanıcıya atanır), düzelince kayıt kapanır. Kural: ariza.py (testli). Alım-satım olayları aşağıda ayrı.
+      - name: Arıza kaydını aç / kapat
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ ! -f output/radar.json ]; then
-            BODY="radar.json hiç üretilmedi — betik çalışmadı. Actions loguna bak."
-            STATUS="SORUN VAR"
-          else
-            STATUS=$(python -c "
-          import json
-          try:
-              s=json.load(open('output/radar.json'))['saglik']; print(s.get('ariza_ozet', s['ozet']))
-          except Exception as e: print('SORUN VAR')")
-            BODY=$(python -c "
-          import json
-          try:
-              s=json.load(open('output/radar.json'))['saglik']; h=s['hatali_moduller']
-              for k in s.get('ariza_tetikleyen', list(h)): print(f'- **{k}**: {h.get(k)}')
-          except Exception as e: print(f'- **radar.json okunamadı**: {e}')")
-          fi
-          echo "Arıza durumu: $STATUS"
-          if [ "$STATUS" != "TAMAM" ]; then
-            gh label create radar-hata --color d73a4a --description "Veri modülü kırıldı (sessiz kayıt)" --force || true
-            OPEN=$(gh issue list --label radar-hata --state open --json number --jq 'length')
-            if [ "$OPEN" = "0" ]; then
-              gh issue create --label radar-hata \
-                --title "Radar veri arızası (sessiz kayıt) — $(date -u +%F)" \
-                --body "$(printf 'Otomatik tespit. Hatalı modüller:\n\n%s\n\nYedek kaynaklar devrede olabilir. Claude gündemde bakar; düzelince kapatılabilir.' "$BODY")"
-            fi
-          fi
+          gh label create radar-hata --color d73a4a --description "Radar veri arızası (telefona bildirilir)" --force || true
+          gh issue list --label radar-hata --state all --limit 50 --json number,state,body > ariza_kayit.json || rm -f ariza_kayit.json
+          python3 ariza.py uzlastir
+          N=$(python3 -c "import json; print(len(json.load(open('ariza_is.json'))['ac']))")
+          for i in $(seq 0 $((N - 1))); do
+            python3 -c "import json; x=json.load(open('ariza_is.json'))['ac'][$i]; open('ariza_baslik.txt','w').write(x['baslik']); open('ariza_govde.md','w').write(x['govde'])"
+            for d in 1 2 3; do
+              gh issue create --label radar-hata --assignee OrhanBoyali --title "⚠️ $(cat ariza_baslik.txt)" --body-file ariza_govde.md && break
+              echo "::warning::arıza kaydı açılamadı (deneme $d)"; sleep $((d * 10))
+            done
+          done
+          for n in $(python3 -c "import json; print(*json.load(open('ariza_is.json'))['kapat'])"); do
+            gh issue close "$n" --comment "Arıza düzeldi, veri yeniden geliyor." || true
+          done
 
       # 15 Ara (kullanıcı kararı A): yalnız anlaşılmış alım-satım kapıları telefona gider. Kayıt kullanıcıya ATANIR
       # → GitHub Mobile anlık bildirimi ("Assigned"). Ad ANILMAZ: anma + atama aynı anda 2 bildirim üretiyordu (15 Ara deneme).

@@ -222,6 +222,42 @@ kontrol(N("2026-12-22 23:10", "2026-12-22 18:55:00") == "TAMAM" and N("2026-12-2
 kontrol(N("2026-12-22 11:41", None) == "TETIKLE" and nobetci.karar(None, datetime(2026, 12, 22, 13, 41))[0] == "UYAR", "Rapor dosyası yok ya da bozuk → çalıştırır / haber verir")
 kontrol(N("2026-12-22 11:41", "2026-12-22 11:18:00", bild=False) == "UYAR", "Radar çalışıyor ama uyarı bölümü çökmüş → haber verir")
 
+print("9b) Arıza: telefona gider, bir kez, düzelince kapanır")
+import ariza
+def rap(agir=False, cokme=None, **h):
+    tum = {"evds_aofm": "OK", "enflasyon": "OK", **h}
+    bad = {k: v for k, v in tum.items() if v != "OK"}
+    return {"agir_calisma": agir, **({"cokme": cokme} if cokme else {}), "saglik": {"tum_moduller": tum, "hatali_moduller": bad, "ariza_tetikleyen": sorted(k for k, v in bad.items() if not v.startswith("NOT"))}}
+def ariza_akis(raporlar, kayitlar=None, gonderilsin=True):
+    d, K, out = {}, list(kayitlar or []), []
+    for i, r in enumerate(raporlar):
+        d = json.loads(json.dumps(ariza.hesapla(r, d, f"2026-12-23 {8 + i:02d}:17", "failure" if r is None else "success")))
+        x = ariza.uzlastir(d, K)
+        for a in x["ac"] if gonderilsin or i > 2 else []:
+            K.append({"number": 100 + len(K), "state": "OPEN", "body": a["govde"]})
+        for k in K:
+            k["state"] = "CLOSED" if k["number"] in x["kapat"] else k["state"]
+        out.append((len(x["ac"]), len(x["kapat"])))
+    return out, K
+E = {"evds_aofm": "HATA: APIError: bağlantı", "enflasyon": "HATA: APIError: bağlantı"}
+kontrol(ariza_akis([rap(**E), rap()])[0] == [(0, 0), (0, 0)], "Tek çalışmada düzelen kesinti telefonu çaldırmaz")
+o, K = ariza_akis([rap(**E), rap(**E), rap(**E), rap(), rap()])
+kontrol(o == [(0, 0), (1, 0), (0, 0), (0, 1), (0, 0)] and "Merkez Bankası verileri" in K[0]["body"], "Süren arıza ikinci çalışmada bir kez çalar, düzelince kaydı kapanır")
+kontrol(ariza_akis([rap(**E), rap(**E), rap(yahoo_x="HATA: a", **E), rap(yahoo_x="HATA: a", **E)])[0] == [(0, 0), (1, 0), (0, 0), (1, 0)], "Açık bir arıza varken çıkan ikinci, farklı arıza da bildirilir (18 Ara'da kaybolmuştu)")
+kontrol(ariza_akis([rap(True, tahvil_analiz="HATA: x"), rap(), rap(), rap(True, tahvil_analiz="OK")])[0] == [(0, 0), (1, 0), (0, 0), (0, 1)], "Günde iki kez okunan veri: arada denenmediği saatlerde 'düzeldi' sanılmaz")
+kontrol(ariza_akis([rap(yahoo_x="HATA: a"), rap(), rap()])[0] == [(0, 0)] * 3, "Her saat okunan veri bir kez bozulup sonra listeden çıkarsa arıza sürüyor sanılmaz")
+kontrol(ariza_akis([rap(cokme="ValueError", ana_akis="ValueError")] * 2 + [rap()])[0] == [(0, 0), (1, 0), (0, 1)], "Radar çökerse çalar, dönünce kapanır")
+kontrol(ariza_akis([None, None, rap()])[0] == [(1, 0), (0, 0), (0, 1)], "Betik hiç başlamazsa beklemeden, günde bir kez çalar")
+kontrol(ariza_akis([rap(**E)] * 5, gonderilsin=False)[0] == [(0, 0), (1, 0), (1, 0), (1, 0), (0, 0)], "Arıza bildirimi GitHub'a düşmezse yeniden denenir")
+kontrol(ariza.uzlastir(ariza.hesapla(rap(**E), {"Merkez Bankası verileri": {"ilk": "x", "sayi": 3}}, "y"), None) == {"ac": [], "kapat": []}, "GitHub listesi okunamazsa ne açar ne kapatır")
+kontrol(ariza_akis([rap()], [{"number": 13, "state": "OPEN", "body": "eski düzen"}])[0] == [(0, 1)] and ariza_akis([rap(**E)], [{"number": 13, "state": "OPEN", "body": "eski düzen"}])[0] == [(0, 0)], "Eski düzenden açık kalan kayıt, arıza yoksa kapanır")
+kontrol(ariza_akis([rap(tahvil="NOT: yedek çalıştı")] * 3)[0] == [(0, 0)] * 3, "Yedek kaynağı devrede olan veri arıza sayılmaz")
+K = ariza_akis([rap(**E)] * 2)[1]; K[0]["state"] = "CLOSED"; d = {"Merkez Bankası verileri": {"ilk": "2026-12-23 08:17", "sayi": 9, "moduller": E}}
+kontrol(ariza.uzlastir(d, K) == {"ac": [], "kapat": []}, "Sen kaydı elle kapatırsan her saat yeniden açılmaz")
+for bozuk in (None, [], "x", {"a": 1}, {"Merkez Bankası verileri": None}):
+    ariza.hesapla(rap(**E), bozuk, "2026-12-23 08:17"); ariza.uzlastir(bozuk if isinstance(bozuk, dict) else {}, [])
+kontrol(True, "Bozuk arıza durum dosyası çökertmez")
+
 import ast, collections
 sayim = collections.Counter(n.name for n in ast.parse(open(os.path.join(KOK, "bist_radar.py"), encoding="utf-8").read()).body if isinstance(n, (ast.FunctionDef, ast.ClassDef)))
 kontrol(not [k for k, n in sayim.items() if n > 1], "Kodda aynı adlı iki işlev yok (biri diğerini sessizce bozar)")

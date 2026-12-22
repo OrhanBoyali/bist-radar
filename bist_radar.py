@@ -3757,7 +3757,7 @@ def kural_yasi(kurallar, simdi_aofm, bugun):
             out.append(f"{ad} ({gun} gün" + (f", faiz {fark:.1f} puan değişti)" if fark >= SINAV_KURAL_FAIZ else ")"))
     return out
 
-# ---- 15 Ara: ALIM-SATIM BİLDİRİMİ (telefona; kullanıcı kararı A + arızalar sessiz) ----
+# ---- 15 Ara: ALIM-SATIM BİLDİRİMİ (telefona; kullanıcı kararı A). Arızalar ayrı: ariza.py (22 Ara'dan beri onlar da telefona) ----
 # Yalnız kullanıcıyla anlaşılmış kapılar. Her kapı bir kez bildirilir; koşul kapanıp en az tekrar_gun gün sonra
 # yeniden açılırsa tekrar bildirilir. Metinler herkese açık issue'ya gider: tutar/adet YOK.
 BILDIRIM_FILE = "output/bildirim_durum.json"
@@ -4133,7 +4133,7 @@ def kor_girdiler(C):
     return out
 
 def kapi_kor(C, acik):
-    """Bir alarmın verisi üst üste iş günlerince alınamıyorsa o alarm çalışmıyor demektir. Tek seferlik arıza sessiz kalır."""
+    """Bir alarmın verisi üst üste iş günlerince alınamıyorsa o alarm çalışmıyor demektir. (İlk arıza bildirimi: ariza.py)"""
     d, bugun = C["koruma"].setdefault("kor", {}), C["bugun"]
     C["kor"] = kor_girdiler(C)
     for ad in list(d):
@@ -4547,7 +4547,13 @@ def main():
         if _aofm_eski:
             HEALTH["aofm_onceki_veri"] = f"NOT: fonlama faizi (AOFM) alınamadı → önceki değer kullanıldı (%{R['tcmb']['aofm'].get('oran')}, {R['tcmb']['aofm'].get('tarih')})"
         if os.environ.get("EVDS_API_KEY"):
-            if gunluk_saat or not prev.get("evds_resmi"):
+            # 22 Ara: eksik kalan seri bir sonraki ağır çalışmayı (yarım gün) beklemez; ağır çalışmalar arasında en çok 5 kez yeniden denenir
+            _evds_t = 0 if gunluk_saat else int(prev.get("evds_tekrar") or 0)
+            _evds_eksik = [a for a, v in (prev.get("evds_resmi") or {}).items() if a not in EVDS_DENEME and isinstance(v, dict)
+                           and (v.get("onceki_veri") or v.get("hata"))]
+            _evds_yeniden = bool(_evds_eksik) and _evds_t < 5 and not gunluk_saat
+            R["evds_tekrar"] = _evds_t + 1 if _evds_yeniden else _evds_t
+            if gunluk_saat or _evds_yeniden or not prev.get("evds_resmi"):
                 # 14 Ara: alınamayan seri önceki iyi verinin üstüne yazılmaz (14 Ara 08:17 bağlantı kopukluğu
                 # tüm EVDS'yi boşalttı → rezerv koşulu düştü → yanlış "TL stresi YOK")
                 R["evds_resmi"], _korunan = evds_birlestir(evds_resmi(), prev.get("evds_resmi"))
@@ -4962,7 +4968,7 @@ def main():
               if not k.startswith(("yahoo_yedek", "yedek_")) and not str(v).startswith("NOT:")}
     R["calisma_suresi_dk"] = round(gecen_dk(), 1)
     # 15 Ara: alım-satım olayları (fırsat, borsa planı, pozisyon, özel tahvil) arıza sayılmaz — onlar telefona
-    # ayrı bildirimle gider (R["bildirim"]); arıza kaydı sessiz açılır (atama/anma yok)
+    # ayrı bildirimle gider (R["bildirim"]); arıza kaydını ariza.py yönetir (22 Ara: iki çalışma sürerse telefona gider)
     ariza = sorted(k for k, v in bp_bad.items() if not alim_satim_mi(k, v))
     R["saglik"] = {"ozet": "TAMAM" if not bp_bad else "SORUN VAR", "issue_tetikleyen": sorted(bp_bad),
                    "ariza_ozet": "TAMAM" if not ariza else "SORUN VAR", "ariza_tetikleyen": ariza,
