@@ -219,6 +219,7 @@ def screen_funds(fund_type="YAT", limit=50, **k):
         ("BY2", "BÜYÜK2 PORTFÖY PARA PİYASASI FONU", 3.25, 10.5, 48.8),
         ("BY3", "BÜYÜK3 PORTFÖY PARA PİYASASI FONU", 3.25, 10.5, 48.5),
         ("TKP", "KAPALI PORTFÖY PARA PİYASASI FONU", 3.28, 10.55, 49.2),     # künyede TEFAS'ta kapalı
+        ("TGM", "YENİ PORTFÖY PARA PİYASASI FONU", 3.40, 11.1, None),        # 22 Ara: TEFAS'ta işlem görmüyor, 1 yılı dolmamış
         # BIST 30 endeks
         ("TIE", "İŞ PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ FONU", -5.02, 2.0, 31.28),
         ("AKU", "AK PORTFÖY BIST 30 ENDEKSİ HİSSE SENEDİ FONU", -3.54, 3.0, 35.68),

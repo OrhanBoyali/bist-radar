@@ -1371,6 +1371,12 @@ def _kunye_cek(code):
     return {"buyukluk": J(bi.get("fund_size")), "yatirimci": J(bi.get("investor_count")),
             "satis_valoru": J(bi.get("sell_valor")), "risk": J(bi.get("risk_value")), "kunye_kaynak": "borsapy"}
 
+def tefas_disi(k):
+    """22 Ara: Fonoloji kapalı fonu "TEFAS'ta İşlem Görmüyor" diye yazıyor; "KAPALI" arayan işaret bunu tanımıyordu (KHP önerildi).
+    Yalnız ÖNERİ listelerinde kullanılır: sınıf ortalamaları ve elimizdeki fonun takibi (YLB de böyle görünür) değişmez."""
+    k = k or {}
+    return bool(k.get("tefas_kapali")) or "ISLEM GORMUYOR" in _tr_up(k.get("tefas_durum") or "")
+
 def _kunye_isaretle(k):
     durum = _tr_up((k or {}).get("tefas_durum") or "")
     k["tefas_kapali"] = bool(durum) and ("KAPAL" in durum or "CLOSED" in durum or "PASIF" in durum)
@@ -1679,7 +1685,7 @@ def rakip_tarama():
                 item.update(gecis_basabas(bizim_kun, item, grup != "para_piyasasi"))
                 if kun.get("kucuk"):
                     item["not"] = "küçük fon — likidite riski"
-                if kun.get("tefas_kapali"):
+                if tefas_disi(kun):
                     item["not"] = "TEFAS'ta işleme kapalı"
                 aday_list.append(item)
             buyuk = [a for a in aday_list if not a.get("not") and a.get("buyukluk")][:5]
@@ -1911,7 +1917,7 @@ def tahvil_adaylari(df, kunye, supheli):
     aday, bilinmeyen = [], 0
     for _, x in d.iterrows():
         k = kunye.get(x["fund_code"]) or {}
-        if k.get("tefas_kapali"):
+        if tefas_disi(k):
             continue
         if "kamu_payi" not in k:
             bilinmeyen += 1
@@ -3455,7 +3461,14 @@ def firsat_radari(R):
     oz_esik = float({**OZEL_TAHVIL_VARSAYILAN, **(AYAR.get("ozel_tahvil_esik") or {})}.get("pay_pct", 10.0))
     oz_pay = {x.get("kod"): x.get("ozel_payi") for g in ("para_piyasasi",)
               for x in (((R.get("rakip_tarama") or {}).get(g) or {}).get("siralama") or []) if isinstance(x, dict)}
+    # 22 Ara: gün içinde önbellekten gelen (düzeltme öncesi seçilmiş) aday da burada elenir
+    disi = {x.get("kod") for g in ("para_piyasasi", "bist30_endeks")
+            for x in (((R.get("rakip_tarama") or {}).get(g) or {}).get("siralama") or []) if isinstance(x, dict) and tefas_disi(x)}
     for fon, adaylar in (T.get("rakip_olgun_adaylar") or {}).items():
+        for a in adaylar or []:
+            if a.get("kod") in disi:
+                HEALTH[f"firsat_rotasyon_{fon}_{a['kod']}_tefas"] = f"NOT: {fon}→{a['kod']} önerilmedi — {a['kod']} TEFAS'ta işlem görmüyor"
+        adaylar = [a for a in (adaylar or []) if a.get("kod") not in disi]
         # 2 Kas: veri hatası koruması (para piyasasında yılda >15 puan fark gerçekçi değil) + aday bazında susturma
         tavan = 15.0 if fon in CEPHANE else 40.0
         riskli = {a.get("kod") for a in (adaylar or []) if fon in CEPHANE and oz_pay.get(a.get("kod")) is not None
@@ -3472,8 +3485,9 @@ def firsat_radari(R):
         adaylar = temiz
         if adaylar:
             a = adaylar[0]
+            fark = "1 yıllık geçmişi yok" if a.get("fark_1y") is None else f"1 yılda {a['fark_1y']} puan önde"
             koy("para_piyasasi" if fon in CEPHANE else "borsa", f"rotasyon_{fon}", "DEĞERLENDİR",
-                f"{fon} yerine {a.get('kod')} — 1 yılda {a.get('fark_1y')} puan önde, {a.get('aday_gun')} gündür aday",
+                f"{fon} yerine {a.get('kod')} — {fark}, {a.get('aday_gun')} gündür aday",
                 {"adaylar": adaylar}, f"{a.get('kod')} künyesini (kurucu, büyüklük, portföy) incele; geçişi değerlendir")
     # TAHVİL
     ta = (R.get("tahvil_analiz") or {}).get("fonlar") or {}

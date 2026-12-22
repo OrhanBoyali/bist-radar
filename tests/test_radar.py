@@ -114,6 +114,15 @@ json.dump(_d, open(br.FIRSAT_FILE, "w", encoding="utf-8"))
 br.HEALTH.clear()
 o9 = br.firsat_radari(R(gz=-20.0, a10=1.0))
 h9 = dict(br.HEALTH)
+# 22 Ara (KHP olayı): TEFAS'ta işlem görmeyen aday önbellekten gelse de önerilmez; 1 yılı dolmamış adayda "None" yazmaz
+br.HEALTH.clear()
+_r = R()
+_r["tetikler"]["rakip_olgun_adaylar"] = {"YLB": [{"kod": "KHX", "fark_1y": None, "aday_gun": 20}, {"kod": "PRX", "fark_1y": 2.6, "aday_gun": 27}],
+                                         "BGP": [{"kod": "GNC", "fark_1y": None, "aday_gun": 22}], "ZBJ": [{"kod": "KHX", "fark_1y": None, "aday_gun": 20}]}
+_r["rakip_tarama"]["para_piyasasi"]["siralama"] = [{"kod": "KHX", "ozel_payi": 0.7, "tefas_durum": "TEFAS'ta İşlem Görmüyor", "tefas_kapali": False},
+    {"kod": "PRX", "ozel_payi": 0.0, "tefas_durum": "AKTİF"}, {"kod": "GNC", "ozel_payi": 0.0, "tefas_durum": "AKTİF"}]
+o10 = br.firsat_radari(_r)
+h10 = dict(br.HEALTH)
 sev = lambda h, k: str(h.get(k, ""))[:5]
 an = lambda o, v: [x["anahtar"] for x in o["varliklar"].get(v, {}).get("sinyaller", []) if x["yon"] != "SUSTURULDU"]
 print(json.dumps({"ozet1": o1["ozet"], "altin1": an(o1, "altin"), "tahvil1": an(o1, "tahvil"), "tahvil3": an(o3, "tahvil"),
@@ -132,7 +141,9 @@ print(json.dumps({"ozet1": o1["ozet"], "altin1": an(o1, "altin"), "tahvil1": an(
    "basamak6": o6["varliklar"]["altin"]["bekle"]["basamaklar"],
    "yeniden6": [sev(h6, "firsat_altin_basamak_1"), sev(h6, "firsat_altin_basamak_2")],
    "yeniden8": [sev(h8, "firsat_altin_basamak_1"), sev(h8, "firsat_altin_basamak_2"), sev(h8, "firsat_altin_basamak_3")],
-   "eski9": sev(h9, "firsat_altin_basamak_1")}, ensure_ascii=False))
+   "eski9": sev(h9, "firsat_altin_basamak_1"),
+   "tefas10": {x["anahtar"]: x["sinyal"] for x in o10["varliklar"].get("para_piyasasi", {}).get("sinyaller", [])},
+   "tefas_not10": sorted(k for k, v in h10.items() if k.endswith("_tefas") and str(v).startswith("NOT"))}, ensure_ascii=False))
 """
     tmp = tempfile.mkdtemp()
     open(os.path.join(tmp, "ayarlar.json"), "w", encoding="utf-8").write(json.dumps(
@@ -504,12 +515,14 @@ df = pd.DataFrame([
   {"fund_code": "TDX", "name": "ÖRNEK YABANCI BORÇLANMA ARAÇLARI FONU", "_n": "ORNEK YABANCI BORCLANMA ARACLARI FONU"},
   {"fund_code": "ZPX", "name": "ÖRNEK KATILIM DÖVİZ KİRA SERTİFİKASI FONU", "_n": "ORNEK KATILIM DOVIZ KIRA SERTIFIKASI FONU"},
   {"fund_code": "YFX", "name": "ÖRNEK KİRA SERTİFİKALARI KATILIM FONU", "_n": "ORNEK KIRA SERTIFIKALARI KATILIM FONU"},
+  {"fund_code": "TGX", "name": "ÖRNEK DIŞI BORÇLANMA ARAÇLARI FONU", "_n": "ORNEK DISI BORCLANMA ARACLARI FONU"},
   {"fund_code": "TLX", "name": "ÖRNEK BORÇLANMA ARAÇLARI FONU", "_n": "ORNEK BORCLANMA ARACLARI FONU"}])
 df["elenen"] = None
 for c in ("return_1m", "return_3m", "return_1y"):
     df[c] = 1.0
 k = {"TDX": {"kamu_payi": 88, "ozel_payi": 5.6, "buyukluk": 5e8}, "ZPX": {"kamu_payi": 86, "ozel_payi": 0, "buyukluk": 9e8},
-     "YFX": {"kamu_payi": 75, "ozel_payi": 15.3, "buyukluk": 7e8}, "TLX": {"kamu_payi": 90, "ozel_payi": 2, "buyukluk": 9e8}}
+     "YFX": {"kamu_payi": 75, "ozel_payi": 15.3, "buyukluk": 7e8}, "TLX": {"kamu_payi": 90, "ozel_payi": 2, "buyukluk": 9e8},
+     "TGX": {"kamu_payi": 95, "ozel_payi": 0, "buyukluk": 9e8, "tefas_durum": "TEFAS'ta İşlem Görmüyor"}}
 print(json.dumps([a["kod"] for a in br.tahvil_adaylari(df, k, set())["adaylar"]]))
 """
     env = dict(os.environ, PYTHONPATH=MOCK + os.pathsep + KOK)
@@ -1105,6 +1118,12 @@ def main():
         (_fr.get("ozel1") == ["firsat_rotasyon_YLB_IRY_ozel"] and "41.69" in _fr.get("ozel_metin1", "")
          and "rotasyon_YLB" not in _fr.get("ppf1", []) and any("ZZB" in x for x in _fr.get("ppf_sinyal1", [])),
                                                                     "Geçiş filtresi: özel sektör borcu %10'u aşan aday (IRY %41,7) önerilmez, not düşer; düşük riskli aday önerilir"),
+        # --- 22 Ara: KHP olayı — kaynak kapalı fona "TEFAS'ta İşlem Görmüyor" diyor, 1 yıllık getiri boş ---
+        (_fr.get("tefas10", {}).get("rotasyon_YLB", "").startswith("YLB yerine PRX") and "rotasyon_ZBJ" not in _fr.get("tefas10", {"rotasyon_ZBJ": 1})
+         and _fr.get("tefas_not10") == ["firsat_rotasyon_YLB_KHX_tefas", "firsat_rotasyon_ZBJ_KHX_tefas"],
+                                                                    "Geçiş filtresi: TEFAS'ta işlem görmeyen aday önerilmez, not düşer; işlem gören sıradaki aday önerilir"),
+        ("1 yıllık geçmişi yok" in _fr.get("tefas10", {}).get("rotasyon_BGP", "") and "None" not in str(_fr.get("tefas10", "None")),
+                                                                    "Geçiş metni: 1 yılı dolmamış adayda 'None' yerine '1 yıllık geçmişi yok' yazar"),
         (_fr.get("tahvil1") == ["tahvil_cik_YOT"] and "GUX" in _fr.get("tahvil_not1", "")
          and set(_fr.get("tahvil3", [])) == {"tahvil_cik_YOT", "tahvil_gir_GUX"},
                                                                     "Fırsat radarı: tahvil ÇIK/AL sinyalleri; TL stresi varken giriş (AL) bastırılır ve not düşer (1 Ara)"),
@@ -1397,6 +1416,10 @@ def main():
         ("TKP" in pp.get("tefas_kapali", []),                       "Rakip v2: künyede TEFAS'ta kapalı görünen fon işaretlenir"),
         ({"ZPX", "BY1"} <= set(T.get("rakip_gecis_adaylari", {}).get("YLB", [])), "Rakip v2: büyük adaylar özet listede"),
         (not {"KCK", "TKP"} & set(T.get("rakip_gecis_adaylari", {}).get("YLB", [])), "Rakip v2: küçük ve kapalı fon büyük adaylara girmez"),
+        ("TGM" in adaylar("para_piyasasi", "YLB") and all("TGM" not in x for x in T.get("rakip_gecis_adaylari", {"": ["TGM"]}).values()),
+                                                                    "Rakip v2: \"TEFAS'ta İşlem Görmüyor\" yazan fon listede görünür ama büyük adaylara (öneriye) girmez (22 Ara KHP)"),
+        ("YLB" in fon and "YLB" in T.get("reel_getiri", {}) and bool(pp["bizim"]["YLB"].get("buyuk_adaylar")),
+                                                                    "Elimizdeki fon TEFAS'ta işlem görmese de (YLB) takibi ve karşılaştırması sürer"),
         (all(r.get("buyukluk") for r in pp.get("siralama", []) if r.get("bizim")), "Rakip v2: bizim fonların künyesi dolu"),
         # --- Fon evreni (29 Eyl): bütün fonlar tek tabloda + kategori özetleri ---
         # --- Geçiş karar çerçevesi (30 Eyl): kalıcılık + başabaş + risk ---
