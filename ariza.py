@@ -65,8 +65,8 @@ def uzlastir(durum, kayitlar):
         ac.append({"baslik": "Radar arızası: " + ", ".join(yeni),
                    "govde": f"{', '.join(yeni)} en az iki çalışmadır alınamıyor (başlangıç: {min(durum[a]['ilk'] for a in yeni)}). "
                             "Bu sürede ona bağlı uyarılar eksik ya da eski veriyle çalışabilir.\n\n"
-                            "Senin bir şey yapman gerekmiyor: radar her saat yeniden dener, Claude hafta içi sabah ve akşam kontrolünde bakıp düzeltir. "
-                            "Bir karar gerekirse sana sorar. Düzelince bu kayıt kendiliğinden kapanır.\n\n"
+                            "Radar her saat yeniden dener; düzelince bu kayıt kendiliğinden kapanır. Birkaç saat içinde kapanmazsa Claude'a **gündem** yaz: "
+                            "nedenini bulup düzeltir, yalnız bir karar gerekirse sana sorar.\n\n"
                             f"Teknik ayrıntı:\n{ayr}\n\n" + "\n".join(f"<!-- {im(a)} -->" for a in yeni)})
     aktif = [im(ad) for ad in durum]
     kapat = []
