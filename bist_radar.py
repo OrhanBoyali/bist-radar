@@ -267,6 +267,10 @@ def ayarlari_yukle():
                                                         ("tekrar_gun", 1, 60)) if k in v)
             and all(isinstance(x, dict) and isinstance(x.get("tarih"), str) and len(x["tarih"]) == 10
                     and isinstance(x.get("metin"), str) for x in (v.get("hatirlatmalar") or [])),
+        # 22 Ara: kuralların son sınandığı tarih ve o günkü fonlama faizi — {"borsa_plani": {"tarih": "2026-12-22", "aofm": 39.0}}
+        "kural_sinavlari": lambda v: isinstance(v, dict) and all(
+            isinstance(x, dict) and isinstance(x.get("tarih"), str) and len(x["tarih"]) == 10
+            and num(x.get("aofm"), 0, 200) for x in v.values()),
         # 30 Eki: piyasa takvimi (tatil / yarım gün, PPK tarihleri) ve USDT primi eşikleri
         "tatiller": lambda v: isinstance(v, list) and all(isinstance(x, dict) and isinstance(x.get("tarih"), str)
                                                           and len(x["tarih"]) == 10 and x.get("tur") in ("tam", "yarim") for x in v),
@@ -3621,6 +3625,126 @@ def borsa_refleks(plan, durum, kap, kap_t, hk, hk_t, bugun):
     d["sonraki_adim"] = sonraki
     return kurallar, d, notlar
 
+# ---- 22 Ara: KURAL SINAVI ("bu varlığı bugün sıfırdan alır mıydık?") ----
+# Ders (22 Ara, kullanıcı): sistem "kural tetiklendi mi?" diye bakıyordu, "kural hâlâ doğru mu?" diye bakmıyordu →
+# borsa fonları haftalarca para piyasasının gerisinde kaldı, kimse sormadı. Bu modül her ağır çalışmada sorar.
+# Ölçü: fonlama faizi bugünküne yakınken (±bant) girilip 63 iş günü beklenseydi, para piyasası fonunun stopaj
+# sonrası getirisini geçer miydi? Üç ayrı bantta aynı sonuç çıkmazsa hüküm SINIRDA (bant seçimine bağlı sonuç yok).
+SINAV_DOSYA = "output/kural_sinavi.json"
+SINAV_UFUK = 63
+SINAV_BANTLAR = (3.0, 5.0, 8.0)
+SINAV_GECER = {"ort": 1.0, "kazanma": 55.0}     # ikisi de ≥ → GEÇTİ; ikisi de altında → KALDI; karışık → SINIRDA
+SINAV_MIN_BAGIMSIZ = 4                          # en az bu kadar ayrı 3 aylık dilim yoksa VERİ AZ
+SINAV_TEYIT_GUN = 5                             # yeni hüküm bu kadar gün sürerse kesinleşir (gürültü telefon çaldırmasın)
+SINAV_KURAL_GUN, SINAV_KURAL_FAIZ = 35, 2.0     # kural bu kadar gündür sınanmadıysa / faiz bu kadar değiştiyse NOT
+SINAV_VARLIK = {"borsa": "Borsa fonu (BIST 30)", "altin": "Gram altın", "dolar": "Dolar", "abd_hisse": "ABD hissesi (TL)"}
+
+def sinav_hukmu(ileri, aofm, simdi_aofm, bant):
+    """ileri: varlık − net para piyasası (puan, tarih indeksli). Dönüş: ölçüler + hüküm. Saf hesap."""
+    d = ileri.dropna()
+    d = d[(aofm.reindex(d.index) - simdi_aofm).abs() <= bant]
+    bagimsiz, son = 0, None
+    for t in d.index:
+        if son is None or (t - son).days >= 90:
+            bagimsiz, son = bagimsiz + 1, t
+    if bagimsiz < SINAV_MIN_BAGIMSIZ:
+        return {"bant": bant, "hukum": "VERİ AZ", "bagimsiz_dilim": bagimsiz}
+    ort, kaz = float(d.mean()), float((d > 0).mean() * 100)
+    iyi = (ort >= SINAV_GECER["ort"], kaz >= SINAV_GECER["kazanma"])
+    return {"bant": bant, "hukum": "GEÇTİ" if all(iyi) else ("KALDI" if not any(iyi) else "SINIRDA"),
+            "kazanma_pct": round(kaz, 0), "ort_fark_puan": round(ort, 1),
+            "kotu_onda_bir_puan": round(float(d.quantile(0.1)), 1), "bagimsiz_dilim": bagimsiz}
+
+def sinav_yap(seriler, aofm, simdi_aofm):
+    """seriler: {"ref": para piyasası fonu, "borsa": …} (fiyat serileri). Dönüş: {varlık: sonuç}."""
+    df = pd.DataFrame(seriler).sort_index().ffill().dropna(subset=["ref"])
+    a = aofm.reindex(aofm.index.union(df.index)).ffill().reindex(df.index)
+    ileri = df.shift(-SINAV_UFUK) / df - 1
+    net = ileri["ref"] * 0.825                                    # stopaj %17,5
+    out = {}
+    for ad in seriler:
+        if ad == "ref":
+            continue
+        kazanc = ileri[ad]
+        if ad == "abd_hisse":
+            kazanc = kazanc.where(kazanc <= 0, kazanc * 0.825)    # yabancı hisse fonu da stopajlı
+        fark = (kazanc - net) * 100
+        bantlar = [sinav_hukmu(fark, a, simdi_aofm, b) for b in SINAV_BANTLAR]
+        hukumler = {b["hukum"] for b in bantlar if b["hukum"] != "VERİ AZ"}
+        orta = bantlar[1]
+        out[ad] = {"ad": SINAV_VARLIK.get(ad, ad), "hukum": hukumler.pop() if len(hukumler) == 1 else ("SINIRDA" if hukumler else "VERİ AZ"),
+                   **{k: v for k, v in orta.items() if k not in ("hukum", "bant")}, "bantlar": bantlar}
+    return out
+
+def sinav_durum(sonuc, onceki, bugun, teyit_gun=SINAV_TEYIT_GUN):
+    """Hüküm değişikliğini teyit süresiyle kesinleştirir. İlk kayıt sessizdir. Saf hesap."""
+    durum = {}
+    for ad, x in sonuc.items():
+        h, o = x["hukum"], dict((onceki or {}).get(ad) or {})
+        if not o.get("hukum"):
+            durum[ad] = {"hukum": h, "tarih": bugun}
+            continue
+        if h == o["hukum"] or h == "VERİ AZ":
+            durum[ad] = {k: v for k, v in o.items() if k not in ("aday", "aday_ilk")}
+            continue
+        if o.get("aday") != h:
+            o["aday"], o["aday_ilk"] = h, bugun
+        gun = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(o["aday_ilk"], "%Y-%m-%d")).days
+        durum[ad] = ({"hukum": h, "tarih": bugun, "onceki_hukum": o["hukum"], "degisti": bugun} if gun >= teyit_gun else o)
+    return durum
+
+def _sinav_seri(ad, kolon=None):
+    df = pd.read_csv(os.path.join("veri", ad + ".csv"))
+    df.columns = [str(c).lower() for c in df.columns]
+    k = kolon or ("close" if "close" in df.columns else df.columns[1])
+    s = pd.Series(pd.to_numeric(df[k], errors="coerce").values, index=pd.to_datetime(df[df.columns[0]])).dropna().sort_index()
+    return s[~s.index.duplicated(keep="last")]
+
+def kural_sinavi(R):
+    if not os.path.exists(os.path.join("veri", "fon_YLB.csv")):
+        HEALTH["kural_sinavi_veri"] = "NOT: kural sınavı için veri/ arşivi yok — bu turda yapılmadı"
+        return None
+    ref, aofm = _sinav_seri("fon_YLB"), _sinav_seri("aofm")
+    kur = _sinav_seri("usdtry_yahoo")
+    orta = kur.rolling(5, center=True, min_periods=3).median()
+    kur = kur[(kur / orta - 1).abs() <= 0.08]
+    hiz = lambda s: s.reindex(s.index.union(ref.index)).ffill().reindex(ref.index)
+    kur = hiz(kur)
+    seriler = {"ref": ref, "borsa": hiz(_sinav_seri("fon_AKU")), "altin": hiz(_sinav_seri("ons_altin_usd")) * kur / 31.1034768,
+               "dolar": kur, "abd_hisse": hiz(_sinav_seri("sp500")) * kur}
+    simdi = ((R.get("tcmb") or {}).get("aofm") or {}).get("oran")
+    simdi = float(simdi) if simdi is not None else float(aofm.iloc[-1])
+    sonuc = sinav_yap(seriler, aofm, simdi)
+    bugun = NOW.strftime("%Y-%m-%d")
+    try:
+        onceki = json.load(open(SINAV_DOSYA, encoding="utf-8")) if os.path.exists(SINAV_DOSYA) else {}
+    except Exception:
+        onceki = {}
+    durum = sinav_durum(sonuc, onceki, bugun)
+    os.makedirs("output", exist_ok=True)
+    json.dump(durum, open(SINAV_DOSYA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    son_veri = ref.index[-1].strftime("%Y-%m-%d")
+    if (NOW.replace(tzinfo=None) - ref.index[-1].to_pydatetime()).days > 45:
+        HEALTH["kural_sinavi_veri"] = f"NOT: kural sınavının verisi {son_veri} tarihli — aylık veri çalışması gecikmiş olabilir"
+    roller = set((AYAR.get("fonlar") or {}).values())
+    for ad, x in sonuc.items():
+        x.update({"elde": ad == "altin" or (ad == "borsa" and "borsa" in roller), "kesin_hukum": durum[ad]["hukum"],
+                  "degisti": durum[ad].get("degisti")})
+        if x["elde"] and x["kesin_hukum"] == "KALDI":
+            HEALTH[f"kural_sinavi_{ad}"] = (f"NOT: {x['ad']} sınavdan KALDI — bugünkü faiz düzeyinde para piyasasını geçme "
+                                           f"%{x.get('kazanma_pct')}, ortalama fark {x.get('ort_fark_puan')} puan → tutmayı yeniden değerlendir")
+    return {"tarih": bugun, "veri_sonu": son_veri, "aofm": simdi, "varliklar": sonuc}
+
+def kural_yasi(kurallar, simdi_aofm, bugun):
+    """Uzun süredir sınanmamış ya da faiz düzeyi değiştikten sonra sınanmamış kurallar. Saf hesap."""
+    out = []
+    for ad, x in (kurallar or {}).items():
+        gun = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(x["tarih"], "%Y-%m-%d")).days
+        fark = abs(simdi_aofm - x["aofm"]) if simdi_aofm is not None else 0
+        if gun > SINAV_KURAL_GUN or fark >= SINAV_KURAL_FAIZ:
+            out.append(f"{ad} ({gun} gün" + (f", faiz {fark:.1f} puan değişti)" if fark >= SINAV_KURAL_FAIZ else ")"))
+    return out
+
 # ---- 15 Ara: ALIM-SATIM BİLDİRİMİ (telefona; kullanıcı kararı A + arızalar sessiz) ----
 # Yalnız kullanıcıyla anlaşılmış kapılar. Her kapı bir kez bildirilir; koşul kapanıp en az tekrar_gun gün sonra
 # yeniden açılırsa tekrar bildirilir. Metinler herkese açık issue'ya gider: tutar/adet YOK.
@@ -3668,6 +3792,16 @@ def bildirim_kapilari(R, saglik, kapi):
                     acik[f"rotasyon_{a[len('rotasyon_'):]}_{kod}"] = (
                         f"Fon geçişi: {a[len('rotasyon_'):]} → {kod}",
                         f"{s.get('sinyal')}; {kod} {n} haftadır {alt / 1e9:g} milyar TL'nin üstünde → geçişi değerlendir")
+    # 22 Ara: kural sınavında kesinleşen hüküm değişikliği (yalnız işe yarayan yön)
+    ks = R.get("kural_sinavi") or {}
+    for ad, x in (ks.get("varliklar") or {}).items():
+        if x.get("degisti") != NOW.strftime("%Y-%m-%d"):
+            continue
+        olcu = f"3 ayda para piyasasını geçme %{x.get('kazanma_pct')}, ortalama fark {x.get('ort_fark_puan')} puan"
+        if x.get("elde") and x.get("kesin_hukum") == "KALDI":
+            acik[f"sinav_{ad}_KALDI"] = (f"Sınavdan kaldı: {x['ad']}", f"{olcu} → tutmayı yeniden değerlendir")
+        elif not x.get("elde") and x.get("kesin_hukum") == "GEÇTİ":
+            acik[f"sinav_{ad}_GECTI"] = (f"Sınavı geçti: {x['ad']}", f"{olcu} → girişi değerlendir")
     g_alt = kapi.get("gram_altin_alt")
     gram = (R.get("gram_altin_canli") or {}).get("canli")
     if g_alt and gram and gram <= g_alt:
@@ -4362,6 +4496,13 @@ def main():
     R["tetikler"]["kalibrasyon"] = safe("kalibrasyon_hesap", lambda: kalibrasyon_ozet(R))    # 30 Eki
     R["tetikler"]["firsat_radari"] = safe("firsat_radari_hesap", lambda: firsat_radari(R))  # 31 Eki
     R["arsiv"] = safe("gunluk_arsiv", lambda: gunluk_arsiv(R))
+    # 22 Ara: kural sınavı ağır çalışmada yapılır, hafif çalışmada önceki sonuç taşınır
+    R["kural_sinavi"] = (safe("kural_sinavi_hesap", lambda: kural_sinavi(R)) if gunluk_saat or not prev.get("kural_sinavi")
+                         else prev.get("kural_sinavi"))
+    _eski_kural = safe("kural_yasi_hesap", lambda: kural_yasi(AYAR.get("kural_sinavlari"),
+                       ((R.get("tcmb") or {}).get("aofm") or {}).get("oran"), NOW.strftime("%Y-%m-%d")))
+    if _eski_kural:
+        HEALTH["kural_sinavi_gecikti"] = "NOT: yeniden sınanması gereken kurallar: " + ", ".join(_eski_kural)
     R["bildirim"] = safe("bildirim_hesap", lambda: alim_satim_bildirim(R))     # 15 Ara: telefona alım-satım anı
 
     # ---- SAĞLIK ----
