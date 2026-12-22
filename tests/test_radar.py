@@ -42,6 +42,7 @@ def calistir(tohum=None, ek_env=None, kok=None):
     tmp = tempfile.mkdtemp()
     EVREN["son"] = tmp
     for ad, icerik in (kok or {}).items():          # 6 Eki: ana klasöre dosya (ör. ayarlar.json)
+        os.makedirs(os.path.dirname(os.path.join(tmp, ad)), exist_ok=True)      # 22 Ara: veri/ alt klasörü
         open(os.path.join(tmp, ad), "w", encoding="utf-8").write(icerik)
     if tohum:                                  # önceden birikmiş dosyalarla başlatma (kalıcılık testi)
         os.makedirs(os.path.join(tmp, "output"), exist_ok=True)
@@ -347,6 +348,35 @@ o["aofm_yedek"] = [br.aofm_yedek({"oran": 38.0, "tarih": "2026-12-17"}, _iyi, "2
 o["baglanti"] = [br.baglanti_hatasi_mi(Exception("API Error: EVDS REST request failed: _ssl.c:1001: The handshake operation timed out")),
                  br.baglanti_hatasi_mi(ConnectionError("Max retries exceeded")), br.baglanti_hatasi_mi(OSError("[Errno 101] Network is unreachable")),
                  br.baglanti_hatasi_mi(ValueError("12 ay kur beklentisi bulunamadı")), br.baglanti_hatasi_mi(KeyError("TP.X"))]
+# 22 Ara: kural sınavı
+import numpy as _np, pandas as _pd
+_t = _pd.bdate_range("2023-01-02", periods=900)
+_x = _np.arange(900)
+_sr = lambda g: _pd.Series(100 * (1 + g) ** _x, index=_t)
+_ao = _pd.Series(38.0, index=_t)
+_s = br.sinav_yap({"ref": _sr(.0013), "borsa": _sr(.0004), "altin": _sr(.0022), "dolar": _sr(.0008), "abd_hisse": _sr(.0013)}, _ao, 39.0)
+o["sinav"] = [_s[k]["hukum"] for k in ("borsa", "altin", "dolar", "abd_hisse")] + [_s["borsa"]["bagimsiz_dilim"] >= 4]
+o["sinav_faiz_uzak"] = br.sinav_yap({"ref": _sr(.0013), "borsa": _sr(.0004)}, _ao, 60.0)["borsa"]["hukum"]
+# hüküm bant seçimine bağlıysa SINIRDA: faiz 38'ken altın iyi, 45'ken kötü
+_ao2 = _pd.Series([38.0] * 450 + [45.0] * 450, index=_t)
+_al = _pd.Series(_np.concatenate([100 * 1.0022 ** _np.arange(450), 100 * 1.0022 ** 449 * .9995 ** _np.arange(1, 451)]), index=_t)
+_s2 = br.sinav_yap({"ref": _sr(.0013), "altin": _al}, _ao2, 38.0)["altin"]
+o["sinav_bant"] = [_s2["hukum"], [b["hukum"] for b in _s2["bantlar"]][0]]
+_h = lambda h: {"borsa": {"hukum": h}}
+_d0 = br.sinav_durum(_h("GEÇTİ"), {}, "2026-12-01")
+_d1 = br.sinav_durum(_h("KALDI"), _d0, "2026-12-10")
+_d2 = br.sinav_durum(_h("KALDI"), _d1, "2026-12-14")
+_d3 = br.sinav_durum(_h("KALDI"), _d1, "2026-12-15")
+_d4 = br.sinav_durum(_h("GEÇTİ"), _d2, "2026-12-15")
+o["sinav_durum"] = [_d0["borsa"].get("degisti"), _d1["borsa"]["hukum"], _d2["borsa"]["hukum"], _d3["borsa"]["hukum"], _d3["borsa"]["degisti"], "aday" in _d4["borsa"]]
+_bg = br.NOW.strftime("%Y-%m-%d")
+_ks = lambda **k: {"ad": "X", "kazanma_pct": 40, "ort_fark_puan": -3, "degisti": _bg, **k}
+o["sinav_kapi"] = sorted(br.bildirim_kapilari({"kural_sinavi": {"varliklar": {
+    "borsa": _ks(elde=True, kesin_hukum="KALDI"), "altin": _ks(elde=True, kesin_hukum="GEÇTİ"),
+    "dolar": _ks(elde=False, kesin_hukum="GEÇTİ"), "abd_hisse": _ks(elde=False, kesin_hukum="KALDI"),
+    "eski": _ks(elde=True, kesin_hukum="KALDI", degisti="2026-01-01")}}}, {}, {**br.BILDIRIM_VARSAYILAN, "hatirlatmalar": []}))
+o["kural_yasi"] = br.kural_yasi({"a": {"tarih": "2026-12-01", "aofm": 39.0}, "b": {"tarih": "2026-11-01", "aofm": 39.0},
+                                 "c": {"tarih": "2026-12-20", "aofm": 36.5}}, 39.0, "2026-12-22")
 # 14 Ara: kaynak karnesi "1 gündür başarı yok" hafta sonunu saymaz
 from datetime import datetime as _dt
 o["hafta_ici"] = [round(br.hafta_ici_saniye(_dt(2026, 12, 11, 18, 52), _dt(2026, 12, 14, 8, 17)) / 3600, 2),
@@ -676,6 +706,14 @@ def main():
     d_tl_tasi = calistir(tohum=_tl_tohum(_gun1), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_tasi_dosya = _tl_dosya()
     d_tl_eski = calistir(tohum=_tl_tohum(_gun20), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_eski_dosya = _tl_dosya()
     _tls = lambda x: ((((x.get("tetikler") or {}).get("firsat_radari") or {}).get("ortak") or {}).get("tl_stres") or {})
+    # 22 Ara: kural sınavı uçtan uca (sentetik veri/ arşivi) + arşiv yokken not
+    _sinav_gun = _pd.bdate_range(end=_AN[:10], periods=900)
+    _sinav_csv = lambda g, b=100.0: "tarih,fiyat\n" + "".join(f"{t:%Y-%m-%d},{b * (1 + g) ** i:.6f}\n" for i, t in enumerate(_sinav_gun))
+    _sinav_veri = {"veri/fon_YLB.csv": _sinav_csv(.0013), "veri/fon_AKU.csv": _sinav_csv(.0002), "veri/aofm.csv": _sinav_csv(0, 38.0),
+             "veri/usdtry_yahoo.csv": _sinav_csv(.0008, 30.0), "veri/ons_altin_usd.csv": _sinav_csv(.0014, 2000.0), "veri/sp500.csv": _sinav_csv(.0002, 5000.0)}
+    d_sinav = calistir(kok={**_sinav_veri, "ayarlar.json": _aj({"fonlar": {"YLB": "cephane", "AKU": "borsa"},
+                       "kural_sinavlari": {"borsa_plani": {"tarih": "2026-01-05", "aofm": 38.0}}})})
+    _sinav_dosya = json.load(open(os.path.join(EVREN["son"], "output", "kural_sinavi.json"), encoding="utf-8"))
     # 15 Ara: telefona alım-satım bildirimi — bir kez; deneme bildirimi; çalışma kimliği
     _bk = {"ayarlar.json": _aj({"bildirim_kapilari": {"gram_altin_alt": 100000}})}
     d_bildirim = calistir(kok=_bk, ek_env={"RADAR_BILDIRIM_TEST": "true", "GITHUB_RUN_ID": "7"})
@@ -1207,6 +1245,18 @@ def main():
          and "ozel_tahvil_onay" in str(d_onay_bozuk["saglik"]["tum_moduller"].get("ayarlar", ""))
          and ((((d_onay_bozuk.get("tetikler") or {}).get("ozel_tahvil") or {}).get("fonlar") or {}).get("ZBJ", {})).get("durum") == "HIZLI ARTIŞ",
                                                                     "Özel tahvil onayı: bozuk işaret ayarı yok sayılır, uyarı verir, normal kural çalışır"),
+        # --- 22 Ara kural sınavı ---
+        (((d_sinav.get("kural_sinavi") or {}).get("varliklar") or {}).get("borsa", {}).get("hukum") == "KALDI"
+         and d_sinav["kural_sinavi"]["varliklar"]["borsa"]["elde"] is True
+         and d_sinav["kural_sinavi"]["varliklar"]["altin"]["hukum"] == "GEÇTİ"
+         and _sinav_dosya.get("borsa", {}).get("hukum") == "KALDI"
+         and str(d_sinav["saglik"]["tum_moduller"].get("kural_sinavi_borsa", "")).startswith("NOT:")
+         and not any(k.startswith("sinav_") for k in (d_sinav.get("bildirim") or {}).get("acik", [])),
+                                                                    "Kural sınavı: radarda çalışır, eldeki varlık kalırsa not düşer, ilk kayıtta telefon çalmaz"),
+        ("borsa_plani" in str(d_sinav["saglik"]["tum_moduller"].get("kural_sinavi_gecikti", "")),
+                                                                    "Kural yaşı: uzun süredir sınanmamış kural raporda not olarak görünür"),
+        (d.get("kural_sinavi") is None and str(d["saglik"]["tum_moduller"].get("kural_sinavi_veri", "")).startswith("NOT:"),
+                                                                    "Kural sınavı: veri arşivi yoksa not düşer, radar çalışmaya devam eder"),
         # --- 15 Ara alım-satım bildirimi / sessiz arıza ---
         ({"altin_alt", "deneme"} <= {x["anahtar"] for x in (d_bildirim.get("bildirim") or {}).get("yeni", [])}
          and (d_bildirim.get("bildirim") or {}).get("calisma") == "7" and "altin_alt" in _bd and "deneme" not in _bd,
@@ -1431,6 +1481,16 @@ def main():
                                                                     "EVDS birleştirme: alınamayan seri önceki iyi veriyle dolar, yeni veri ve iki kez kopukluk doğru işlenir"),
         (_vk.get("hafta_ici") == [13.42, 25.13, 133.42],             "Kaynak karnesi: 'bir gündür başarı yok' süresi hafta sonunu saymaz"),
         (_vk.get("baglanti") == [True, True, True, False, False],   "EVDS devre kesici: yalnız bağlantı/zaman aşımı hataları sayılır, veri hataları sayılmaz"),
+        (_vk.get("sinav") == ["KALDI", "GEÇTİ", "KALDI", "KALDI", True],
+                                                                    "Kural sınavı: para piyasasını geçemeyen KALDI, belirgin geçen GEÇTİ (stopaj hesaba katılır)"),
+        (_vk.get("sinav_faiz_uzak") == "VERİ AZ",                   "Kural sınavı: bugünkü faiz düzeyine benzeyen dönem yoksa hüküm verilmez"),
+        (_vk.get("sinav_bant") == ["SINIRDA", "GEÇTİ"],             "Kural sınavı: sonuç bant seçimine bağlıysa SINIRDA"),
+        (_vk.get("sinav_durum") == [None, "GEÇTİ", "GEÇTİ", "KALDI", "2026-12-15", False],
+                                                                    "Kural sınavı: hüküm 5 gün sürerse kesinleşir, ilk kayıt sessiz, geri dönerse aday silinir"),
+        (_vk.get("sinav_kapi") == ["sinav_borsa_KALDI", "sinav_dolar_GECTI"],
+                                                                    "Kural sınavı bildirimi: elde olan kalırsa, elde olmayan geçerse; eski değişiklik tekrar gitmez"),
+        (_vk.get("kural_yasi") == ["b (51 gün)", "c (2 gün, faiz 2.5 puan değişti)"],
+                                                                    "Kural yaşı: 35 günden eski ya da faiz 2+ puan değişmiş kural yeniden sınanmalı"),
         (_vk.get("aofm_yedek") == [False, 39.0, True, False, False],
                                                                     "AOFM alınamazsa önceki değer (≤7 gün) kullanılır; daha eskisi kullanılmaz"),
         (_vk.get("as_mi") == [True, True, True, True, False, False],
