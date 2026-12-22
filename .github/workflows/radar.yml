@@ -55,6 +55,14 @@ jobs:
           fi
           python -c "import sys, types; sys.modules.setdefault('tradingview_screener', types.SimpleNamespace(Query=None, col=None)); import borsapy; print('borsapy açıldı')"
           mkdir -p output && pip freeze | grep -iv '^borsapy' > output/paket_surumleri.txt || true
+      # 22 Ara: önceki bildirimler GitHub'a gerçekten düştü mü? Düşmeyen, bu çalışmada yeniden gönderilir.
+      # Liste okunamazsa dosya silinir → betik denetlemez, körlemesine tekrar göndermez.
+      - name: Gönderilmiş bildirimlerin listesini al
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue list --label alim-satim --state all --limit 100 --json body --jq '{kayitlar: .}' > bildirim_giden.json || rm -f bildirim_giden.json
       - run: python bist_radar.py
         env:
           EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
@@ -136,7 +144,11 @@ jobs:
           for i in $(seq 0 $((N - 1))); do
             BASLIK=$(python -c "import json; print(json.load(open('bildirim_yeni.json'))[$i]['baslik'])")
             METIN=$(python -c "import json; print(json.load(open('bildirim_yeni.json'))[$i]['metin'])")
-            gh issue create --label alim-satim --assignee OrhanBoyali \
-              --title "🔔 $BASLIK" \
-              --body "$(printf '%s\n\nClaude'"'"'a **gündem** yaz; seçenekleri birlikte değerlendirelim.' "$METIN")" || echo "::warning::bildirim açılamadı: $BASLIK"
+            KIMLIK=$(python -c "import json; print(json.load(open('bildirim_yeni.json'))[$i].get('kimlik',''))")
+            for d in 1 2 3; do          # 22 Ara: 3 deneme; yine düşerse kimliği görülmediği için sonraki çalışma yeniden gönderir
+              gh issue create --label alim-satim --assignee OrhanBoyali \
+                --title "🔔 $BASLIK" \
+                --body "$(printf '%s\n\nClaude'"'"'a **gündem** yaz; seçenekleri birlikte değerlendirelim.\n\n<!-- %s -->' "$METIN" "$KIMLIK")" && break
+              echo "::warning::bildirim açılamadı (deneme $d): $BASLIK"; sleep $((d * 10))
+            done
           done

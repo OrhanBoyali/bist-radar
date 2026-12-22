@@ -5,7 +5,7 @@ Piyasa verisi üretir → output/radar.json. KİŞİSEL VERİ (pay adedi, tutar)
 Her modül ayrı denenir; kırılan modül "saglik" bölümüne yazılır,
 iş akışı bunu GitHub Issue olarak açar (e-posta bildirimi).
 """
-import json, math, os, re, signal, socket, time
+import csv, json, math, os, re, signal, socket, time
 from datetime import datetime, timezone, timedelta, date
 socket.setdefaulttimeout(60)   # 3 Eki: cevap vermeyen kaynak betiği sonsuza kadar bekletmesin
 import numpy as np
@@ -215,6 +215,12 @@ def _safe_ic(name, fn, once):
 # ---- AYAR DOSYASI (6 Eki) --------------------------------------------------
 AYAR_DOSYASI = os.environ.get("RADAR_AYARLAR", "ayarlar.json")
 
+# 22 Ara: koruma kapılarının eşikleri (ayarlar.json → bildirim_kapilari.koruma ile değiştirilebilir). Geçmişle seçildi:
+# para piyasası fonları 5 yılda yalnız 1 gün −%0,05'i aştı; Eyl 2023+ altın ani 6, yavaş 2, kur 2 kez.
+KORUMA_ESIK = {"fon_gun_kayip": -0.05, "fon_ay_geri": -0.4, "fon_donuk_is_gunu": 3, "fon_erime": -30.0, "fon_yatirimci": -15.0,
+               "yavas_puan": -15.0, "yavas_adim": 10.0, "altin_gun": -5.0, "altin_5g": -8.0, "kur_gun": 2.0, "kur_5g": 3.0,
+               "faiz_5g": 2.0, "kor_is_gunu": 3}
+
 def ayarlari_yukle():
     """ayarlar.json'u okur ve doğrular. Geçersiz alan varsayılana döner, betik asla bu yüzden çökmez."""
     if not os.path.exists(AYAR_DOSYASI):
@@ -265,6 +271,8 @@ def ayarlari_yukle():
             and all(num(v[k], lo, hi) for k, lo, hi in (("gram_altin_alt", 100, 100000), ("nasdaq_zirveden_alt", -90, 0),
                                                         ("rotasyon_min_buyukluk", 0, 1e13), ("rotasyon_hafta", 1, 26),
                                                         ("tekrar_gun", 1, 60)) if k in v)
+            and isinstance(v.get("altin_elde", True), bool)
+            and isinstance(v.get("koruma", {}), dict) and all(k in KORUMA_ESIK and num(x, -100, 100) for k, x in v.get("koruma", {}).items())
             and all(isinstance(x, dict) and isinstance(x.get("tarih"), str) and len(x["tarih"]) == 10
                     and isinstance(x.get("metin"), str) for x in (v.get("hatirlatmalar") or [])),
         # 22 Ara: kuralların son sınandığı tarih ve o günkü fonlama faizi — {"borsa_plani": {"tarih": "2026-12-22", "aofm": 39.0}}
@@ -577,8 +585,10 @@ def fund_block(code):
         nums = [c for c in h.columns if pd.api.types.is_numeric_dtype(h[c])]
         pc = nums[0]
     s = pd.to_numeric(h[pc], errors="coerce").dropna()
+    supheli = None
     s = s[s > 0]                         # TEFAS bazen günün fiyatını 0 yayınlıyor (24 Eyl DLY) → at
     if len(s) >= 2 and abs(s.iloc[-1] / s.iloc[-2] - 1) > 0.15:
+        supheli = {"tarih": s.index[-1].strftime("%Y-%m-%d"), "degisim_pct": pct(s.iloc[-1], s.iloc[-2])}
         s = s.iloc[:-1]                  # tek günde %15+ sıçrama = veri hatası, son noktayı at
         HEALTH[f"fon_{code}_veri"] = f"UYARI: {code} son fiyatı şüpheli (%15+ günlük değişim), bir önceki gün kullanıldı"
     if s.empty:
@@ -605,6 +615,8 @@ def fund_block(code):
            "gunluk_getiri_pct": pct(s.iloc[-1], s.iloc[-2]) if len(s) > 1 else None,
            "getiri_30g_pct": pct(s.iloc[-1], past.iloc[-1]) if len(past) else None,
            "getiri_90g_pct": _getiri_gun(s, 90)}
+    if supheli:
+        out["supheli_son"] = supheli     # 22 Ara: gerçek çöküş de olabilir → koruma kapısı bakar
     info = safe(f"fon_bilgi_{code}", lambda: tefas_cagri(lambda: f.info)) or {}
     keep = ("name", "fund_name", "title", "category", "category_rank", "daily_return",
             "buy_valor", "sell_valor", "risk", "risk_value", "fund_size", "investor_count")
@@ -3728,7 +3740,7 @@ def kural_sinavi(R):
         HEALTH["kural_sinavi_veri"] = f"NOT: kural sınavının verisi {son_veri} tarihli — aylık veri çalışması gecikmiş olabilir"
     roller = set((AYAR.get("fonlar") or {}).values())
     for ad, x in sonuc.items():
-        x.update({"elde": ad == "altin" or (ad == "borsa" and "borsa" in roller), "kesin_hukum": durum[ad]["hukum"],
+        x.update({"elde": (ad == "altin" and (AYAR.get("bildirim_kapilari") or {}).get("altin_elde", True)) or (ad == "borsa" and "borsa" in roller), "kesin_hukum": durum[ad]["hukum"],
                   "degisti": durum[ad].get("degisti")})
         if x["elde"] and x["kesin_hukum"] == "KALDI":
             HEALTH[f"kural_sinavi_{ad}"] = (f"NOT: {x['ad']} sınavdan KALDI — bugünkü faiz düzeyinde para piyasasını geçme "
@@ -3759,10 +3771,81 @@ def alim_satim_mi(anahtar, deger):
             or (anahtar.startswith("borsa_plani_") and "BORSA PLANI" in v)
             or (anahtar.startswith("pozisyon_") and "POZİSYON KURALI" in v))
 
-def bildirim_kapilari(R, saglik, kapi):
-    """Şu an açık olan alım-satım kapıları: {anahtar: (başlık, metin)}. Saf hesap (R, sağlık sözlüğü, ayarlar)."""
-    acik = {}
-    for k, v in saglik.items():
+# 22 Ara (kullanıcı: "tüm edge case ve standart durumları kapsasın"): her kapı ayrı işlev. Biri hata verirse diğerleri çalışır.
+# Yeni koruma kapıları "incele" der, "sat" demez. Senaryolar: tests/test_senaryo.py
+KORUMA_FILE = "output/koruma_durum.json"
+GIDEN_FILE = "bildirim_giden.json"      # iş akışı, betikten önce GitHub'daki alim-satim kayıtlarını buraya yazar
+
+def _gecerli(x, alt=-1e15, ust=1e15):
+    """Sayı değilse, sonsuz/boşsa ya da makul aralık dışındaysa None (bozuk veri ne alarm üretir ne alarmı susturur)."""
+    if isinstance(x, bool) or x is None or x == "":
+        return None
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    return x if np.isfinite(x) and alt <= x <= ust else None
+
+def _gun_fark(a, b):
+    return (datetime.strptime(b[:10], "%Y-%m-%d") - datetime.strptime(a[:10], "%Y-%m-%d")).days
+
+def is_gunu_farki(a, b):
+    """a tarihinden b tarihine kadar geçen iş günü sayısı (a hariç, b dahil)."""
+    d, son, n = datetime.strptime(a[:10], "%Y-%m-%d").date(), datetime.strptime(b[:10], "%Y-%m-%d").date(), 0
+    while d < son:
+        d += timedelta(days=1)
+        n += is_gunu(d)
+    return n
+
+def arsiv_satirlari():
+    """Günlük arşivin bugünden önceki satırları (eskiden yeniye). Dosya yoksa ya da bozuksa boş."""
+    try:
+        with open(ARSIV_FILE, encoding="utf-8") as f:
+            r = [x for x in csv.DictReader(f) if len(x.get("tarih") or "") == 10]
+        return sorted((x for x in r if x["tarih"] < NOW.strftime("%Y-%m-%d")), key=lambda x: x["tarih"])
+    except Exception:
+        return []
+
+def _ars(rows, n, *kolonlar):
+    """Sondan n. arşiv satırındaki ilk dolu kolon."""
+    if len(rows) < n:
+        return None
+    return next((v for v in (_gecerli(rows[-n].get(k)) for k in kolonlar) if v is not None), None)
+
+def _yuzde(yeni, eski):
+    return round((yeni / eski - 1) * 100, 2) if yeni and eski and eski > 0 else None
+
+def gram_simdi(R, rows):
+    """Canlı gram, yoksa borsapy gram. Son arşive göre yarı/iki kat dışında kalan okuma bozuk sayılır."""
+    ref = _ars(rows, 1, "gram_altin_canli", "gram_altin")
+    alt, ust = (ref * 0.5, ref * 2) if ref else (100, 1e6)
+    for v in ((R.get("gram_altin_canli") or {}).get("canli"), (R.get("tetikler") or {}).get("gram_altin")):
+        v = _gecerli(v, alt, ust)
+        if v is not None:
+            return v
+    return None
+
+def kur_simdi(R, rows):
+    ref = _ars(rows, 1, "usd")
+    alt, ust = (ref * 0.5, ref * 2) if ref else (1, 1e5)
+    for v in (((R.get("kuresel") or {}).get("usdtry_yahoo") or {}).get("son_fiyat"), ((R.get("doviz_altin") or {}).get("USD") or {}).get("last")):
+        v = _gecerli(v, alt, ust)
+        if v is not None:
+            return v
+    return None
+
+def _nasdaq(R):
+    return _gecerli((R.get("tetikler") or {}).get("nasdaq_zirveden_pct"), -95, 0.01)
+
+def _kademe(acik, ad, baslik, metin, n):
+    """n kademeyi birden açar; aynı anda yeni açılanlardan yalnız en üstteki gönderilir (bildirim_sec)."""
+    for i in range(1, n + 1):
+        acik[f"{ad}_k{i}"] = (baslik, metin)
+
+INCELE = " Bu 'sat' demek değil; sebebine birlikte bakalım."
+
+def kapi_plan(C, acik):
+    for k, v in C["saglik"].items():
         v = str(v)
         if not v.startswith("UYARI"):
             continue
@@ -3772,10 +3855,13 @@ def bildirim_kapilari(R, saglik, kapi):
             acik[k] = (f"Pozisyon kuralı: {k[len('pozisyon_'):]}", v[len("UYARI: "):])
         elif k.startswith("ozel_tahvil_"):
             acik[k] = (f"{k[len('ozel_tahvil_'):]}: şirket borcu eşiği aşıldı", v[len("UYARI: "):])
+
+def kapi_firsat(C, acik):
+    R, kapi = C["R"], C["kapi"]
     V = (((R.get("tetikler") or {}).get("firsat_radari") or {}).get("varliklar") or {})
     for sinif, x in V.items():
         for s in (x or {}).get("sinyaller") or []:
-            a = s.get("anahtar") or ""
+            a = (s.get("anahtar") or "") if isinstance(s, dict) else ""
             # 16 Ara: radarın yurt dışı "AL/ARTIR"ı ABD 10 yıllık faizin 1 ayda %6 düşmesine dayanıyor (piyasa vekili);
             # kullanıcının kapısı "Fed artırmayı bırakır / indirim işareti verir" — o yüzden telefona GİTMEZ.
             # Yurt dışı için telefona yalnız Nasdaq tetiği (yurtdisi_nasdaq); Fed kararını Claude toplantı sonrası elle izler.
@@ -3792,72 +3878,428 @@ def bildirim_kapilari(R, saglik, kapi):
                     acik[f"rotasyon_{a[len('rotasyon_'):]}_{kod}"] = (
                         f"Fon geçişi: {a[len('rotasyon_'):]} → {kod}",
                         f"{s.get('sinyal')}; {kod} {n} haftadır {alt / 1e9:g} milyar TL'nin üstünde → geçişi değerlendir")
-    # 22 Ara: kural sınavında kesinleşen hüküm değişikliği (yalnız işe yarayan yön)
-    ks = R.get("kural_sinavi") or {}
-    for ad, x in (ks.get("varliklar") or {}).items():
-        if x.get("degisti") != NOW.strftime("%Y-%m-%d"):
-            continue
+
+def kapi_sinav(C, acik):
+    """Kesinleşen hükme bakar (değişiklik gününe değil): o günün çalışması düşse de uyarı kaybolmaz; bildirim_sec bir kez çalar."""
+    for ad, x in ((C["R"].get("kural_sinavi") or {}).get("varliklar") or {}).items():
         olcu = f"3 ayda para piyasasını geçme %{x.get('kazanma_pct')}, ortalama fark {x.get('ort_fark_puan')} puan"
-        if x.get("elde") and x.get("kesin_hukum") == "KALDI":
-            acik[f"sinav_{ad}_KALDI"] = (f"Sınavdan kaldı: {x['ad']}", f"{olcu} → tutmayı yeniden değerlendir")
-        elif not x.get("elde") and x.get("kesin_hukum") == "GEÇTİ":
-            acik[f"sinav_{ad}_GECTI"] = (f"Sınavı geçti: {x['ad']}", f"{olcu} → girişi değerlendir")
-    g_alt = kapi.get("gram_altin_alt")
-    gram = (R.get("gram_altin_canli") or {}).get("canli")
-    if g_alt and gram and gram <= g_alt:
-        acik["altin_alt"] = ("Altın: tamamlama seviyesi", f"Gram altın {gram:,.0f} TL ≤ {g_alt:,.0f} → altın payını tamamlamayı değerlendir")
-    nz = (R.get("tetikler") or {}).get("nasdaq_zirveden_pct")
-    if nz is not None and nz <= kapi["nasdaq_zirveden_alt"]:
-        acik["yurtdisi_nasdaq"] = ("Yurt dışı hisse: giriş tetiği", f"Nasdaq zirveden %{nz} (tetik %{kapi['nasdaq_zirveden_alt']}) → yurt dışı hisse fonu girişini değerlendir")
-    bugun = NOW.strftime("%Y-%m-%d")
-    for h in kapi.get("hatirlatmalar") or []:
+        # hafif çalışmada sonuç önbellekten gelir → "elde" bugünkü ayardan okunur (22 Ara: satılan borsa için gereksiz uyarı)
+        elde = C["kapi"].get("altin_elde", True) if ad == "altin" else (bool(BORSA) if ad == "borsa" else bool(x.get("elde")))
+        if elde and x.get("kesin_hukum") == "KALDI":
+            acik[f"sinav_{ad}_KALDI"] = (f"Sınavdan kaldı: {x.get('ad', ad)}", f"{olcu} → tutmayı yeniden değerlendir")
+        elif not elde and x.get("kesin_hukum") == "GEÇTİ":
+            acik[f"sinav_{ad}_GECTI"] = (f"Sınavı geçti: {x.get('ad', ad)}", f"{olcu} → girişi değerlendir")
+
+def kapi_altin_alt(C, acik):
+    g_alt, gram = _gecerli(C["kapi"].get("gram_altin_alt"), 1), C["gram"]
+    if not g_alt or not gram:
+        return
+    C["askida"] += [k for k, x in (("altin_alt", 1), ("altin_alt_k2", 0.95), ("altin_alt_k3", 0.90)) if gram <= g_alt * x * 1.02]
+    if gram > g_alt:
+        return
+    metin = f"Gram altın {gram:,.0f} TL ≤ {g_alt:,.0f} → altın payını tamamlamayı değerlendir"
+    fark = _gecerli((C["R"].get("gram_altin_canli") or {}).get("fark_pct"))
+    if fark is not None and abs(fark) > 7:
+        metin += f" (dikkat: iki kaynak %{abs(fark):g} farklı, önce fiyatı doğrula)"
+    acik["altin_alt"] = ("Altın: tamamlama seviyesi", metin)
+    for n in (2, 3):                      # seviye güncellenmeden her %5 daha düşüşte yeniden haber ver
+        if gram <= g_alt * (1 - 0.05 * (n - 1)):
+            acik[f"altin_alt_k{n}"] = ("Altın: düşüş sürüyor", metin)
+
+def kapi_nasdaq(C, acik):
+    nz, e = _nasdaq(C["R"]), C["kapi"]["nasdaq_zirveden_alt"]
+    if nz is not None and nz <= e + 3:
+        C["askida"].append("yurtdisi_nasdaq")
+    if nz is not None and nz <= e:
+        acik["yurtdisi_nasdaq"] = ("Yurt dışı hisse: giriş tetiği", f"Nasdaq zirveden %{nz:g} (tetik %{e:g}) → yurt dışı hisse fonu girişini değerlendir")
+
+def kapi_hatirlatma(C, acik):
+    """Tarih tatile/hafta sonuna denk gelirse önceki iş gününe çekilir (2 Oca 2027 cumartesi → 31 Ara): vade kaçmasın."""
+    for h in C["kapi"].get("hatirlatmalar") or []:
         try:
-            gun = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(h["tarih"], "%Y-%m-%d")).days
+            t = datetime.strptime(h["tarih"], "%Y-%m-%d").date()
         except Exception:
             continue
-        if 0 <= gun <= 3:
+        ilk = t if is_gunu(t) else onceki_is_gunu(t)
+        if ilk <= NOW.date() <= t + timedelta(days=3):
             acik[f"hatirlatma_{h['tarih']}"] = ("Hatırlatma", h["metin"])
+
+def _elde_fonlar():
+    return list(CEPHANE) + list(BORSA) + list(TAHVIL)
+
+def _fon(C, c):
+    return (C["R"].get("fonlar") or {}).get(c) or {}
+
+def kapi_fon_kayip(C, acik):
+    """Para piyasası fonu bir günde değer kaybederse (olağan: her gün küçük artı)."""
+    e = C["e"]["fon_gun_kayip"]
+    kayip = {}
+    for c in CEPHANE:
+        fb = _fon(C, c)
+        sp = fb.get("supheli_son") or {}
+        g = min([x for x in (_gecerli(fb.get("gunluk_getiri_pct"), -100, 1000), _gecerli(sp.get("degisim_pct"), -100, 1000)) if x is not None], default=None)
+        if g is not None and g <= e:
+            kayip[c] = g
+    if not kayip:
+        return
+    # aynı gün birden çok fon düşerse tek bildirim (27 Mar 2025'te üç fon birlikte düşmüştü)
+    ad, g = ("hepsi" if len(kayip) > 1 else next(iter(kayip))), min(kayip.values())
+    celiski = any(abs(_gecerli(((C["R"].get("fon_capraz") or {}).get(c) or {}).get("fark_pct")) or 0) > 0.05 or _fon(C, c).get("supheli_son") for c in kayip)
+    _kademe(acik, f"fon_kayip_{ad}", f"{', '.join(sorted(kayip))}: para piyasası fonu değer kaybetti",
+            ", ".join(f"{c} %{x:g}" for c, x in sorted(kayip.items())) + " (bir günde; olağanı her gün yaklaşık +%0,1). "
+            + ("İki kaynağın fiyatı farklı, veri hatası olabilir. " if celiski else "") + INCELE.strip(), 2 if g <= -1 else 1)
+
+def kapi_fon_geri(C, acik):
+    """Para piyasası fonu benzerlerinin belirgin gerisinde kalırsa (içinde sorunlu kâğıt işareti)."""
+    e = C["e"]["fon_ay_geri"]
+    pp = (C["R"].get("rakip_tarama") or {}).get("para_piyasasi") or {}
+    sira = {x.get("kod"): _gecerli(x.get("1a"), -100, 1000) for x in pp.get("siralama") or [] if isinstance(x, dict)}
+    med = _gecerli(pp.get("medyan_1m"), -100, 1000)
+    g30 = {c: _gecerli(_fon(C, c).get("getiri_30g_pct"), -100, 1000) for c in CEPHANE}
+    v = [x for x in g30.values() if x is not None]
+    for c in CEPHANE:
+        f = [sira[c] - med] if sira.get(c) is not None and med is not None else []
+        if g30[c] is not None and len(v) >= 3:
+            f.append(g30[c] - float(np.median(v)))
+        if f and min(f) <= e:
+            acik[f"fon_geri_{c}"] = (f"{c}: benzerlerinin gerisinde",
+                                     f"{c} son 1 ayda benzer para piyasası fonlarından {abs(min(f)):.2f} puan az kazandırdı (olağan fark en çok 0,1)." + INCELE)
+
+def kapi_fon_donuk(C, acik):
+    """Diğer fonların fiyatı güncelken bir fonun fiyatı günlerdir yayınlanmıyorsa (işleme kapanma işareti)."""
+    bugun, t = C["bugun"], {}
+    for c, fb in (C["R"].get("fonlar") or {}).items():
+        try:
+            t[c] = is_gunu_farki(fb["fiyat_tarihi"], bugun)
+        except Exception:
+            continue
+    for c in _elde_fonlar():
+        if c in t and t[c] >= C["e"]["fon_donuk_is_gunu"] and min(t.values()) <= t[c] - 2:
+            acik[f"fon_donuk_{c}"] = (f"{c}: fiyatı yayınlanmıyor",
+                                      f"{c} fiyatı {t[c]} iş günüdür yenilenmedi, diğer fonlar güncel. Fonun alım-satıma açık olduğunu bankandan kontrol et.")
+
+def kapi_fon_erime(C, acik):
+    """Fonun büyüklüğü/yatırımcısı son 60 kaydın ortancasına göre eridiyse (Tera/Pusula dersi)."""
+    try:
+        hist = json.load(open(FON_HIST, encoding="utf-8"))
+    except Exception:
+        return
+    for c in _elde_fonlar():
+        r = [(_gecerli(v[c].get("b"), 1), _gecerli(v[c].get("y"), 1)) for t, v in sorted(hist.items())
+             if isinstance(v, dict) and isinstance(v.get(c), dict)]
+        for i, (ad, e) in enumerate((("büyüklüğü", C["e"]["fon_erime"]), ("yatırımcı sayısı", C["e"]["fon_yatirimci"]))):
+            x = [y[i] for y in r if y[i] is not None]
+            if len(x) >= 20 and r[-1][i] is not None:
+                f = _yuzde(r[-1][i], float(np.median(x[-60:])))
+                if f is not None and f <= e:
+                    acik[f"fon_erime_{c}"] = (f"{c}: fondan çıkış var", f"{c} {ad} son aylardaki olağan düzeyinin %{abs(f):.0f} altında." + INCELE)
+
+def kapi_fon_durum(C, acik):
+    """Fonun alım-satım durumu (AKTİF / işlem görmüyor …) değiştiyse. İlk kayıt sessiz."""
+    eski = C["koruma"].setdefault("fon_durum", {})
+    for c in _elde_fonlar():
+        d = (_fon(C, c).get("bilgi") or {}).get("trading_status")
+        if not d or not isinstance(d, str):
+            continue
+        o = eski.get(c)
+        if not o or o.get("durum") == d:
+            eski[c] = {"durum": d}
+        elif _gun_fark(o.setdefault("degisti", C["bugun"]), C["bugun"]) <= 7:      # 7 gün açık kalır, sonra yeni durum olağan olur
+            acik[f"fon_durum_{c}"] = (f"{c}: alım-satım durumu değişti", f"{c} durumu '{o['durum']}' → '{d}'. Bankandan kontrol et.")
+        else:
+            eski[c] = {"durum": d}
+
+def kapi_reel(C, acik):
+    k = {c: v for c, v in ((C["R"].get("tetikler") or {}).get("reel_getiri") or {}).items()
+         if c in CEPHANE and isinstance(v, dict) and v.get("durum") == "ACIL"}
+    if k:
+        acik["reel_getiri"] = ("Para piyasası enflasyonun gerisinde", f"{', '.join(sorted(k))}: vergi sonrası getiri son dönemde enflasyonu geçemiyor → güvenli paranın yerini yeniden değerlendir")
+
+def gecmis_gram(gun_once, rows):
+    """gun_once takvim günü önceki gram altın: önce veri/ (ons × kur), yoksa günlük arşiv. En çok 10 gün eski değer."""
+    hedef = (NOW - timedelta(days=gun_once)).strftime("%Y-%m-%d")
+    try:
+        def bul(ad):
+            x = _sinav_seri(ad)
+            x = x[x.index <= pd.Timestamp(hedef)]
+            return float(x.iloc[-1]) if (pd.Timestamp(hedef) - x.index[-1]).days <= 10 else None
+        o, k = bul("ons_altin_usd"), bul("usdtry_yahoo")
+        if o and k:
+            return o * k / 31.1034768
+    except Exception:
+        pass
+    onceki = [x for x in rows if x["tarih"] <= hedef]
+    return _ars(onceki, 1, "gram_altin_canli", "gram_altin") if onceki and _gun_fark(onceki[-1]["tarih"], hedef) <= 10 else None
+
+def yavas_farklar(C):
+    """Elde tutulan, para piyasası dışındaki varlıkların 90 günde net para piyasası getirisine farkı (puan)."""
+    v = [x for x in (_gecerli(_fon(C, c).get("getiri_90g_pct"), -100, 1000) for c in CEPHANE) if x is not None]
+    if not v:
+        return {}
+    net, out = float(np.median(v)) * (1 - STOPAJ_PP), {}
+    if C["kapi"].get("altin_elde", True) and C["gram"]:
+        g = _yuzde(C["gram"], gecmis_gram(90, C["ars"]))
+        if g is not None:
+            out["altin"] = ("Gram altın", g, round(g - net, 1), round(net, 1))
+    for c in list(BORSA) + list(TAHVIL):
+        g = _gecerli(_fon(C, c).get("getiri_90g_pct"), -100, 1000)
+        if g is not None:
+            out[c] = (c, g, round(g - net, 1), round(net, 1))
+    return out
+
+def kapi_yavas(C, acik):
+    """Kural sınavının geç gördüğü yavaş ve uzun düşüş: 3 ayda para piyasasının belirgin gerisi."""
+    for ad, (isim, g, fark, net) in C["yavas"].items():
+        # sınırda gidip gelirken yeniden çalmasın: kademe ancak sınırın 5 puan üstüne çıkınca kapanır
+        C["askida"] += [f"yavas_{ad}_k{i}" for i in range(1, 7) if fark <= C["e"]["yavas_puan"] - (i - 1) * C["e"]["yavas_adim"] + 5]
+        if fark <= C["e"]["yavas_puan"]:
+            n = 1 + int((C["e"]["yavas_puan"] - fark) // C["e"]["yavas_adim"])
+            _kademe(acik, f"yavas_{ad}", f"Yavaş düşüş: {isim}",
+                    f"{isim} son 3 ayda %{g:g}, para piyasası fonu net %{net:g}: {abs(fark):g} puan geride." + INCELE, min(n, 6))
+
+def _degisim(simdi, rows, *kolon):
+    return _yuzde(simdi, _ars(rows, 1, *kolon)), _yuzde(simdi, _ars(rows, 5, *kolon))
+
+def _olcu(g1, g5):
+    return ", ".join([f"{ad} %{g:+g}" for ad, g in (("1 günde", g1), ("5 iş gününde", g5)) if g is not None])
+
+def kapi_altin_ani(C, acik):
+    if not C["kapi"].get("altin_elde", True):
+        return
+    g1, g5 = _degisim(C["gram"], C["ars"], "gram_altin_canli", "gram_altin")
+    e1, e5 = C["e"]["altin_gun"], C["e"]["altin_5g"]
+    n = 2 if (g1 is not None and g1 <= 2 * e1) or (g5 is not None and g5 <= 1.75 * e5) else (
+        1 if (g1 is not None and g1 <= e1) or (g5 is not None and g5 <= e5) else 0)
+    if n:
+        _kademe(acik, "altin_ani", "Ani düşüş: altın", "Gram altın " + _olcu(g1, g5) + "." + INCELE, n)
+
+def kapi_kur(C, acik):
+    k1, k5 = _degisim(C["kur"], C["ars"], "usd")
+    d2 = _yuzde(C["kur"], _gecerli(((C["R"].get("doviz_altin") or {}).get("USD") or {}).get("last"), 1))
+    celiski = d2 is not None and abs(d2) > 1.5
+    e1, e5 = C["e"]["kur_gun"], C["e"]["kur_5g"]
+    n = 2 if (k1 is not None and k1 >= 2.5 * e1) or (k5 is not None and k5 >= 2.5 * e5) else (
+        1 if (k1 is not None and k1 >= e1) or (k5 is not None and k5 >= e5) else 0)
+    if n:
+        _kademe(acik, "kur_soku", "Dolar hızla yükseliyor", "Dolar " + _olcu(k1, k5) + (" (iki kaynak farklı, önce kuru doğrula)" if celiski else "") + ". TL'deki paranın ve altın payının dengesine birlikte bakalım.", n)
+
+def kapi_faiz(C, acik):
+    """Merkez Bankası'nın toplantı takvimi dışındaki hamlesi: kuralların ve mevduat/fon kıyasının dayanağı değişir."""
+    R, bugun = C["R"], C["bugun"]
+    ppk = set(PPK_TAKVIMI) | {POLITIKA_MANUEL.get("karar_tarihi"), POLITIKA_FAIZI.get("karar_tarihi")}
+    toplanti = any(d and 0 <= _gun_fark(d, bugun) <= 14 for d in ppk)
+    a, o = _gecerli(((R.get("tcmb") or {}).get("aofm") or {}).get("oran"), 0, 200), _ars(C["ars"], 5, "aofm")
+    if a is not None and o is not None and abs(a - o) >= C["e"]["faiz_5g"] * (2.5 if toplanti else 1):
+        acik["faiz_ara_hamle"] = ("Merkez Bankası fonlama faizini değiştirdi", f"Fonlama faizi 5 iş gününde %{o:g} → %{a:g}. Mevduat ve fon dengesine yeniden bakalım.")
+    sec = (R.get("politika_faizi_oto") or {}).get("secilen") or {}     # elle girilmiş (eski olabilen) değer ara karar sayılmaz
+    p = _gecerli(sec.get("oran"), 0, 200) if str(sec.get("kaynak") or "").startswith("OTOMAT") else None
+    po = _ars(C["ars"], 5, "politika_faizi")
+    if p is not None and po is not None and p != po and not toplanti:
+        acik["faiz_ara_karar"] = ("Merkez Bankası ara karar aldı", f"Politika faizi takvim dışında %{po:g} → %{p:g} oldu. Bütün dağılıma yeniden bakalım.")
+
+def kor_girdiler(C):
+    """Alarmların dayandığı, şu an okunamayan veriler: {ad: etkilenen kapı ön ekleri}."""
+    R, T, out = C["R"], C["R"].get("tetikler") or {}, {}
+    if C["gram"] is None:
+        out["altın fiyatı"] = ("altin_", "yavas_altin")
+    if C["kur"] is None:
+        out["dolar kuru"] = ("kur_soku",)
+    if _nasdaq(R) is None:
+        out["Nasdaq"] = ("yurtdisi_nasdaq",)
+    if _gecerli(((R.get("tcmb") or {}).get("aofm") or {}).get("oran"), 0, 200) is None:
+        out["fonlama faizi"] = ("faiz_", "firsat_mevduat")
+    if _gecerli(T.get("brut_rezerv_4hafta_pct")) is None:
+        out["Merkez Bankası rezervi"] = ("firsat_doviz_gecis",)
+    if not T.get("firsat_radari"):
+        out["fırsat kuralları"] = ("firsat_", "rotasyon_")
+    if not R.get("kural_sinavi"):
+        out["kural sınavı"] = ("sinav_",)
+    if not C["ars"]:
+        out["günlük arşiv"] = ("altin_ani", "kur_soku", "faiz_")
+    if not C["yavas"] and (C["kapi"].get("altin_elde", True) or BORSA or TAHVIL):
+        out["3 aylık karşılaştırma"] = ("yavas_",)
+    oz, yaslar = ((T.get("ozel_tahvil") or {}).get("fonlar") or {}), []
+    for c in _elde_fonlar():
+        try:
+            yaslar.append(is_gunu_farki(_fon(C, c)["fiyat_tarihi"], C["bugun"]))
+        except Exception:
+            out[f"{c} fiyatı"] = tuple(f"{a}_{c}" for a in ("fon_kayip", "fon_geri", "fon_donuk", "yavas"))
+        if c not in BORSA and c not in oz:
+            out[f"{c} içeriği"] = (f"ozel_tahvil_{c}",)
+    if yaslar and min(yaslar) >= 3:
+        out["fon fiyatları"] = ("fon_",)
+    for k in C["hatali"]:
+        out[f"'{k}' uyarısı"] = (k,)
+    return out
+
+def kapi_kor(C, acik):
+    """Bir alarmın verisi üst üste iş günlerince alınamıyorsa o alarm çalışmıyor demektir. Tek seferlik arıza sessiz kalır."""
+    d, bugun = C["koruma"].setdefault("kor", {}), C["bugun"]
+    C["kor"] = kor_girdiler(C)
+    for ad in list(d):
+        if ad not in C["kor"]:
+            d.pop(ad)
+    uzun = {}
+    for ad in C["kor"]:
+        n = is_gunu_farki(d.setdefault(ad, bugun), bugun)
+        if n >= C["e"]["kor_is_gunu"]:
+            uzun[ad] = n
+    if uzun:
+        acik["kor_veri"] = ("Bazı uyarılar çalışmıyor", f"{', '.join(sorted(uzun))} {min(uzun.values())}+ iş günüdür okunamıyor; buna bağlı uyarılar çalmaz. Claude düzeltsin.")
+    if str(C["saglik"].get("ayarlar", "OK")).startswith("UYARI"):
+        acik["kor_ayar"] = ("Ayar dosyası bozuk", "Uyarı ayarları okunamadı, bazı uyarılar çalışmıyor olabilir. Claude düzeltsin.")
+
+KAPILAR = {"plan": kapi_plan, "firsat": kapi_firsat, "sinav": kapi_sinav, "altin_alt": kapi_altin_alt, "nasdaq": kapi_nasdaq,
+           "hatirlatma": kapi_hatirlatma, "fon_kayip": kapi_fon_kayip, "fon_geri": kapi_fon_geri, "fon_donuk": kapi_fon_donuk,
+           "fon_erime": kapi_fon_erime, "fon_durum": kapi_fon_durum, "reel": kapi_reel, "yavas": kapi_yavas,
+           "altin_ani": kapi_altin_ani, "kur_soku": kapi_kur, "faiz": kapi_faiz, "kor": kapi_kor}
+
+def kapi_baglami(R, saglik, kapi, koruma=None, ars=None):
+    ars = arsiv_satirlari() if ars is None else ars
+    C = {"R": R, "saglik": dict(saglik or {}), "kapi": {**BILDIRIM_VARSAYILAN, **(kapi or {})}, "ars": ars, "hatali": [], "kor": {}, "askida": [],
+         "e": {**KORUMA_ESIK, **((kapi or {}).get("koruma") or {})}, "bugun": NOW.strftime("%Y-%m-%d"),
+         "koruma": koruma if isinstance(koruma, dict) else {}}
+    for ad, f, bos in (("gram", lambda: gram_simdi(R, ars), None), ("kur", lambda: kur_simdi(R, ars), None), ("yavas", lambda: yavas_farklar(C), {})):
+        try:
+            C[ad] = f()
+        except Exception as ex:
+            C[ad] = bos
+            HEALTH[f"kapi_{ad}_hazirlik"] = f"HATA: {type(ex).__name__}: {str(ex)[:80]}"
+    return C
+
+def kapilari_calistir(C):
+    acik = {}
+    for ad, f in KAPILAR.items():
+        ek = {}
+        try:
+            f(C, ek)
+        except Exception as ex:
+            C["hatali"].append(ad)
+            HEALTH[f"kapi_{ad}"] = f"HATA: {type(ex).__name__}: {str(ex)[:80]}"
+        acik.update(ek)                   # hata öncesi bulunan kapılar da korunur
     return acik
 
-def bildirim_sec(acik, durum, simdi, tekrar_gun=3):
-    """Hangi açık kapı şimdi bildirilecek? Saf hesap. Dönüş: (yeni anahtarlar, güncel durum)."""
+def bildirim_kapilari(R, saglik, kapi, koruma=None, ars=None):
+    """Şu an açık olan kapılar: {anahtar: (başlık, metin)}."""
+    return kapilari_calistir(kapi_baglami(R, saglik, kapi, koruma, ars))
+
+TEKRAR_YAVAS = 30                         # 3 aylık ölçü ağır hareket eder: aynı kademe 30 günden önce yeniden çalmaz (derinleşirse çalar)
+TEYITSIZ = ("hatirlatma_",)               # takvim olayı: ikinci çalışmayı beklemez
+
+def teyit_sec(acik, bekleyen, durum, simdi, dk=20):
+    """Bir kapı ancak üst üste iki çalışmada açık görülürse çalar: tek seferlik bozuk okuma telefonu çaldırmaz.
+    Zaten bildirilmiş ve hâlâ açık olanlar beklemez. Dönüş: (teyitli kapılar, yeni bekleyenler). Saf hesap."""
+    t, yeni = {}, {}
+    for k, v in acik.items():
+        d = durum.get(k)
+        if k.startswith(TEYITSIZ) or (isinstance(d, dict) and not d.get("kapali_ilk")):
+            t[k] = v
+            continue
+        try:
+            ilk = (bekleyen or {}).get(k)
+            gecen = (datetime.strptime(simdi, "%Y-%m-%d %H:%M") - datetime.strptime(ilk, "%Y-%m-%d %H:%M")).total_seconds() / 60 if ilk else None
+        except Exception:
+            ilk, gecen = None, None
+        if gecen is not None and gecen >= dk:
+            t[k] = v
+        else:
+            yeni[k] = ilk or simdi
+    return t, yeni
+
+def _aile(k):
+    m = re.match(r"(.+)_k(\d+)$", k)
+    return (m.group(1), int(m.group(2))) if m else (k, 1)
+
+def bildirim_sec(acik, durum, simdi, tekrar_gun=3, kor=(), askida=()):
+    """Hangi açık kapı şimdi bildirilecek? Bir kapı açık kaldıkça yeniden çalmaz (hafta sonu, tatil ve radarın durduğu günler
+    'kapandı' sayılmaz); kapandığı görülüp tekrar_gun gün geçtikten sonra yeniden açılırsa çalar. Verisi okunamayan kapı (kor)
+    kapanmış sayılmaz. Aynı ailede birden çok kademe birden açılırsa yalnız en üstteki gönderilir. Saf hesap."""
     durum = {k: dict(v) for k, v in (durum or {}).items() if isinstance(v, dict)}
-    bugun = simdi[:10]
-    yeni = []
+    bugun, yeni = simdi[:10], []
+    def fark(t):
+        try:
+            return _gun_fark(t, bugun)
+        except Exception:
+            return None
     for k in sorted(acik):
         d = durum.get(k)
-        bosluk = None
-        if d and d.get("son_acik"):
-            try:
-                bosluk = (datetime.strptime(bugun, "%Y-%m-%d") - datetime.strptime(d["son_acik"], "%Y-%m-%d")).days
-            except Exception:
-                bosluk = None
-        if not d or bosluk is None or bosluk >= tekrar_gun:
+        kapali = fark(d.get("kapali_ilk")) if d and d.get("kapali_ilk") else None
+        son = fark(d.get("son_acik")) if d and d.get("son_acik") else None
+        if not d or son is None or son >= 30 or (kapali is not None and kapali >= (max(tekrar_gun, TEKRAR_YAVAS) if k.startswith("yavas_") else tekrar_gun)):
             yeni.append(k)
             durum[k] = {"bildirildi": simdi, "son_acik": bugun}
         else:
-            durum[k]["son_acik"] = bugun
-    return yeni, durum
+            d["son_acik"] = bugun
+            d.pop("kapali_ilk", None)
+    for k in list(durum):
+        if k not in acik and k not in askida and not (kor and k.startswith(tuple(kor))):
+            durum[k].setdefault("kapali_ilk", bugun)
+            if (fark(durum[k]["kapali_ilk"]) or 0) > 180:
+                durum.pop(k)
+    ust = {}
+    for k in yeni:
+        a, n = _aile(k)
+        ust[a] = max(ust.get(a, 0), n)
+    return [k for k in yeni if _aile(k)[1] == ust[_aile(k)[0]]], durum
+
+def gonderim_denetle(durum, giden, simdi, azami=3):
+    """Son 5 günde bildirilen ama GitHub'da kaydı görülmeyen bildirimler (gönderim düşmüş) → yeniden gönder. giden=None: denetlenemedi."""
+    tekrar = []
+    if giden is None:
+        return tekrar
+    metin = "\n".join(str((x or {}).get("body") or "") for x in giden if isinstance(x, dict))
+    for k, d in durum.items():
+        if not d.get("kimlik"):
+            continue
+        if d["kimlik"] in metin or d.get("deneme", 1) >= azami or _gun_fark(d["bildirildi"], simdi) > 5:
+            for a in ("kimlik", "baslik", "metin", "deneme"):
+                d.pop(a, None)
+        elif d["bildirildi"] != simdi:
+            d["deneme"] = d.get("deneme", 1) + 1
+            tekrar.append(k)
+    return tekrar
+
+def _json_oku(yol, varsayilan):
+    try:
+        with open(yol, encoding="utf-8") as f:
+            x = json.load(f)
+        return x if isinstance(x, type(varsayilan)) else varsayilan
+    except Exception:
+        return varsayilan
+
+def _json_yaz(yol, veri):
+    os.makedirs(os.path.dirname(yol) or ".", exist_ok=True)
+    with open(yol + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(veri, f, ensure_ascii=False, indent=1)
+    os.replace(yol + ".tmp", yol)
 
 def alim_satim_bildirim(R):
     kapi = {**BILDIRIM_VARSAYILAN, **(AYAR.get("bildirim_kapilari") or {})}
-    acik = bildirim_kapilari(R, HEALTH, kapi)
-    try:
-        d0 = json.load(open(BILDIRIM_FILE, encoding="utf-8")) if os.path.exists(BILDIRIM_FILE) else {}
-    except Exception:
-        d0 = {}
     simdi = NOW.strftime("%Y-%m-%d %H:%M")
-    yeni, d1 = bildirim_sec(acik, d0, simdi, int(kapi["tekrar_gun"]))
-    if d1 != d0:
-        os.makedirs("output", exist_ok=True)
-        json.dump(d1, open(BILDIRIM_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    liste = [{"anahtar": k, "baslik": acik[k][0], "metin": acik[k][1]} for k in yeni]
+    d0, kor0 = _json_oku(BILDIRIM_FILE, {}), _json_oku(KORUMA_FILE, {})
+    C = kapi_baglami(R, HEALTH, kapi, kor0)
+    acik = kapilari_calistir(C)
+    teyitli, bekleyen = teyit_sec(acik, kor0.get("bekleyen"), d0, simdi)
+    yeni, d1 = bildirim_sec(teyitli, d0, simdi, int(kapi["tekrar_gun"]), kor=[o for v in C["kor"].values() for o in v], askida=[*bekleyen, *C["askida"]])
+    for k in yeni:
+        d1[k].update({"kimlik": f"{k}@{simdi}", "baslik": acik[k][0], "metin": acik[k][1], "deneme": 1})
+    giden = _json_oku(GIDEN_FILE, {"okunamadi": []}) if os.path.exists(GIDEN_FILE) else None     # beklenen biçim: {"kayitlar": [...]}
+    giden = giden.get("kayitlar") if isinstance(giden, dict) else None          # dosya yok/bozuk → denetleme, tekrar gönderme
+    tekrar = gonderim_denetle(d1, giden, simdi)
+    liste = [{"anahtar": k, "kimlik": d1[k]["kimlik"], "baslik": d1[k]["baslik"], "metin": d1[k]["metin"]} for k in yeni + tekrar]
+    C["koruma"]["bekleyen"] = bekleyen
+    _json_yaz(BILDIRIM_FILE, d1)
+    _json_yaz(KORUMA_FILE, C["koruma"])
+    if tekrar:
+        HEALTH["bildirim_tekrar"] = f"NOT: GitHub'da kaydı görülmeyen bildirim yeniden gönderildi: {', '.join(tekrar)}"
     if str(os.environ.get("RADAR_BILDIRIM_TEST", "")).lower() == "true":
-        liste.append({"anahtar": "deneme", "baslik": "Deneme bildirimi",
+        liste.append({"anahtar": "deneme", "kimlik": f"deneme@{simdi}", "baslik": "Deneme bildirimi",
                       "metin": "Telefon bildirimi denemesi. Bu bildirim geldiyse alım-satım uyarıları da gelecek. Bu kaydı kapatabilirsin."})
-    return {"yeni": liste, "acik": sorted(acik), "calisma": os.environ.get("GITHUB_RUN_ID"),
+    return {"yeni": liste, "acik": sorted(acik), "teyit_bekleyen": sorted(bekleyen), "calisma": os.environ.get("GITHUB_RUN_ID"),
+            "okunamayan": sorted(C["kor"]), "yavas_fark_puan": {k: v[2] for k, v in C["yavas"].items()},
             "kapilar": {k: v for k, v in kapi.items() if k != "hatirlatmalar"},
             "hatirlatma_sayisi": len(kapi.get("hatirlatmalar") or [])}
+
 
 def borsa_plani_kontrol(R, T):
     """17 Eki (kullanıcı kararı B): borsa pozisyonu satış/koruma kuralları + panik dibi alarmı.
@@ -4531,6 +4973,7 @@ def main():
     if hasattr(signal, "SIGALRM"):
         signal.alarm(0)                       # 12 Eki: yazım sırasında kesilip yarım JSON kalmasın
     os.makedirs("output", exist_ok=True)
+    R["son_basarili"] = R.get("uretim_zamani_tr")
     json.dump(R, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"SAGLIK: {R['saglik']['ozet']} | süre {R['calisma_suresi_dk']} dk | en yavaş: {en_yavaslar(5)}", flush=True)
     for k, v in bad.items():

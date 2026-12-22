@@ -327,15 +327,15 @@ _S = {"borsa_plani_azalt1": "UYARI: BORSA PLANI — günlük kapanış 12250 ≥
       "ozel_tahvil_BGP": "UYARI: BGP payı %9.8", "ozel_tahvil_ZBJ": "NOT: ZBJ işaretli",
       "pozisyon_YOT": "UYARI: pozisyon takibi hesaplanamadı (x)", "evds_tufe": "HATA: x"}
 o["kapilar"] = sorted("hatirlatma_dun" if k == "hatirlatma_" + _kapi["hatirlatmalar"][0]["tarih"] else k
-                     for k in br.bildirim_kapilari(_R, _S, _kapi))
+                     for k in br.bildirim_kapilari(_R, _S, _kapi, ars=[]))
 _kapi2 = {**_kapi, "gram_altin_alt": None, "nasdaq_zirveden_alt": -25.0, "hatirlatmalar": []}
 _R["tetikler"]["firsat_radari"]["varliklar"]["yurtdisi"]["sinyaller"] = [_sig("yurtdisi_hisse", "AL/ARTIR")]
-o["kapilar2"] = sorted(br.bildirim_kapilari(_R, {}, _kapi2))
+o["kapilar2"] = sorted(br.bildirim_kapilari(_R, {}, _kapi2, ars=[]))
 _y1, _d1 = br.bildirim_sec({"a": 1, "b": 1}, {}, "2026-12-15 10:17")
 _y2, _d2 = br.bildirim_sec({"a": 1, "b": 1}, _d1, "2026-12-15 11:17")
 _y3, _d3 = br.bildirim_sec({"a": 1}, _d2, "2026-12-16 10:17")            # b kapandı
 _y4, _d4 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-17 10:17")    # b 2 gün sonra açıldı → yok
-_y5, _d5 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-18 10:17")    # b 3 gün sonra açıldı → yeniden
+_y5, _d5 = br.bildirim_sec({"a": 1, "b": 1}, _d3, "2026-12-19 10:17")    # b kapandığı görüldükten 3 gün sonra açıldı → yeniden
 o["bildirim_sec"] = [_y1, _y2, _y3, _y4, _y5, _d2["a"]["bildirildi"], _d3["a"]["son_acik"]]
 # 17 Ara: AOFM yedeği ve eksik veride mevduat sinyali yok
 _iyi = {"oran": 39.0, "30g_once": 37.0, "tarih": "2026-12-16"}
@@ -371,10 +371,11 @@ _d4 = br.sinav_durum(_h("GEÇTİ"), _d2, "2026-12-15")
 o["sinav_durum"] = [_d0["borsa"].get("degisti"), _d1["borsa"]["hukum"], _d2["borsa"]["hukum"], _d3["borsa"]["hukum"], _d3["borsa"]["degisti"], "aday" in _d4["borsa"]]
 _bg = br.NOW.strftime("%Y-%m-%d")
 _ks = lambda **k: {"ad": "X", "kazanma_pct": 40, "ort_fark_puan": -3, "degisti": _bg, **k}
+br.BORSA = ["AKU"]
 o["sinav_kapi"] = sorted(br.bildirim_kapilari({"kural_sinavi": {"varliklar": {
     "borsa": _ks(elde=True, kesin_hukum="KALDI"), "altin": _ks(elde=True, kesin_hukum="GEÇTİ"),
     "dolar": _ks(elde=False, kesin_hukum="GEÇTİ"), "abd_hisse": _ks(elde=False, kesin_hukum="KALDI"),
-    "eski": _ks(elde=True, kesin_hukum="KALDI", degisti="2026-01-01")}}}, {}, {**br.BILDIRIM_VARSAYILAN, "hatirlatmalar": []}))
+    "eski": _ks(elde=True, kesin_hukum="KALDI", degisti="2026-01-01")}}}, {}, {**br.BILDIRIM_VARSAYILAN, "hatirlatmalar": []}, ars=[]))
 o["kural_yasi"] = br.kural_yasi({"a": {"tarih": "2026-12-01", "aofm": 39.0}, "b": {"tarih": "2026-11-01", "aofm": 39.0},
                                  "c": {"tarih": "2026-12-20", "aofm": 36.5}}, 39.0, "2026-12-22")
 # 14 Ara: kaynak karnesi "1 gündür başarı yok" hafta sonunu saymaz
@@ -715,10 +716,14 @@ def main():
                        "kural_sinavlari": {"borsa_plani": {"tarih": "2026-01-05", "aofm": 38.0}}})})
     _sinav_dosya = json.load(open(os.path.join(EVREN["son"], "output", "kural_sinavi.json"), encoding="utf-8"))
     # 15 Ara: telefona alım-satım bildirimi — bir kez; deneme bildirimi; çalışma kimliği
-    _bk = {"ayarlar.json": _aj({"bildirim_kapilari": {"gram_altin_alt": 100000}})}
+    _bk = {"ayarlar.json": _aj({"bildirim_kapilari": {"gram_altin_alt": 7000}})}
     d_bildirim = calistir(kok=_bk, ek_env={"RADAR_BILDIRIM_TEST": "true", "GITHUB_RUN_ID": "7"})
     _bd = json.load(open(os.path.join(EVREN["son"], "output", "bildirim_durum.json"), encoding="utf-8"))
-    d_bildirim2 = calistir(tohum={"bildirim_durum.json": _bd}, kok=_bk)
+    _bk1 = json.load(open(os.path.join(EVREN["son"], "output", "koruma_durum.json"), encoding="utf-8"))
+    # 22 Ara: kapı ikinci çalışmada teyit edilince çalar, üçüncüde susar
+    d_bildirim2 = calistir(tohum={"bildirim_durum.json": _bd, "koruma_durum.json": _bk1}, kok=_bk, ek_env={"RADAR_TEST_NOW": _AN[:10] + " 10:17"})
+    _bd2, _bk2 = (json.load(open(os.path.join(EVREN["son"], "output", f), encoding="utf-8")) for f in ("bildirim_durum.json", "koruma_durum.json"))
+    d_bildirim3 = calistir(tohum={"bildirim_durum.json": _bd2, "koruma_durum.json": _bk2}, kok=_bk, ek_env={"RADAR_TEST_NOW": _AN[:10] + " 11:17"})
     d_kaba = calistir(kok={"ayarlar.json": _poz()}, ek_env={"EVDS_API_KEY": "", "RADAR_MOCK_TV_HATA": "1"})   # verim geçmişi yok → kaba tahmin
     # 9 Eki: EVDS'de gösterge seri yok (canlıdaki gerçek durum) → bilgi notu, Issue yok, aday listesi dosyada, haftada bir yeniden arama
     d_vyok = calistir(kok={"ayarlar.json": _poz()}, ek_env={"RADAR_MOCK_EVDS_VERIM_YOK": "1", "RADAR_MOCK_TV_HATA": "1"})
@@ -744,7 +749,7 @@ def main():
     d_yt2 = calistir(ek_env={"RADAR_AGIR": "true", "RADAR_MOCK_TARAMA_HATA": "1"})
     # 17 Eki: borsa planı (kullanıcı kararı B) + panik dibi alarmı
     _gercek_ayar = json.load(open(os.path.join(KOK, "ayarlar.json"), encoding="utf-8"))
-    _bp = _gercek_ayar["borsa_plani"]
+    _bp = json.load(open(os.path.join(KOK, "tests", "mock", "borsa_plani_ornek.json"), encoding="utf-8"))["borsa_plani"]   # 22 Ara: canlı plan kapandı
     def _plan(refleks=None, **degis):
         import copy
         bp_ = copy.deepcopy(_bp)
@@ -1251,19 +1256,23 @@ def main():
          and d_sinav["kural_sinavi"]["varliklar"]["altin"]["hukum"] == "GEÇTİ"
          and _sinav_dosya.get("borsa", {}).get("hukum") == "KALDI"
          and str(d_sinav["saglik"]["tum_moduller"].get("kural_sinavi_borsa", "")).startswith("NOT:")
-         and not any(k.startswith("sinav_") for k in (d_sinav.get("bildirim") or {}).get("acik", [])),
-                                                                    "Kural sınavı: radarda çalışır, eldeki varlık kalırsa not düşer, ilk kayıtta telefon çalmaz"),
+         and "sinav_borsa_KALDI" in (d_sinav.get("bildirim") or {}).get("teyit_bekleyen", [])
+         and not (d_sinav.get("bildirim") or {}).get("yeni"),
+                                                                    "Kural sınavı: radarda çalışır, eldeki varlık kalırsa not düşer, ilk çalışmada telefon çalmaz (teyit bekler)"),
         ("borsa_plani" in str(d_sinav["saglik"]["tum_moduller"].get("kural_sinavi_gecikti", "")),
                                                                     "Kural yaşı: uzun süredir sınanmamış kural raporda not olarak görünür"),
         (d.get("kural_sinavi") is None and str(d["saglik"]["tum_moduller"].get("kural_sinavi_veri", "")).startswith("NOT:"),
                                                                     "Kural sınavı: veri arşivi yoksa not düşer, radar çalışmaya devam eder"),
         # --- 15 Ara alım-satım bildirimi / sessiz arıza ---
-        ({"altin_alt", "deneme"} <= {x["anahtar"] for x in (d_bildirim.get("bildirim") or {}).get("yeni", [])}
-         and (d_bildirim.get("bildirim") or {}).get("calisma") == "7" and "altin_alt" in _bd and "deneme" not in _bd,
-                                                                    "Bildirim: açık kapı ve deneme bildirimi üretilir, çalışma kimliği yazılır (deneme durum dosyasına girmez)"),
-        ("altin_alt" not in {x["anahtar"] for x in (d_bildirim2.get("bildirim") or {}).get("yeni", [])}
-         and "altin_alt" in (d_bildirim2.get("bildirim") or {}).get("acik", []),
-                                                                    "Bildirim: açık kalan kapı ikinci çalışmada yeniden bildirilmez"),
+        ([x["anahtar"] for x in (d_bildirim.get("bildirim") or {}).get("yeni", [])] == ["deneme"]
+         and "altin_alt" in d_bildirim["bildirim"]["teyit_bekleyen"]
+         and "altin_alt" in {x["anahtar"] for x in (d_bildirim2.get("bildirim") or {}).get("yeni", [])}
+         and all(x.get("kimlik") for x in d_bildirim2["bildirim"]["yeni"])
+         and (d_bildirim.get("bildirim") or {}).get("calisma") == "7" and "altin_alt" in _bd2 and "deneme" not in _bd2,
+                                                                    "Bildirim: açık kapı ikinci çalışmada teyit edilince çalar, deneme hemen gider, çalışma kimliği yazılır (deneme durum dosyasına girmez)"),
+        ("altin_alt" not in {x["anahtar"] for x in (d_bildirim3.get("bildirim") or {}).get("yeni", [])}
+         and "altin_alt" in (d_bildirim3.get("bildirim") or {}).get("acik", []),
+                                                                    "Bildirim: açık kalan kapı sonraki çalışmada yeniden bildirilmez"),
         ("ozel_tahvil_ZBJ" in (d_osba_artis.get("bildirim") or {}).get("acik", [])
          and "ozel_tahvil_ZBJ" not in d_osba_artis["saglik"].get("ariza_tetikleyen", [])
          and "borsa_plani_azalt1" in (d_plan.get("bildirim") or {}).get("acik", [])
@@ -1487,8 +1496,8 @@ def main():
         (_vk.get("sinav_bant") == ["SINIRDA", "GEÇTİ"],             "Kural sınavı: sonuç bant seçimine bağlıysa SINIRDA"),
         (_vk.get("sinav_durum") == [None, "GEÇTİ", "GEÇTİ", "KALDI", "2026-12-15", False],
                                                                     "Kural sınavı: hüküm 5 gün sürerse kesinleşir, ilk kayıt sessiz, geri dönerse aday silinir"),
-        (_vk.get("sinav_kapi") == ["sinav_borsa_KALDI", "sinav_dolar_GECTI"],
-                                                                    "Kural sınavı bildirimi: elde olan kalırsa, elde olmayan geçerse; eski değişiklik tekrar gitmez"),
+        (_vk.get("sinav_kapi") == ["sinav_borsa_KALDI", "sinav_dolar_GECTI", "sinav_eski_KALDI"],
+                                                                    "Kural sınavı bildirimi: elde olan kalırsa, elde olmayan geçerse; değişiklik günü kaçırılsa da kapı açık kalır"),
         (_vk.get("kural_yasi") == ["b (51 gün)", "c (2 gün, faiz 2.5 puan değişti)"],
                                                                     "Kural yaşı: 35 günden eski ya da faiz 2+ puan değişmiş kural yeniden sınanmalı"),
         (_vk.get("aofm_yedek") == [False, 39.0, True, False, False],

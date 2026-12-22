@@ -7,8 +7,8 @@
     "ZBJ": "cephane",
     "BGP": "cephane",
     "YOT": "izleme",
-    "TIE": "borsa",
-    "AKU": "borsa",
+    "TIE": "izleme",
+    "AKU": "izleme",
     "DLY": "izleme"
   },
   "_ozel_tahvil_not": "20 Eki: elimizdeki para piyasası (cephane) ve tahvil fonlarının içindeki özel sektör (şirket) tahvili payı izlenir. pay_pct: bu yüzdeyi geçerse bildirim; artis_puan: son 30 günün en düşüğüne göre bu kadar puan artarsa bildirim (yöneticinin kolay satılanı satıp şirket tahvilini bırakması). IJV 20 Eki'de bu yüzden YLB'ye taşındı ve 'izleme'ye alındı.",
@@ -22,14 +22,13 @@
   },
   "_kural_sinavlari_not": "22 Ara: her kuralın 'hâlâ doğru mu?' diye son sınandığı tarih ve o günkü fonlama faizi. 35 günden eski ya da faiz 2+ puan değişmişse raporda not çıkar; Claude kuralı yeniden sınayıp tarihi günceller. Varlık sınavı (borsa, altın, dolar, ABD hissesi ↔ para piyasası fonu) radarda her ağır çalışmada kendiliğinden yapılır (output/kural_sinavi.json).",
   "kural_sinavlari": {
-    "borsa_plani": {"tarih": "2026-12-22", "aofm": 39.0},
     "altin_payi": {"tarih": "2026-12-22", "aofm": 39.0},
     "altin_stres_payi": {"tarih": "2026-12-22", "aofm": 39.0},
     "doviz_gecisi": {"tarih": "2026-12-22", "aofm": 39.0},
     "mevduat_farki": {"tarih": "2026-12-22", "aofm": 39.0},
     "yurtdisi_tetigi": {"tarih": "2026-12-22", "aofm": 39.0}
   },
-  "_bildirim_not": "15 Ara (kullanıcı kararı A): telefona yalnız anlaşılmış alım-satım kapıları gider (GitHub kaydı kullanıcıya atanır + adı anılır → GitHub Mobile anlık bildirimi). Kapılar: borsa planı kuralları, pozisyon kuralları, özel tahvil eşikleri (BGP %9,61/%10), fırsat radarı döviz geçişi / altın zirve-stres sonrası / mevduat teklifi / tahvil gir-çık, gram altın tamamlama seviyesi, Nasdaq zirveden tetik, fon geçişinde aday büyüklüğü (rotasyon_hafta hafta üst üste ≥ rotasyon_min_buyukluk), tarihli hatırlatmalar. Her kapı bir kez; kapanıp tekrar_gun gün sonra açılırsa yeniden. Veri arızaları sessiz kayıt (atama yok). gram_altin_alt: altın payının ~%23,5'e indiği fiyat — Claude portföy değiştikçe günceller. Metinler herkese açık: tutar/adet yazılmaz. 16 Ara: radarın yurt dışı AL/ARTIR'ı (ABD 10Y faiz 1 ayda −%6 vekili) telefona gitmez — kullanıcının kapısı Fed'in gerçek kararı; Claude Fed toplantısı sonrası elle bakar.",
+  "_bildirim_not": "15 Ara (kullanıcı kararı A): telefona yalnız anlaşılmış alım-satım kapıları gider (GitHub kaydı kullanıcıya atanır + adı anılır → GitHub Mobile anlık bildirimi). Kapılar: borsa planı kuralları, pozisyon kuralları, özel tahvil eşikleri (BGP %9,61/%10), fırsat radarı döviz geçişi / altın zirve-stres sonrası / mevduat teklifi / tahvil gir-çık, gram altın tamamlama seviyesi, Nasdaq zirveden tetik, fon geçişinde aday büyüklüğü (rotasyon_hafta hafta üst üste ≥ rotasyon_min_buyukluk), tarihli hatırlatmalar. Her kapı bir kez; kapanıp tekrar_gun gün sonra açılırsa yeniden. Veri arızaları sessiz kayıt (atama yok). gram_altin_alt: altın payının ~%23,5'e indiği fiyat — Claude portföy değiştikçe günceller. Metinler herkese açık: tutar/adet yazılmaz. 22 Ara (kullanıcı: 'tüm edge case ve standart durumları kapsasın'): koruma kapıları eklendi — hepsi 'incele' der, alım-satım kuralı değildir: para piyasası fonunda günlük kayıp / benzerlerinden geri kalma / donan fiyat / para çıkışı / durum değişikliği, altında ani (1g −%5, 5g −%8) ve yavaş (3 ayda −15 puan) düşüş, dolar sıçraması (1g %2, 5g %3), Merkez Bankası ara hamlesi, reel getiri, 3 iş günü okunamayan veri. Eşikler: koruma {…} ile değişir (KORUMA_ESIK). Her kapı üst üste iki çalışmada görülünce çalar. altın tamamen satılırsa altin_elde: false. 16 Ara: radarın yurt dışı AL/ARTIR'ı (ABD 10Y faiz 1 ayda −%6 vekili) telefona gitmez — kullanıcının kapısı Fed'in gerçek kararı; Claude Fed toplantısı sonrası elle bakar.",
   "bildirim_kapilari": {
     "gram_altin_alt": 5650,
     "nasdaq_zirveden_alt": -20.0,
@@ -37,6 +36,7 @@
     "rotasyon_hafta": 4,
     "tekrar_gun": 3,
     "hatirlatmalar": [
+      {"tarih": "2026-12-24", "metin": "Fon satış parası bugün hesaba geçmeli: aynı gün para piyasası fonuna al, boşta kalmasın (Claude'a 'gündem' yaz)"},
       {"tarih": "2027-01-02", "metin": "Mevduat vadesi 3–4 Ocak: yenileme mi para piyasası fonu mu kararı (Claude'a 'gündem' yaz)"}
     ]
   },
@@ -83,64 +83,9 @@
   ],
   "_borsa_plani_not": "17 Eki kullanıcı kararı (B: tepkilerde azalt). Sistem her çalışmada kontrol eder; tetiklenen kural bildirim (Issue) üretir. Emri verdikten sonra o kurala \"gerceklesti\": true yazılır. tip: gunluk_kapanis_ustu = BIST 100 günlük kapanışı seviyenin üstünde; haftalik_kapanis_alti = cuma kapanışı seviyenin altında. Satışlar TIE'den (AKU daha iyi takip ediyor).",
   "borsa_plani": {
-    "karar_tarihi": "2026-10-17",
-    "satis_fonu": "TIE",
-    "kurallar": [
-      {
-        "ad": "azalt1",
-        "tip": "gunluk_kapanis_ustu",
-        "seviye": 12200,
-        "islem": "TIE'nin ~1/3'ünü sat (adet Claude'un ana kaydında)",
-        "gerceklesti": false
-      },
-      {
-        "ad": "azalt2",
-        "tip": "gunluk_kapanis_ustu",
-        "seviye": 12600,
-        "islem": "TIE'nin ~1/3'ünü daha sat (adet ana kayıtta)",
-        "gerceklesti": false
-      },
-      {
-        "ad": "plan1",
-        "tip": "gunluk_kapanis_ustu",
-        "seviye": 14000,
-        "islem": "kalan pozisyonun yarısını sat",
-        "gerceklesti": false
-      },
-      {
-        "ad": "plan2",
-        "tip": "gunluk_kapanis_ustu",
-        "seviye": 14450,
-        "islem": "kalan pozisyonun tamamını sat",
-        "gerceklesti": false
-      },
-      {
-        "ad": "koruma",
-        "tip": "haftalik_kapanis_alti",
-        "seviye": 10500,
-        "islem": "kalan pozisyonun yarısını sat (koruma)",
-        "gerceklesti": true,
-        "not": "27 Kas: TL stresi (rezerv erimesi, CDS artışı) nedeniyle öne alınarak uygulandı"
-      }
-    ],
-    "zaman_duragi": {
-      "tarih": "2027-03-31",
-      "islem": "pozisyon aynı dönemde para piyasasını geçmediyse kalanı sat",
-      "gerceklesti": false
-    },
-    "refleks": {
-      "_not": "5 Ara kullanıcı kararı: hedefler zamanla iner + iz süren koruma. aktif=false → eski sabit seviyeler. Ulaşılmamış satış hedefleri her hedef_adim_gun günde bir o günkü kapanışa olan mesafenin hedef_adim_oran'ı kadar iner (kapanışın %hedef_taban_pct üstünden aşağı inmez). iz_koruma: başlangıçtan beri en yüksek haftalık kapanışın %iz_koruma_pct altı (6 Ara: %7→%10; borsa haftada ~%4 oynuyor, %7 gürültüyle tetikleniyordu — tahmin turunda senaryoların %57si). Durum: output/borsa_refleks.json. iz_koruma satışı yapılınca iz_koruma.gerceklesti=true.",
-      "aktif": true,
-      "baslangic": "2026-12-07",
-      "hedef_adim_gun": 42,
-      "hedef_adim_oran": 0.3333,
-      "hedef_taban_pct": 3.0,
-      "iz_koruma_pct": 10.0,
-      "iz_koruma": {
-        "islem": "kalan TIE'nin tamamını sat (iz süren koruma)",
-        "gerceklesti": false
-      }
-    }
+    "karar_tarihi": "2026-12-22",
+    "durum": "KAPANDI — 22 Ara kullanıcı kararı A: borsa fonlarının tamamı satıldı (kural sınavı KALDI). Yeniden giriş: kural_sinavi 'borsa' GEÇTİ olursa telefon bildirimi. Eski plan (17 Eki, 5 Ara refleks) git geçmişinde.",
+    "kurallar": []
   },
   "_panik_dibi_not": "Panik dibi alarmı: bir gün dusus_pct'den sert düşüş + 20 günlük ortalamanın hacim_kat katı hacim (+ arşivde taban sayısı ≥ taban_min), ertesi gün donus_pct'den güçlü yükseliş → bildirim. Otomatik alım yok, konuşulur.",
   "panik_dibi": {

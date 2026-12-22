@@ -1,0 +1,49 @@
+name: Nöbetçi (radar çalışıyor mu?)
+
+# 22 Ara: radarın kendisi durursa (cron-job.org kesintisi, kurulum hatası, her saat çökme) bütün uyarılar susar.
+# Bu iş akışı GitHub'ın KENDİ zamanlayıcısıyla, radardan bağımsız çalışır: önce radarı yedek olarak başlatır,
+# yine olmazsa telefona bir kez haber verir; radar dönünce kaydı kapatır. Karar kuralı: nobetci.py (testli).
+on:
+  schedule:
+    - cron: "41 6,8,10,12,14 * * 1-5"     # TR 09:41, 11:41, 13:41, 15:41, 17:41
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write                            # yalnız radarı yedek olarak başlatmak için
+
+concurrency:
+  group: nobetci
+  cancel-in-progress: false
+
+jobs:
+  nobet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: k
+        run: python3 nobetci.py | tee -a "$GITHUB_OUTPUT"
+      - name: Radarı yedek olarak başlat
+        if: steps.k.outputs.karar != 'TAMAM'
+        run: gh workflow run radar.yml --ref main || echo "::warning::radar başlatılamadı"
+      - name: Telefona haber ver (kesinti başına bir kez)
+        if: steps.k.outputs.karar == 'UYAR'
+        env:
+          NEDEN: ${{ steps.k.outputs.neden }}
+        run: |
+          gh label create radar-durdu --color b60205 --description "Radar çalışmıyor" --force || true
+          [ "$(gh issue list --label radar-durdu --state open --json number --jq length)" = "0" ] || exit 0
+          gh issue create --label radar-durdu --assignee OrhanBoyali --title "🔔 Radar durdu" \
+            --body "$(printf '%s\n\nClaude'"'"'a **gündem** yaz; düzeltsin. Radar dönünce bu kayıt kendiliğinden kapanır.' "$NEDEN")"
+      - name: Radar döndüyse kaydı kapat
+        if: steps.k.outputs.karar == 'TAMAM' && !startsWith(steps.k.outputs.neden, 'mesai')
+        run: |
+          for n in $(gh issue list --label radar-durdu --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Radar yeniden çalışıyor."
+          done
