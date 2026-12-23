@@ -222,6 +222,9 @@ kontrol(N("2026-12-22 23:10", "2026-12-22 18:55:00") == "TAMAM" and N("2026-12-2
 kontrol(N("2026-12-22 11:41", None) == "TETIKLE" and nobetci.karar(None, datetime(2026, 12, 22, 13, 41))[0] == "UYAR", "Rapor dosyası yok ya da bozuk → çalıştırır / haber verir")
 kontrol(N("2026-12-22 11:41", "2026-12-22 11:18:00", bild=False) == "UYAR", "Radar çalışıyor ama uyarı bölümü çökmüş → haber verir")
 
+_c = re.search(r'- cron: "([\d,]+) (\d+)-(\d+) \* \* 1-5"', open(os.path.join(KOK, ".github", "workflows", "nobetci.yml"), encoding="utf-8").read())
+kontrol(_c and len(_c.group(1).split(",")) >= 3 and int(_c.group(2)) <= 6 and int(_c.group(3)) >= 15, "Nöbetçi mesai boyunca saatte en az 3 kez denenir (GitHub atlarsa diğerleri yakalar)")
+
 print("9b) Arıza: telefona gider, bir kez, düzelince kapanır")
 import ariza
 def rap(agir=False, cokme=None, **h):

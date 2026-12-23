@@ -5,7 +5,9 @@ name: Nöbetçi (radar çalışıyor mu?)
 # yine olmazsa telefona bir kez haber verir; radar dönünce kaydı kapatır. Karar kuralı: nobetci.py (testli).
 on:
   schedule:
-    - cron: "41 6,8,10,12,14 * * 1-5"     # TR 09:41, 11:41, 13:41, 15:41, 17:41
+    # 23 Ara: GitHub zamanlanmış çalışmaları geciktiriyor ya da atlıyor (günde 5 denemeden ilk gün 1'i, o da mesai dışında çalıştı).
+    # Sık deneme: TR 09:11–18:51 arası 20 dakikada bir. Bir tanesi bile çalışsa yeter; her biri birkaç saniye sürer.
+    - cron: "11,31,51 6-15 * * 1-5"
   workflow_dispatch:
 
 permissions:
