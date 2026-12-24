@@ -1,15 +1,11 @@
 {
  "Merkez Bankası verileri": {
   "ilk": "2026-12-24 08:26",
-  "son": "2026-12-24 08:26",
-  "sayi": 1,
+  "son": "2026-12-24 09:17",
+  "sayi": 2,
   "moduller": {
    "enflasyon": "HATA: APIError: API Error: Failed to fetch inflation data: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1018)",
    "politika_faizi_guncelle": "UYARI: 2026-12-10 PPK geçti; TCMB faiz tablosu okunamadı → ayarlar.json politika_faizi güncellenmeli."
-  },
-  "agir": [
-   "enflasyon",
-   "politika_faizi_guncelle"
-  ]
+  }
  }
 }
