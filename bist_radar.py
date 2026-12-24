@@ -3308,6 +3308,23 @@ def _ppf_brut_yillik(T):
     v = [x.get("brut_30g_pct") for x in (T.get("reel_getiri") or {}).values() if x.get("brut_30g_pct") is not None]
     return round(float(np.median(v)) * 365 / 30, 2) if v else None
 
+def tahvil_giris_engeli(kod, analiz, tarama):
+    """24 Ara (kullanıcı onayı; YFV yanlış alarmı): tahvil fonuna GİRİŞ sinyali ancak (1) fonun süre tahmini güvenilirse ve
+    (2) fon son 3 ayda elimizdeki para piyasası fonlarının ortancasını GERÇEKTEN geçmişse verilir. Eksik veri kuralı gevşetmez.
+    YFV: süre tahmini 'güvenilmez' (R² 0,06) → kalibrasyon hayali +11,5 puan taşıma üretti, model '+3,4 puan önde' dedi;
+    gerçekte 3 ayda 1,4 puan gerideydi. Dönüş: engel nedeni (metin) ya da None. ÇIKIŞ sinyaline uygulanmaz."""
+    guven = ((analiz or {}).get("etkin_sure") or {}).get("guven")
+    if guven not in ("iyi", "orta"):
+        return f"faiz duyarlılığı tahmini {guven or 'yok'}"
+    pp = [x for x in ((tarama or {}).get("para_piyasasi") or {}).get("siralama") or [] if isinstance(x, dict)]
+    ref = [y for y in (_gecerli(x.get("3a"), -100, 1000) for x in pp if x.get("kod") in CEPHANE) if y is not None]
+    g = next((_gecerli(x.get("3a"), -100, 1000) for x in ((tarama or {}).get("tahvil_adaylari") or {}).get("adaylar") or []
+              if isinstance(x, dict) and x.get("kod") == kod), None)
+    if g is None or not ref:
+        return "3 aylık gerçek getiri karşılaştırılamadı"
+    med = float(np.median(ref))
+    return None if g > med else f"son 3 ayda %{g:.1f}, para piyasası fonları %{med:.1f}"
+
 def firsat_radari(R):
     T = R.get("tetikler") or {}
     e = {**FIRSAT_ESIK, **(AYAR.get("firsat_esikleri") or {})}
@@ -3501,6 +3518,8 @@ def firsat_radari(R):
             koy("tahvil", f"tahvil_cik_{kod}", "AZALT/ÇIK", f"{kod}: faiz sabit kalırsa 3 ayda para piyasasının {f0} puan gerisinde (kalibre model)",
                 {"fark_3a_faiz_sabit": f0, "kalibre": kal, "basabas": (v.get("senaryo") or {}).get("basabas_verim_degisimi_puan")},
                 f"{kod}'u satıp para piyasasına dönmeyi değerlendir")
+        elif kod not in TAHVIL and kal and f0 >= e["tahvil_gir_fark_3a"] and (engel := tahvil_giris_engeli(kod, v, R.get("rakip_tarama"))):
+            HEALTH[f"firsat_tahvil_gir_{kod}_guven"] = f"NOT: {kod} giriş sinyali verilmedi (model +{f0} puan diyor) — {engel}"
         elif kod not in TAHVIL and kal and f0 >= e["tahvil_gir_fark_3a"] and tl_n:
             # 1 Ara: TL stresi varken TL tahvil fonuna giriş önerilmez (faiz artırımı riski) — yalnızca not
             HEALTH.setdefault("firsat_tahvil_tl_stres", "NOT: TL stresi var — tahvil fonu giriş sinyalleri bastırıldı:")

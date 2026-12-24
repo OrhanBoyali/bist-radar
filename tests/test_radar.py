@@ -81,10 +81,11 @@ def R(usdt="NORMAL", gz=-10.0, a10=-1.0, nz=-3.0, panik="YOK"):
                         "nasdaq": {"zirveden_pct": nz}, "sp500": {"zirveden_pct": -2.0}},
             "bist100": {"rsi14_tamamlanmis": 25.0}, "tcmb": {"aofm": {"oran": 37.0, "30g_once": 37.0}},
             "rakip_tarama": {"para_piyasasi": {"siralama": [{"kod": "IRY", "ozel_payi": 41.69}, {"kod": "ZZB", "ozel_payi": 2.0},
-                                                            {"kod": "EIL", "ozel_payi": 3.41}]}},
+                                                            {"kod": "EIL", "ozel_payi": 3.41}, {"kod": "YLB", "3a": 9.0}]},
+                             "tahvil_adaylari": {"adaylar": [{"kod": "GUX", "3a": 10.0}]}},
             "tahvil_analiz": {"fonlar": {"YOT": {"kalibrasyon": {"uygulandi": True}, "senaryo": {"basabas_verim_degisimi_puan": -3.8,
                               "senaryolar": [{"verim_degisimi_puan": 0, "fark_puan": -3.6}]}},
-                                         "GUX": {"kalibrasyon": {"uygulandi": True}, "senaryo": {"senaryolar": [{"verim_degisimi_puan": 0, "fark_puan": 1.2}]}}}}}
+                                         "GUX": {"etkin_sure": {"guven": "iyi"}, "kalibrasyon": {"uygulandi": True}, "senaryo": {"senaryolar": [{"verim_degisimi_puan": 0, "fark_puan": 1.2}]}}}}}
 o1 = br.firsat_radari(R(usdt="ALARM", gz=-20.0, a10=-8.0, nz=-20.0, panik="ALARM"))
 h1 = dict(br.HEALTH)
 br.HEALTH.clear()
@@ -123,9 +124,18 @@ _r["rakip_tarama"]["para_piyasasi"]["siralama"] = [{"kod": "KHX", "ozel_payi": 0
     {"kod": "PRX", "ozel_payi": 0.0, "tefas_durum": "AKTİF"}, {"kod": "GNC", "ozel_payi": 0.0, "tefas_durum": "AKTİF"}]
 o10 = br.firsat_radari(_r)
 h10 = dict(br.HEALTH)
+# 24 Ara (YFV yanlış alarmı): güvenilmez süre tahmini ya da gerçekte geride kalan fon için giriş sinyali verilmez; ÇIK etkilenmez
+br.CEPHANE = ["YLB"]
+def yfv(f):
+    r = R(); f(r); br.HEALTH.clear(); o = br.firsat_radari(r)
+    return [an(o, "tahvil"), br.HEALTH.get("firsat_tahvil_gir_GUX_guven", "")]
 sev = lambda h, k: str(h.get(k, ""))[:5]
 an = lambda o, v: [x["anahtar"] for x in o["varliklar"].get(v, {}).get("sinyaller", []) if x["yon"] != "SUSTURULDU"]
-print(json.dumps({"ozet1": o1["ozet"], "altin1": an(o1, "altin"), "tahvil1": an(o1, "tahvil"), "tahvil3": an(o3, "tahvil"),
+gux = lambda r: r["tahvil_analiz"]["fonlar"]["GUX"]
+yf = {"guvenilmez": yfv(lambda r: gux(r)["etkin_sure"].update(guven="güvenilmez")), "sure_yok": yfv(lambda r: gux(r).pop("etkin_sure")),
+      "geride": yfv(lambda r: r["rakip_tarama"]["tahvil_adaylari"]["adaylar"][0].update({"3a": 7.6})),
+      "veri_yok": yfv(lambda r: r["rakip_tarama"].pop("tahvil_adaylari")), "iyi": yfv(lambda r: None)}
+print(json.dumps({"yfv": yf, "ozet1": o1["ozet"], "altin1": an(o1, "altin"), "tahvil1": an(o1, "tahvil"), "tahvil3": an(o3, "tahvil"),
    "tahvil_not1": h1.get("firsat_tahvil_tl_stres", ""), "borsa1": an(o1, "borsa"),
    "mevduat1": an(o1, "mevduat"), "ppf1": an(o1, "para_piyasasi"),
    "ppf_sinyal1": [x["sinyal"] for x in o1["varliklar"].get("para_piyasasi", {}).get("sinyaller", [])],
@@ -1129,6 +1139,9 @@ def main():
         (_fr.get("tahvil1") == ["tahvil_cik_YOT"] and "GUX" in _fr.get("tahvil_not1", "")
          and set(_fr.get("tahvil3", [])) == {"tahvil_cik_YOT", "tahvil_gir_GUX"},
                                                                     "Fırsat radarı: tahvil ÇIK/AL sinyalleri; TL stresi varken giriş (AL) bastırılır ve not düşer (1 Ara)"),
+        (all((_fr.get("yfv") or {}).get(k, [[], ""])[0] == ["tahvil_cik_YOT"] and (_fr["yfv"][k][1]).startswith("NOT") for k in ("guvenilmez", "sure_yok", "geride", "veri_yok"))
+         and set((_fr.get("yfv") or {}).get("iyi", [[]])[0]) == {"tahvil_cik_YOT", "tahvil_gir_GUX"} and "%7.6" in _fr["yfv"]["geride"][1],
+                                                                    "Tahvil girişi: süre tahmini güvenilmezse, fon 3 ayda gerçekten gerideyse ya da veri yoksa sinyal yok (not düşer); çıkış sinyali etkilenmez"),
         ("borsa_panik_dibi" in _fr.get("borsa1", []) and "rotasyon_TIE" not in _fr.get("borsa1", []) and "mevduat_teklif" in _fr.get("mevduat1", []),
                                                                     "Fırsat radarı: panik dibinde borsa, kalıcı farkta mevduat sinyali; kullanıcının kapattığı geçiş susturulur"),
         (_fr.get("yurtdisi1") == ["SUSTURULDU"] and "firsat_yurtdisi_hisse" not in _fr.get("uyari1", []),
