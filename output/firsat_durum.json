@@ -1,6 +1,6 @@
 {
  "altin_basamak_1": {
-  "sinyal": "Gram altın zirveden %-20.01 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+  "sinyal": "Gram altın zirveden %-20.09 — 1. alım basamağı (≤%-18): hedef altın payı %20",
   "yon": "AL/ARTIR",
   "ilk": "2026-12-21",
   "son": "2026-12-24"
@@ -9,12 +9,6 @@
   "sinyal": "YLB yerine PRD — 1 yılda 2.5851 puan önde, 29 gündür aday",
   "yon": "DEĞERLENDİR",
   "ilk": "2026-12-14",
-  "son": "2026-12-24"
- },
- "tahvil_gir_YFV": {
-  "sinyal": "YFV: faiz sabit kalsa bile 3 ayda para piyasasını 3.4 puan geçiyor (kalibre model)",
-  "yon": "AL/ARTIR",
-  "ilk": "2026-12-24",
   "son": "2026-12-24"
  },
  "_kalkan": {
@@ -30,6 +24,11 @@
   },
   "altin_tl_sigorta": {
    "sinyal": "TL stresi var — altın sigortasını büyütme zamanı",
+   "yon": "AL/ARTIR",
+   "kalkti": "2026-12-24"
+  },
+  "tahvil_gir_YFV": {
+   "sinyal": "YFV: faiz sabit kalsa bile 3 ayda para piyasasını 3.4 puan geçiyor (kalibre model)",
    "yon": "AL/ARTIR",
    "kalkti": "2026-12-24"
   }
