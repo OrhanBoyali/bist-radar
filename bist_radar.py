@@ -4591,6 +4591,11 @@ def main():
         else:
             R["rezerv_rt"] = prev.get("rezerv_rt")
         R["enflasyon"] = safe("enflasyon", lambda: J(bp.Inflation().latest()))
+        # 24 Ara: bu yalnız YEDEK (asıl kaynak EVDS'deki TÜİK endeksi). Asıl kaynak güncelken yedeğin düşmesi arıza değildir:
+        # TCMB sitesinin sertifikası bozulunca telefon boş yere çaldı. Asıl kaynak yoksa ya da eskiyse HATA olarak kalır.
+        _tu = (R.get("evds_resmi") or {}).get("tufe_endeks") or {}
+        if R["enflasyon"] is None and _tu.get("aylik_pct") is not None and _tu.get("tarih") and _gun_fark(_tu["tarih"], NOW.strftime("%Y-%m-%d")) <= 75:
+            HEALTH["enflasyon"] = "NOT: yedek kaynak okunamadı, enflasyon EVDS'den (TÜİK) geliyor — " + str(HEALTH.get("enflasyon", ""))[:120]
         R["tahvil"] = safe("tahvil", lambda: J(bp.bonds()))
         _v2 = next((x.get("yield") for x in (R["tahvil"] or []) if isinstance(x, dict) and str(x.get("maturity")) == "2Y"), None)
         if R["tahvil"] and not _makul_verim("2Y", _v2):   # 15 Eki: "çalıştı" ama yanlış veri → başarısız say, yedeğe geç

@@ -717,6 +717,8 @@ def main():
     _tl_dosya = lambda: json.load(open(os.path.join(EVREN["son"], "output", "tl_stres_durum.json"), encoding="utf-8"))
     _tl_tohum = lambda t: {"tl_stres_durum.json": {"durum": "STRES", "son_stres_tarihi": t, "stres_baslangic": _gun20,
                                                    "son_kosullar": {"rezerv_dususu": {"deger": True, "tarih": t}}}}
+    d_enf_yedek = calistir(ek_env={"RADAR_MOCK_ENFLASYON_HATA": "1"})            # 24 Ara: yalnız yedek düştü
+    d_enf_ikisi = calistir(ek_env={"RADAR_MOCK_ENFLASYON_HATA": "1", "RADAR_MOCK_EVDS_HATA": "1"})
     d_evds_geri = calistir(tohum={"radar.json": d_evds_koru})          # 22 Ara: ertesi hafif çalışma eksik serileri hemen tamamlar
     d_evds_sinir = calistir(tohum={"radar.json": {**d_evds_koru, "evds_tekrar": 5}}, ek_env={"RADAR_MOCK_EVDS_HATA": "1"})
     d_tl_tasi = calistir(tohum=_tl_tohum(_gun1), ek_env={"RADAR_MOCK_EVDS_HATA": "1"}); _tl_tasi_dosya = _tl_dosya()
@@ -1304,6 +1306,12 @@ def main():
          and "onceki_veri" not in ((d_evds_geri.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {"onceki_veri": 1})
          and d_evds_sinir.get("evds_tekrar") == 5 and "(önbellek)" in str(d_evds_sinir.get("evds_resmi_zamani")),
                                                                     "EVDS: okunamayan seri bir sonraki saatte yeniden denenir ve düzelir; en çok 5 deneme"),
+        (str(d_enf_yedek["saglik"]["tum_moduller"].get("enflasyon")).startswith("NOT: yedek kaynak")
+         and "enflasyon" not in d_enf_yedek["saglik"]["ariza_tetikleyen"]
+         and str((d_enf_yedek.get("tetikler") or {}).get("tufe_kaynak")).startswith("TÜİK")
+         and str(d_enf_ikisi["saglik"]["tum_moduller"].get("enflasyon")).startswith("HATA")
+         and "enflasyon" in d_enf_ikisi["saglik"]["ariza_tetikleyen"],
+                                                                    "Enflasyon: yalnız yedek düşerse arıza sayılmaz; asıl kaynak da düşerse arıza olur"),
         # --- 14 Ara EVDS kopukluğu (yanlış "TL stresi YOK") ---
         (((d_evds_koru.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {}).get("onceki_veri") is True
          and "hata" not in ((d_evds_koru.get("evds_resmi") or {}).get("brut_doviz_rezerv") or {})

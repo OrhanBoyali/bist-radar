@@ -95,7 +95,11 @@ class Fund:
     @property
     def management_fee(self): return 1.0
 class Inflation:
-    def latest(self): return {"monthly": 1.84}
+    def latest(self):
+        import os
+        if os.environ.get("RADAR_MOCK_ENFLASYON_HATA"):           # 24 Ara: TCMB sitesinin sertifikası bozuldu
+            raise RuntimeError("APIError: CERTIFICATE_VERIFY_FAILED")
+        return {"monthly": 1.84}
 def bonds():
     import os
     if os.environ.get("RADAR_MOCK_TAHVIL_HATA"):                  # 14 Eki: doviz.com tablosu okunamadı
