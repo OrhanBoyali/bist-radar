@@ -1,12 +1,12 @@
 {
- "uretim": "2026-12-06 13:49 UTC",
+ "uretim": "2026-12-25 17:16 UTC",
  "seriler": {
   "ons_altin_usd": {
    "kaynak": "yahoo:GC=F",
    "aciklama": "Altın vadeli (USD/ons)",
-   "satir": 6592,
+   "satir": 6606,
    "ilk": "2000-08-30",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -18,9 +18,9 @@
   "usdtry_yahoo": {
    "kaynak": "yahoo:TRY=X",
    "aciklama": "USD/TRY (Yahoo)",
-   "satir": 5700,
+   "satir": 5715,
    "ilk": "2005-01-03",
-   "son": "2026-12-04",
+   "son": "2026-12-25",
    "sutunlar": [
     "Open",
     "High",
@@ -32,9 +32,9 @@
   "xu100": {
    "kaynak": "yahoo:XU100.IS",
    "aciklama": "BIST 100 (TL)",
-   "satir": 7351,
+   "satir": 7366,
    "ilk": "1997-07-01",
-   "son": "2026-12-04",
+   "son": "2026-12-25",
    "sutunlar": [
     "Open",
     "High",
@@ -46,9 +46,9 @@
   "xu030": {
    "kaynak": "yahoo:XU030.IS",
    "aciklama": "BIST 30 (TL)",
-   "satir": 7463,
+   "satir": 7478,
    "ilk": "1997-01-02",
-   "son": "2026-12-04",
+   "son": "2026-12-25",
    "sutunlar": [
     "Open",
     "High",
@@ -60,9 +60,9 @@
   "abd_10y": {
    "kaynak": "yahoo:^TNX",
    "aciklama": "ABD 10 yıllık faiz (×10)",
-   "satir": 16220,
+   "satir": 16234,
    "ilk": "1962-01-02",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -74,9 +74,9 @@
   "abd_5y": {
    "kaynak": "yahoo:^FVX",
    "aciklama": "ABD 5 yıllık faiz (×10)",
-   "satir": 16220,
+   "satir": 16234,
    "ilk": "1962-01-02",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -88,9 +88,9 @@
   "dolar_endeksi": {
    "kaynak": "yahoo:DX-Y.NYB",
    "aciklama": "Dolar endeksi (DXY)",
-   "satir": 14200,
+   "satir": 14214,
    "ilk": "1971-01-04",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -102,9 +102,9 @@
   "vix": {
    "kaynak": "yahoo:^VIX",
    "aciklama": "VIX oynaklık endeksi",
-   "satir": 9303,
+   "satir": 9317,
    "ilk": "1990-01-02",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -116,9 +116,9 @@
   "brent": {
    "kaynak": "yahoo:BZ=F",
    "aciklama": "Brent petrol (USD)",
-   "satir": 4818,
+   "satir": 4832,
    "ilk": "2007-07-30",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -130,9 +130,9 @@
   "sp500": {
    "kaynak": "yahoo:^GSPC",
    "aciklama": "S&P 500",
-   "satir": 24849,
-   "ilk": "1928-01-03",
-   "son": "2026-12-04",
+   "satir": 24851,
+   "ilk": "1928-01-19",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -144,9 +144,9 @@
   "eem": {
    "kaynak": "yahoo:EEM",
    "aciklama": "Gelişen piyasalar ETF (USD)",
-   "satir": 5950,
+   "satir": 5964,
    "ilk": "2003-04-14",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -158,9 +158,9 @@
   "tur_etf": {
    "kaynak": "yahoo:TUR",
    "aciklama": "MSCI Türkiye ETF (USD)",
-   "satir": 4703,
+   "satir": 4717,
    "ilk": "2008-03-28",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -172,9 +172,9 @@
   "gumus_usd": {
    "kaynak": "yahoo:SI=F",
    "aciklama": "Gümüş vadeli (USD/ons)",
-   "satir": 6593,
+   "satir": 6607,
    "ilk": "2000-08-30",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -186,9 +186,79 @@
   "fed_vadeli": {
    "kaynak": "yahoo:ZQ=F",
    "aciklama": "30 günlük Fed fon vadelisi (100 − fiyat = piyasanın beklediği fon faizi) [arşiv]",
-   "satir": 6577,
+   "satir": 6591,
    "ilk": "2000-09-01",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "usdjpy": {
+   "kaynak": "yahoo:JPY=X",
+   "aciklama": "1 dolar kaç yen",
+   "satir": 7820,
+   "ilk": "1996-10-30",
+   "son": "2026-12-25",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "eurusd": {
+   "kaynak": "yahoo:EURUSD=X",
+   "aciklama": "1 avro kaç dolar",
+   "satir": 5986,
+   "ilk": "2003-12-01",
+   "son": "2026-12-25",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "bakir": {
+   "kaynak": "yahoo:HG=F",
+   "aciklama": "Bakır vadeli (USD/libre)",
+   "satir": 6610,
+   "ilk": "2000-08-30",
+   "son": "2026-12-24",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "dogalgaz_avrupa": {
+   "kaynak": "yahoo:TTF=F",
+   "aciklama": "Avrupa doğalgazı, TTF vadeli (EUR/MWh)",
+   "satir": 2308,
+   "ilk": "2017-10-23",
+   "son": "2026-12-24",
+   "sutunlar": [
+    "Open",
+    "High",
+    "Low",
+    "Close",
+    "Volume"
+   ]
+  },
+  "dogalgaz_abd": {
+   "kaynak": "yahoo:NG=F",
+   "aciklama": "ABD doğalgazı, Henry Hub vadeli (USD/MMBtu)",
+   "satir": 6611,
+   "ilk": "2000-08-30",
+   "son": "2026-12-24",
    "sutunlar": [
     "Open",
     "High",
@@ -200,9 +270,9 @@
   "usdtry_tcmb": {
    "kaynak": "evds:TP.DK.USD.S.YTL:daily",
    "aciklama": "TP.DK.USD.S.YTL",
-   "satir": 5520,
+   "satir": 5535,
    "ilk": "2005-01-03",
-   "son": "2026-12-07",
+   "son": "2026-12-28",
    "sutunlar": [
     "deger"
    ]
@@ -210,9 +280,9 @@
   "aofm": {
    "kaynak": "evds:TP.APIFON4:daily",
    "aciklama": "TP.APIFON4",
-   "satir": 4003,
+   "satir": 4018,
    "ilk": "2011-01-03",
-   "son": "2026-12-04",
+   "son": "2026-12-25",
    "sutunlar": [
     "deger"
    ]
@@ -220,9 +290,9 @@
   "mevduat_1ay": {
    "kaynak": "evds:TP.TRY.MT01:weekly",
    "aciklama": "TP.TRY.MT01",
-   "satir": 1141,
+   "satir": 1144,
    "ilk": "2005-01-07",
-   "son": "2026-11-27",
+   "son": "2026-12-18",
    "sutunlar": [
     "deger"
    ]
@@ -230,9 +300,9 @@
   "mevduat_3ay": {
    "kaynak": "evds:TP.TRY.MT02:weekly",
    "aciklama": "TP.TRY.MT02",
-   "satir": 1141,
+   "satir": 1144,
    "ilk": "2005-01-07",
-   "son": "2026-11-27",
+   "son": "2026-12-18",
    "sutunlar": [
     "deger"
    ]
@@ -240,9 +310,9 @@
   "brut_rezerv": {
    "kaynak": "evds:TP.AB.N07:weekly",
    "aciklama": "TP.AB.N07",
-   "satir": 1091,
+   "satir": 1094,
    "ilk": "2006-01-06",
-   "son": "2026-11-27",
+   "son": "2026-12-18",
    "sutunlar": [
     "deger"
    ]
@@ -270,9 +340,9 @@
   "pka_12ay_enflasyon": {
    "kaynak": "evds:TP.ENFBEK.PKA12ENF:monthly",
    "aciklama": "TP.ENFBEK.PKA12ENF",
-   "satir": 143,
+   "satir": 144,
    "ilk": "2015-01-01",
-   "son": "2026-11-01",
+   "son": "2026-12-01",
    "sutunlar": [
     "deger"
    ]
@@ -280,9 +350,9 @@
   "dth_yurtici": {
    "kaynak": "evds:TP.HPBITABLO4.2:weekly",
    "aciklama": "TP.HPBITABLO4.2",
-   "satir": 127,
+   "satir": 130,
    "ilk": "2024-06-28",
-   "son": "2026-11-27",
+   "son": "2026-12-18",
    "sutunlar": [
     "deger"
    ]
@@ -290,9 +360,9 @@
   "net_rezerv": {
    "kaynak": "evds:TP.AB.N06:weekly",
    "aciklama": "TP.AB.N06",
-   "satir": 1091,
+   "satir": 1094,
    "ilk": "2006-01-06",
-   "son": "2026-11-27",
+   "son": "2026-12-18",
    "sutunlar": [
     "deger"
    ]
@@ -300,9 +370,9 @@
   "abd_reel_10y": {
    "kaynak": "fred-api:DFII10",
    "aciklama": "ABD 10 yıllık reel faiz (TIPS)",
-   "satir": 5984,
+   "satir": 5997,
    "ilk": "2003-01-02",
-   "son": "2026-12-03",
+   "son": "2026-12-22",
    "sutunlar": [
     "deger"
    ]
@@ -310,9 +380,9 @@
   "abd_basabas_10y": {
    "kaynak": "fred-api:T10YIE",
    "aciklama": "ABD 10 yıllık başabaş enflasyon",
-   "satir": 5985,
+   "satir": 5999,
    "ilk": "2003-01-02",
-   "son": "2026-12-04",
+   "son": "2026-12-24",
    "sutunlar": [
     "deger"
    ]
@@ -320,9 +390,9 @@
   "fed_faizi": {
    "kaynak": "fred-api:DFF",
    "aciklama": "Fed fon faizi (efektif)",
-   "satir": 13486,
+   "satir": 13505,
    "ilk": "1990-01-01",
-   "son": "2026-12-03",
+   "son": "2026-12-22",
    "sutunlar": [
     "deger"
    ]
@@ -331,8 +401,8 @@
    "kaynak": "tefas:5y",
    "aciklama": "YLB fon fiyatı",
    "satir": 1258,
-   "ilk": "2021-12-06",
-   "son": "2026-12-04",
+   "ilk": "2021-12-27",
+   "son": "2026-12-25",
    "sutunlar": [
     "fiyat"
    ]
@@ -340,9 +410,9 @@
   "fon_ZBJ": {
    "kaynak": "tefas:5y",
    "aciklama": "ZBJ fon fiyatı",
-   "satir": 1227,
+   "satir": 1242,
    "ilk": "2022-01-18",
-   "son": "2026-12-04",
+   "son": "2026-12-25",
    "sutunlar": [
     "fiyat"
    ]
@@ -351,8 +421,8 @@
    "kaynak": "tefas:5y",
    "aciklama": "BGP fon fiyatı",
    "satir": 1258,
-   "ilk": "2021-12-06",
-   "son": "2026-12-04",
+   "ilk": "2021-12-27",
+   "son": "2026-12-25",
    "sutunlar": [
     "fiyat"
    ]
@@ -361,8 +431,8 @@
    "kaynak": "tefas:5y",
    "aciklama": "TIE fon fiyatı",
    "satir": 1258,
-   "ilk": "2021-12-06",
-   "son": "2026-12-04",
+   "ilk": "2021-12-27",
+   "son": "2026-12-25",
    "sutunlar": [
     "fiyat"
    ]
@@ -371,8 +441,8 @@
    "kaynak": "tefas:5y",
    "aciklama": "AKU fon fiyatı",
    "satir": 1258,
-   "ilk": "2021-12-06",
-   "son": "2026-12-04",
+   "ilk": "2021-12-27",
+   "son": "2026-12-25",
    "sutunlar": [
     "fiyat"
    ]
@@ -380,9 +450,9 @@
   "gram_altin_doviz": {
    "kaynak": "borsapy:doviz.com",
    "aciklama": "Gram altın (doviz.com)",
-   "satir": 3308,
-   "ilk": "2016-12-08",
-   "son": "2026-12-05",
+   "satir": 3311,
+   "ilk": "2016-12-27",
+   "son": "2026-12-24",
    "sutunlar": [
     "fiyat"
    ]
@@ -390,9 +460,9 @@
   "cot_altin": {
    "kaynak": "cftc:72hh-3qpy:088691",
    "aciklama": "COT altın (COMEX): fon yöneticilerinin uzun/kısa/net pozisyonu [arşiv]",
-   "satir": 1069,
+   "satir": 1073,
    "ilk": "2006-06-13",
-   "son": "2026-12-01",
+   "son": "2026-12-21",
    "sutunlar": [
     "acik_pozisyon",
     "fon_uzun",
@@ -403,11 +473,11 @@
   },
   "gdelt_tr_ekonomi": {
    "kaynak": "arsiv",
-   "hata": "ValueError: GDELT sonuç vermedi: (turkey OR turkish) (lira OR inflation OR economy OR \"central bank\"): 429 Client Error: Too Many Requests for url: https://api.gdeltproject.org/api/v2/doc/doc?query=%28turkey+OR+t"
+   "hata": "ValueError: GDELT sonuç vermedi: (turkey OR turkish) (lira OR inflation OR economy OR \"central bank\"): zaman serisi yok: '{}' | turkey economy: zaman serisi yok: '{}' | turkish lira: 429 Client Error: Too Many Re"
   },
   "kap_fon_bildirimleri": {
    "kaynak": "kap:bildirim-sorgu",
-   "satir": 198,
+   "satir": 208,
    "sutunlar": [
     "tarih",
     "kapsam",
@@ -416,7 +486,7 @@
     "bildirim_no",
     "baslik"
    ],
-   "aciklama": "Portföy fonlarımızın (0) ve kurucu şirketlerinin (198) KAP bildirimleri [arşiv]",
+   "aciklama": "Portföy fonlarımızın (0) ve kurucu şirketlerinin (208) KAP bildirimleri [arşiv]",
    "not": "fon düzeyi sorgu sonuç vermedi — yalnız kurucu şirket bildirimleri (keşif dosyasına bak)"
   }
  }
