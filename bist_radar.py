@@ -72,7 +72,7 @@ SURE_BUTCE_DK = float(os.environ.get("RADAR_BUTCE_DK") or 25)
 SURE_SERT_DK = float(os.environ.get("RADAR_SERT_DK") or 34)
 SURELER, CALISAN = {}, [None]
 _SERI = {}          # 30 Eki: ham günlük seriler (BIST dolar bazı vb. için) — sadece bu çalışma
-AGIR_MODULLER = ("rakip_tarama", "tahvil_analiz", "verim_evds", "gram_altin_gecmis", "rezerv_rt")
+AGIR_MODULLER = ("rakip_tarama", "tahvil_analiz", "verim_evds", "gram_altin_gecmis", "rezerv_rt", "dunya_olcum")
 
 class SureAsimi(BaseException):
     """Sert süre sınırı. BaseException: safe() bunu yutmaz, ana akışa kadar çıkar."""
@@ -336,7 +336,9 @@ TATIL_VARSAYILAN = {
     "2027-04-23": "tam", "2027-05-17": "tam", "2027-05-18": "tam", "2027-05-19": "tam", "2027-07-15": "tam",
     "2027-08-30": "tam", "2027-10-28": "yarim", "2027-10-29": "tam"}
 TATILLER = {**TATIL_VARSAYILAN, **{x["tarih"]: x["tur"] for x in (AYAR.get("tatiller") or [])}}
-PPK_TAKVIMI = sorted(AYAR.get("ppk_takvimi") or ["2026-12-10", "2027-01-21", "2027-03-18", "2027-04-22", "2027-06-10"])
+# 25 Ara: 2027'nin ikinci yarısı eklendi (tcmb.gov.tr/…/duyurular/takvim; ikinci kaynakla karşılaştırıldı) — liste haziranda bitiyordu
+PPK_TAKVIMI = sorted(AYAR.get("ppk_takvimi") or ["2026-12-10", "2027-01-21", "2027-03-18", "2027-04-22", "2027-06-10",
+                                                 "2027-07-22", "2027-09-16", "2027-10-21", "2027-12-16"])
 
 def is_gunu(d):
     """Hafta içi ve tam gün tatil değil (yarım gün iş günü sayılır)."""
@@ -2800,6 +2802,89 @@ def piyasa_takvimi():
                                         f"sıradaki toplantıyla ({sonraki_ppk}) uyuşmuyor — kontrol et")
     return out
 
+# ---- 25 ARALIK: DÜNYA TURU (kullanıcı: "kapsam geniş olsun ama hedef şaşmasın, dağılmayalım, halüsinasyon olmasın") ----
+# YALNIZ BİLGİ: hiçbir alarm, sinyal ya da al-sat kuralı bu bölümü okumaz (tests/test_senaryo.py bölüm 11 denetler).
+# (1) Olay takvimi (ayarlar.json → olay_takvimi): kaynağı yazılmamış, paramızın hangi parçasını etkilediği belli olmayan kayıt
+#     içeri alınmaz; resmî kaynak yoksa iki ayrı yayın şart. (2) Dört sessiz ölçüm: günde iki kez okunur, telefonu çaldıramaz.
+#     Bir ölçüm ancak geçmiş sınavını geçerse VE kullanıcı onaylarsa alarma bağlanır. İlk sınav (25 Ara, 2011–2026): sert hareketten
+#     1 ve 3 ay sonraki altın/dolar getirisi, 32 deneme → anlamlı öncü etki 0. Dördü de sessiz kalır.
+DUNYA_ETKI = ("altın", "dolar", "fonlar", "mevduat")            # elimizdeki para; hiçbirine dokunmayan olay takvime giremez
+RESMI_ALAN = ("federalreserve.gov", "bls.gov", "ecb.europa.eu", "boj.or.jp", "tcmb.gov.tr", "tuik.gov.tr", "resmigazete.gov.tr", "spk.gov.tr")
+OLAY_PENCERE_GUN, OLAY_TAZE_GUN = 14, 45                        # kaç gün önceden görünür · tarihi en geç kaç günde bir doğrulanmalı
+DUNYA_OLCUM = {   # ad: (Yahoo simgesi, ne ölçer, paramızın hangi parçası)
+    "yen": ("JPY=X", "1 dolar kaç yen (hızlı düşüş: yen değerleniyor, dünyada riskten kaçış olabilir)", ["altın", "dolar"]),
+    "avro": ("EURUSD=X", "1 avro kaç dolar", ["altın", "dolar"]),
+    "bakir": ("HG=F", "Bakır, dolar/libre (dünya ve Çin büyümesinin göstergesi)", ["altın"]),
+    "dogalgaz": ("TTF=F", "Avrupa doğalgazı, avro/MWh (Türkiye'nin enerji faturası ve enflasyonu)", ["fonlar", "mevduat"])}
+OLCUM_OLAGAN_DISI = 98.0                                        # 5 günlük hareket, son bir yıldaki hareketlerin bu yüzdesinden büyükse
+
+def olay_ret(x):
+    """Olay takvimi kaydı neden alınmaz? None: kayıt geçerli."""
+    try:
+        gun = [date.fromisoformat(t) for t in x["tarihler"]]
+        date.fromisoformat(x["dogrulandi"])
+        alan = {re.match(r"https://(?:www\.)?([a-z0-9.-]+\.[a-z]+)(?:/|$)", u).group(1) for u in x["kaynak"]}
+        if not gun or not x["olay"].strip():
+            return "adı ya da tarihi boş"
+        etki = set(x["etki"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return "eksik ya da bozuk alan"
+    if any(g.weekday() >= 5 for g in gun):
+        return "tarih hafta sonuna düşüyor"
+    if not etki or not etki <= set(DUNYA_ETKI):
+        return "paramızın hangi parçasını etkilediği yazılmamış"
+    if len(alan) < 2 and not any(a == r or a.endswith("." + r) for a in alan for r in RESMI_ALAN):
+        return "resmî kaynak ya da iki ayrı yayın yok"
+    return None
+
+def dunya_olcum(onceki):
+    """Dört sessiz ölçüm. Okunamayanın eski değeri 'güncel' diye taşınmaz; 3 iş günü okunamazsa arıza sayılır (22 Ara: arızalar sessiz kalmaz)."""
+    bugun, out = NOW.strftime("%Y-%m-%d"), {}
+    for ad, (simge, acik, etki) in DUNYA_OLCUM.items():
+        def oku(simge=simge):
+            c = norm_ohlc(yf.download(simge, period="400d", interval="1d", auto_adjust=False, progress=False))["Close"].dropna()
+            c = c[c > 0]
+            yas = (NOW.date() - c.index[-1].date()).days
+            if yas > 4:
+                raise ValueError(f"son veri {yas} gün önce ({c.index[-1]:%Y-%m-%d})")
+            h = (c.pct_change(5) * 100).dropna()
+            gecmis = h.iloc[:-1].tail(250).abs()
+            yuzdelik = round(float((gecmis < abs(h.iloc[-1])).mean() * 100), 1) if len(gecmis) >= 120 else None
+            return {"son": J(c.iloc[-1]), "tarih": f"{c.index[-1]:%Y-%m-%d}", "gun_pct": pct(c.iloc[-1], c.iloc[-2]), "hafta_pct": pct(c.iloc[-1], c.iloc[-6]),
+                    "ay_pct": pct(c.iloc[-1], c.iloc[-22]), "yuzdelik": yuzdelik, "olagan_disi": bool(yuzdelik is not None and yuzdelik >= OLCUM_OLAGAN_DISI)}
+        v = safe_not(f"dunya_{ad}", oku, "yalnız bilgi; hiçbir uyarı buna bağlı değil")
+        try:
+            son = bugun if v else date.fromisoformat(onceki[ad]["son_okuma"]).isoformat()
+        except (KeyError, TypeError, ValueError):
+            son = bugun                                    # hiç okunamamış ya da önceki kayıt bozuk: sayaç bugün başlar
+        if not v and is_gunu_farki(son, bugun) >= KORUMA_ESIK["kor_is_gunu"]:
+            HEALTH[f"dunya_{ad}"] = f"HATA: {acik.split(' (')[0]} {son} tarihinden beri okunamıyor ({str(HEALTH.get(f'dunya_{ad}', ''))[5:125]})"
+        out[ad] = {**(v or {"hata": "okunamadı"}), "acik": acik, "etki": etki, "son_okuma": son}
+    return out
+
+def dunya_turu(olcumler):
+    """Gündemdeki 'dünya turu' için: 14 gün içindeki doğrulanmış olaylar ve dört sessiz ölçüm."""
+    bugun, olay, ret = NOW.date(), [], []
+    kayitlar = AYAR.get("olay_takvimi")
+    for x in kayitlar if isinstance(kayitlar, list) else []:
+        neden = olay_ret(x)
+        if neden:
+            ret.append(f"{str(x.get('olay') if isinstance(x, dict) else x)[:40]}: {neden}")
+            continue
+        olay += [{"tarih": t, "kalan_gun": (date.fromisoformat(t) - bugun).days, "olay": x["olay"], "etki": x["etki"],
+                  "kaynak": x["kaynak"][0], "dogrulandi": x["dogrulandi"]} for t in x["tarihler"] if date.fromisoformat(t) >= bugun]
+    olay.sort(key=lambda o: (o["tarih"], o["olay"]))
+    yakin = [o for o in olay if o["kalan_gun"] <= OLAY_PENCERE_GUN]
+    eski = sorted({o["olay"] for o in yakin if (bugun - date.fromisoformat(o["dogrulandi"])).days > OLAY_TAZE_GUN})
+    if ret:
+        HEALTH["dunya_takvim_ret"] = "NOT: olay takvimine alınmayan kayıt — " + "; ".join(ret)
+    if eski:
+        HEALTH["dunya_takvim_eski"] = f"NOT: yaklaşan olayın tarihi {OLAY_TAZE_GUN}+ gün önce doğrulandı, kaynağından yeniden bak: {', '.join(eski)}"
+    if not olay or (date.fromisoformat(olay[-1]["tarih"]) - bugun).days < 60:
+        HEALTH["dunya_takvim_bitiyor"] = "NOT: olay takvimi bitiyor — yeni yılın tarihlerini kaynaklarından ekle (ayarlar.json → olay_takvimi)"
+    return {"not": "Yalnız bilgi; hiçbir uyarı ya da al-sat kuralı bunu okumaz. Olağan dışı ölçüm, haberle doğrulanmadan söylenmez.",
+            "yaklasan": yakin, "sonraki": olay[0] if olay else None, "olcumler": olcumler}
+
 TURKIYE_OZGU_5G, TURKIYE_OZGU_20G = -5.0, -10.0     # TUR − EEM farkı (puan) → "Türkiye'ye özgü baskı"
 KREDI_STRES_HYG, KREDI_STRES_EMB = -3.0, -4.0       # 1 aylık değişim (%) → "küresel kredi stresi"
 
@@ -4677,6 +4762,12 @@ def main():
                 yas = (NOW.date() - datetime.strptime(sb, "%Y-%m-%d").date()).days
                 if yas > 4:
                     HEALTH[f"yahoo_{k}_bayat"] = f"UYARI: {k} son verisi {sb} ({yas} gün önce) — Yahoo güncellemiyor olabilir"
+
+    # 25 Ara: dünya turu — yalnız bilgi. Ölçümler ağır çalışmada (günde iki kez) okunur, takvim her çalışmada
+    _olcum = prev["dunya_turu"].get("olcumler") if isinstance(prev.get("dunya_turu"), dict) else None
+    if yf and (gunluk_saat or not _olcum):
+        _olcum = safe("dunya_olcum", lambda: dunya_olcum(_olcum)) or _olcum
+    R["dunya_turu"] = safe("dunya_turu", lambda: dunya_turu(_olcum))
 
     R["usdt_prim"] = safe("usdt_prim_hesap", lambda: usdt_prim(R))      # 30 Eki
     R["gram_altin_canli"] = safe("gram_altin_canli", lambda: gram_altin_canli(R))   # 5 Kas (hata #29)

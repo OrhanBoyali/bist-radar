@@ -11,7 +11,7 @@ GRUPLAR = (("Radarın kendisi", ("ana_akis", "betik")), ("Merkez Bankası verile
            ("Telefon uyarıları", ("kapi_", "bildirim")), ("Ayar dosyası", ("ayarlar",)),
            ("Fon verileri", ("fon", "kaynak_fon", "kaynak_tefas", "rakip", "kunye", "ozel_tahvil")), ("Altın fiyatı", ("gram", "ons", "altin", "yahoo_ons", "fx_gram")),
            ("Döviz kuru", ("fx_", "kur_", "usd", "yahoo_usd", "doviz", "kaynak_kur")), ("Tahvil faizi", ("tahvil", "verim", "kaynak_tahvil")),
-           ("Yabancı yatırımcı verisi", ("yabanci", "kaynak_yabanci")), ("Dünya piyasaları", ("yahoo", "kuresel", "nasdaq", "brent", "fred", "risk")),
+           ("Yabancı yatırımcı verisi", ("yabanci", "kaynak_yabanci")), ("Dünya piyasaları", ("yahoo", "kuresel", "nasdaq", "brent", "fred", "risk", "dunya")),
            ("Borsa verileri", ("genislik", "bist", "endeks", "borsa", "panik")))
 
 def grup(k):

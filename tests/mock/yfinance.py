@@ -4,9 +4,16 @@ def download(t, period="300d", interval="1d", **k):
     son = (pd.Timestamp.today().normalize() - pd.offsets.BDay(1)).date()
     if t == "^IXIC":                                   # TEST: Yahoo bayat veri senaryosu (10 gün geride)
         son = (pd.Timestamp.today().normalize() - pd.Timedelta(days=10)).date()
+    import os
+    dunya = t in ("JPY=X", "EURUSD=X", "HG=F", "TTF=F")            # 25 Ara: dört sessiz ölçüm
+    if dunya and os.environ.get("RADAR_MOCK_DUNYA_HATA"):
+        raise RuntimeError("sahte: simge bulunamadı")
+    if dunya and os.environ.get("RADAR_MOCK_DUNYA_BAYAT"):
+        son = (pd.Timestamp.today().normalize() - pd.Timedelta(days=10)).date()
     idx = pd.bdate_range(end=son, periods=260)
     c = np.linspace(100, 110, len(idx))                # BZ=F son değer 110 → borsapy 108 ile %1,8 fark (uyarı YOK)
-    import os
+    if dunya and os.environ.get("RADAR_MOCK_DUNYA_SICRAMA"):        # dördü birden bir günde %40 düşer
+        c[-1] = c[-1] * 0.6
     if t == "TUR" and os.environ.get("RADAR_MOCK_TUR_DUSUS"):     # 30 Eki: Türkiye ETF'i son 5 günde ~%12 düşer
         c[-5:] = c[-5:] * 0.88
     if t == "GC=F":     # 5 Kas: ons × TRY=X sahtesi (100→110) / 31,1035 ≈ borsapy gram sahtesi (7500→6800) → kalibrasyon ~1

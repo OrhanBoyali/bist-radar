@@ -827,6 +827,17 @@ def main():
     _takvim = piyasa_takvimi_birim()
     _fr = firsat_radari_birim()
     d_tur = calistir(ek_env={"RADAR_MOCK_TUR_DUSUS": "1", "RADAR_MOCK_KREDI_STRES": "1"})
+    # 25 Ara: dünya turu — dört sessiz ölçüm çılgınca oynasa da, hiç okunamasa da radarın geri kalanı AYNI kalmalı
+    # (sahte borsa fiyatları Python'un karma tohumuna bağlı; tohum sabitlenmezse aynı çalışma bile kendinden farklı çıkıyor)
+    d_dn = {ad: calistir(kok={"ayarlar.json": _aj(_gercek_ayar)}, ek_env={"PYTHONHASHSEED": "0", **ek}) for ad, ek in
+            (("normal", {}), ("sicrama", {"RADAR_MOCK_DUNYA_SICRAMA": "1"}), ("hata", {"RADAR_MOCK_DUNYA_HATA": "1"}), ("bayat", {"RADAR_MOCK_DUNYA_BAYAT": "1"}))}
+    def _geri_kalan(x):
+        return json.dumps({"tetikler": x["tetikler"], "bildirim": x["bildirim"], "kuresel": x["kuresel"], "kural": x.get("kural_sinavi"),
+                           "issue": x["saglik"]["issue_tetikleyen"], "ariza": x["saglik"]["ariza_tetikleyen"]}, sort_keys=True, ensure_ascii=False)
+    _dn_ayni = {ad: _geri_kalan(x) == _geri_kalan(d_dn["normal"]) for ad, x in d_dn.items()}
+    # hafif çalışma: ölçüm yeniden okunmaz, sabahki değer tarihiyle taşınır
+    d_dn_hafif = calistir(tohum={"radar.json": d_dn["normal"]}, kok={"ayarlar.json": _aj(_gercek_ayar)},
+                          ek_env={"RADAR_MOCK_DUNYA_HATA": "1", "RADAR_TEST_NOW": _AN[:10] + " 14:17"})
     # 1 Ara: Türkiye dolar borç risk primi (CDS yerine) + tahvil aday filtresi
     d_rpa = calistir(ek_env={"RADAR_MOCK_RISK_PRIMI_ARTIS": "1"})
     d_rph = calistir(ek_env={"RADAR_MOCK_EUROBOND_HATA": "1"})
@@ -1582,6 +1593,24 @@ def main():
                                                                     "Uçtan uca: rezerv PDF'i okunur, swap hariç net rezerv hesaplanır, geçmişe ve tanıya yazılır"),
         (all(c in _ars_bas for c in ("dth_mlr_usd", "swap_haric_net_mlr_usd", "kur_capraz_fark_pct", "politika_kaynak")),
                                                                     "Arşiv: yeni göstergeler günlük arşive yazılır"),
+        # --- 25 Ara: dünya turu ---
+        (set(d_dn["normal"]["dunya_turu"]["olcumler"]) == {"yen", "avro", "bakir", "dogalgaz"}
+         and all(v.get("son") and v["son_okuma"] == _AN[:10] and v["olagan_disi"] is False for v in d_dn["normal"]["dunya_turu"]["olcumler"].values()),
+                                                                    "Dünya turu: dört sessiz ölçüm okunur, sıradan günde 'olağan dışı' denmez"),
+        (all(v["olagan_disi"] is True and v["hafta_pct"] < -35 for v in d_dn["sicrama"]["dunya_turu"]["olcumler"].values()),
+                                                                    "Dünya turu: %40'lık hareket 'olağan dışı' işaretlenir"),
+        (_dn_ayni["sicrama"],                                       "Dünya turu SESSİZ: dördü birden %40 düşse bile alarm, sinyal ve kurallar harfi harfine aynı kalır"),
+        (_dn_ayni["hata"] and _dn_ayni["bayat"]
+         and all(d_dn[ad]["dunya_turu"]["olcumler"]["yen"] == {**d_dn[ad]["dunya_turu"]["olcumler"]["yen"], "hata": "okunamadı"}
+                 and "son" not in d_dn[ad]["dunya_turu"]["olcumler"]["yen"] for ad in ("hata", "bayat"))
+         and str(d_dn["hata"]["saglik"]["tum_moduller"].get("dunya_yen", "")).startswith("NOT")
+         and "10 gün önce" in d_dn["bayat"]["saglik"]["tum_moduller"].get("dunya_yen", ""),
+                                                                    "Dünya turu: ölçüm okunamazsa ya da 10 gün eskiyse eski fiyat gösterilmez, radarın geri kalanı etkilenmez"),
+        (d_dn_hafif["dunya_turu"]["olcumler"] == d_dn["normal"]["dunya_turu"]["olcumler"]
+         and not any(k.startswith("dunya_") for k in d_dn_hafif["saglik"]["hatali_moduller"]),
+                                                                    "Dünya turu: saatlik çalışmada yeniden okunmaz, sabahki değer kendi tarihiyle taşınır"),
+        (isinstance(d_dn["normal"]["dunya_turu"]["yaklasan"], list) and "dunya_takvim_ret" not in d_dn["normal"]["saglik"]["tum_moduller"],
+                                                                    "Dünya turu: gerçek ayar dosyasındaki bütün olaylar kaynak ve etki denetiminden geçer"),
     ]
     gecen = 0
     for i, (kosul, aciklama) in enumerate(testler, 1):

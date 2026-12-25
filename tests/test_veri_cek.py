@@ -182,7 +182,7 @@ def main():
         ("gld_ton" not in man and "gld_tani.txt" not in dosyalar,
          "Arşiv: GLD çıkarıldı (adres külçe listesi veriyor); eski tanı dosyası silinir"),
         ("fed_vadeli.csv" in dosyalar, "Arşiv: Fed fon vadelisi (ZQ=F) yazılır"),
-        (all(f"{k}.csv" in dosyalar for k in ("usdjpy", "eurusd", "bakir", "dogalgaz_avrupa", "dogalgaz_abd")),
+        (all(f"{k}.csv" in dosyalar for k in ("usdjpy", "eurusd", "bakir", "dogalgaz_avrupa")),
          "25 Ara: dört sessiz ölçümün geçmişi (yen, avro, bakır, doğalgaz) yazılır"),
         ("hacim" in gdelt.splitlines()[0] and "2026-05-01" in gdelt and man.get("gdelt_tr_ekonomi", {}).get("satir") == 92,
          "Arşiv: GDELT ton/hacim (son 3 ay) yazılır, eski arşivle birleşir"),

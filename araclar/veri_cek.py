@@ -42,12 +42,11 @@ YAHOO = {   # ad: (sembol, açıklama)
     "gumus_usd": ("SI=F", "Gümüş vadeli (USD/ons)"),
     "fed_vadeli": ("ZQ=F", "30 günlük Fed fon vadelisi (100 − fiyat = piyasanın beklediği fon faizi) [arşiv]"),
     # 25 Ara (kapsam genişletme, kullanıcı onayı): radardaki dört SESSİZ ölçümün geçmişi. Hiçbiri alarma bağlı değil;
-    # alarm hakkı ancak bu geçmişte sınavı geçerse ve kullanıcı onaylarsa. Doğalgazda iki aday: Türkiye'ye yakın olan Avrupa fiyatı.
+    # alarm hakkı ancak bu geçmişte sınavı geçerse ve kullanıcı onaylarsa. İlk sınav (25 Ara): dördü de kaldı.
     "usdjpy": ("JPY=X", "1 dolar kaç yen"),
     "eurusd": ("EURUSD=X", "1 avro kaç dolar"),
     "bakir": ("HG=F", "Bakır vadeli (USD/libre)"),
     "dogalgaz_avrupa": ("TTF=F", "Avrupa doğalgazı, TTF vadeli (EUR/MWh)"),
-    "dogalgaz_abd": ("NG=F", "ABD doğalgazı, Henry Hub vadeli (USD/MMBtu)"),
 }
 EVDS = {    # ad: (kod, frekans, başlangıç)
     "usdtry_tcmb": ("TP.DK.USD.S.YTL", "daily", "2005-01-01"),

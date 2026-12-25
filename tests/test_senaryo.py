@@ -265,6 +265,57 @@ import ast, collections
 sayim = collections.Counter(n.name for n in ast.parse(open(os.path.join(KOK, "bist_radar.py"), encoding="utf-8").read()).body if isinstance(n, (ast.FunctionDef, ast.ClassDef)))
 kontrol(not [k for k, n in sayim.items() if n > 1], "Kodda aynı adlı iki işlev yok (biri diğerini sessizce bozar)")
 
+print("11) Dünya turu: geniş bakar, kaynaksız bilgi almaz, telefonu çaldıramaz")
+KAYNAK = open(os.path.join(KOK, "bist_radar.py"), encoding="utf-8").read(); AGAC = ast.parse(KAYNAK)
+dokunan = {n.name for n in AGAC.body if isinstance(n, ast.FunctionDef) and re.search(r"dunya|olay_takvimi|DUNYA_OLCUM", ast.get_source_segment(KAYNAK, n))}
+kontrol(dokunan == {"dunya_olcum", "dunya_turu", "main"}, f"Hiçbir alarm, sinyal ya da kural işlevi dünya turunu okumaz {sorted(dokunan)}")
+kontrol(not set(br.DUNYA_OLCUM) & set(br.KURESEL) and not {v[0] for v in br.DUNYA_OLCUM.values()} & set(br.KURESEL.values()), "Sessiz ölçümler kuralların okuduğu dünya verisiyle karışmaz")
+O = {"olay": "Deneme", "etki": ["altın"], "dogrulandi": "2026-12-25", "kaynak": ["https://www.federalreserve.gov/x"], "tarihler": ["2027-01-27"]}
+ret = lambda **k: br.olay_ret({a: b for a, b in {**O, **k}.items() if b is not SIL})
+kontrol(ret() is None and ret(kaynak=["https://www.a.com/x", "https://b.com.tr/y"]) is None, "Resmî kaynaklı ya da iki ayrı yayınlı olay alınır")
+for ad, k in (("kaynağı yok", {"kaynak": SIL}), ("kaynak listesi boş", {"kaynak": []}), ("tek haber sitesi", {"kaynak": ["https://www.a.com/x"]}),
+              ("aynı sitenin iki haberi", {"kaynak": ["https://www.a.com/x", "https://a.com/y"]}), ("resmî siteye benzeyen sahte adres", {"kaynak": ["https://federalreserve.gov.ornek.com/x"]}),
+              ("adres değil, düz yazı", {"kaynak": ["duydum"]}), ("kaynak yazı olarak verilmiş", {"kaynak": "https://www.federalreserve.gov/x"}),
+              ("paramıza etkisi yazılmamış", {"etki": []}), ("paramız dışında bir şeye etkisi yazılmış", {"etki": ["kripto"]}), ("etki yazı olarak verilmiş", {"etki": "altın"}),
+              ("hafta sonuna düşen tarih", {"tarihler": ["2027-01-30"]}), ("olmayan tarih", {"tarihler": ["2027-02-30"]}), ("tarih yok", {"tarihler": []}),
+              ("doğrulama günü yok", {"dogrulandi": SIL}), ("adı boş", {"olay": " "})):
+    kontrol(ret(**k), f"Alınmaz: {ad} → {ret(**k)}")
+kontrol(all(br.olay_ret(x) for x in (None, "x", 5, [], {})), "Bozuk kayıt çökertmez, alınmaz")
+def tur(an, takvim):
+    saat(an); br.HEALTH.clear(); br.AYAR = {"olay_takvimi": takvim}; return br.dunya_turu({}), dict(br.HEALTH)
+o, h = tur("2027-01-13 10:17", [O, {**O, "olay": "Kaynaksız", "kaynak": []}])
+kontrol([x["olay"] for x in o["yaklasan"]] == ["Deneme"] and h["dunya_takvim_ret"].startswith("NOT") and "Kaynaksız" in h["dunya_takvim_ret"], "Bir kötü kayıt diğerlerini götürmez, adı ve nedeni rapora yazılır")
+kontrol(tur("2027-01-12 10:17", [O])[0]["yaklasan"] == [] and tur("2027-01-27 10:17", [O])[0]["yaklasan"][0]["kalan_gun"] == 0 and tur("2027-01-28 10:17", [O])[0]["sonraki"] is None, "Olay 14 gün kala görünür, gününde durur, geçince kalkar")
+kontrol("dunya_takvim_eski" in tur("2027-01-20 10:17", [{**O, "dogrulandi": "2026-11-01"}])[1] and "dunya_takvim_eski" not in tur("2027-01-20 10:17", [O])[1], "Tarihi çoktan doğrulanmış olay yaklaşınca 'kaynağına yeniden bak' notu çıkar")
+for bozuk in (None, [], {}, "x", 5):
+    o, h = tur("2027-01-20 10:17", bozuk); kontrol(o["yaklasan"] == [] and all(v.startswith("NOT") for v in h.values()), f"Takvim {bozuk!r} ise: çökme yok, alarm yok")
+GT = json.load(open(os.path.join(KOK, "ayarlar.json"), encoding="utf-8"))["olay_takvimi"]; G_ = {x["olay"]: x["tarihler"] for x in GT}
+kontrol(not [x["olay"] for x in GT if br.olay_ret(x)] and all(x["tarihler"] == sorted(set(x["tarihler"])) for x in GT), f"Gerçek takvimdeki {len(GT)} olay dizisinin hepsi kurala uyuyor, tarih tekrarı yok")
+kontrol(not {"2027-10-27", "2027-12-08"} & set(G_["ABD Merkez Bankası (Fed) faiz kararı"]), "Fed'in kaldırdığı aralık toplantısı ve kararsız ekim toplantısı takvimde yok")
+kontrol(len([d for d in br.PPK_TAKVIMI if d.startswith("2027")]) == 8 and all(datetime.strptime(d, "%Y-%m-%d").weekday() == 3 for d in br.PPK_TAKVIMI), "Merkez Bankası'nın 2027'deki sekiz faiz toplantısının hepsi listede (hepsi perşembe)")
+
+print("12) Sessiz ölçüm okunamazsa: önce not, 3 iş günü sürerse arıza")
+class YokYF:
+    @staticmethod
+    def download(*a, **k):
+        raise RuntimeError("simge yok")
+def olc(an, onceki, kaynak=YokYF):
+    saat(an); br.HEALTH.clear(); br.yf = kaynak; return br.dunya_olcum(onceki), {k: v for k, v in br.HEALTH.items() if k.startswith("dunya_")}
+gercek_yf = br.yf
+o1, h1 = olc("2026-12-21 09:17", None); o2, h2 = olc("2026-12-23 09:17", o1); o3, h3 = olc("2026-12-24 09:17", o2)
+kontrol(all(v.startswith("NOT") for v in {**h1, **h2}.values()) and all(v.startswith("HATA") for v in h3.values()) and len(h3) == 4, "İlk iki iş günü yalnız not, üçüncüde arıza (hiç okunamamış ölçüm de sayılır)")
+kontrol(all(v == {**v, "hata": "okunamadı", "son_okuma": "2026-12-21"} and "son" not in v for v in o3.values()), "Okunamayan ölçümün eski fiyatı 'güncel' diye gösterilmez")
+h4 = olc("2026-12-21 09:17", {k: {"son_okuma": "2026-12-18"} for k in br.DUNYA_OLCUM})[1]
+kontrol(all(v.startswith("NOT") for v in h4.values()), "Hafta sonu geçen süreye sayılmaz (cuma → pazartesi)")
+kontrol(ariza_akis([rap(True, **h3), rap(), rap(), rap(True, dunya_yen="OK")])[0] == [(0, 0), (1, 0), (0, 0), (0, 1)] and ariza.grup("dunya_yen") == "Dünya piyasaları", "Süren arıza bir kez, tek kayıtla haber verilir; düzelince kapanır")
+br.yf = gercek_yf; br.AYAR = {}
+for bozuk in (None, [], "x", {"yen": None}, {"yen": {"son_okuma": None}}, {"yen": {"son_okuma": "bozuk"}}):
+    try:
+        olc("2026-12-21 09:17", bozuk); olc("2026-12-21 09:17", bozuk, gercek_yf); ok = True
+    except Exception as ex:
+        ok = False; print("   ", type(ex).__name__, ex)
+    kontrol(ok, f"Önceki kayıt {bozuk!r} ise çökmez")
+
 print("10) Gerçek rapor ve gerçek ayar dosyası")
 try:
     G = json.load(open(os.path.join(KOK, "output", "radar.json"), encoding="utf-8")); GA = json.load(open(os.path.join(KOK, "ayarlar.json"), encoding="utf-8"))
