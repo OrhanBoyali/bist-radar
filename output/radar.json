@@ -22,7 +22,7 @@
   }
  },
  "surum": "v3",
- "uretim_zamani_tr": "2026-12-25 09:17:37",
+ "uretim_zamani_tr": "2026-12-25 10:17:40",
  "not": "Kişisel veri yok. BIST verisi ~15 dk gecikmeli. Günlük göstergeler tamamlanmış barlarla.",
  "politika_faizi_oto": {
   "secilen": {
@@ -50,19 +50,19 @@
  },
  "bist100": {
   "kaynak": "borsapy",
-  "son_bar_tarihi": "2026-12-24",
-  "son_bar_kismi_mi": false,
-  "son_fiyat": 11094.44,
-  "gunluk_degisim_pct": 1.32,
+  "son_bar_tarihi": "2026-12-25",
+  "son_bar_kismi_mi": true,
+  "son_fiyat": 11113.48,
+  "gunluk_degisim_pct": 0.17,
   "rsi14_tamamlanmis": 51.6329,
-  "rsi14_anlik": null,
+  "rsi14_anlik": 52.2133,
   "atr14": 210.2916,
   "52h_zirve_kapanis": 15133.54,
-  "zirveden_pct": -26.69,
-  "haftalik_degisim_pct": 1.86,
-  "aylik_degisim_pct": 4.12,
-  "gun_ici_dusuk": 11014.41,
-  "gun_ici_yuksek": 11141.61,
+  "zirveden_pct": -26.56,
+  "haftalik_degisim_pct": 0.94,
+  "aylik_degisim_pct": 3.45,
+  "gun_ici_dusuk": 11110.58,
+  "gun_ici_yuksek": 11125.57,
   "hareketli_ortalamalar": {
    "sma5": 11016.284,
    "ema5": 10998.2685,
@@ -73,9 +73,9 @@
    "sma50": 11186.9742,
    "ema50": 11358.8315,
    "sma100": 12366.8389,
-   "ema100": 11996.895,
+   "ema100": 11996.8919,
    "sma200": 13144.5978,
-   "ema200": 12432.4635
+   "ema200": 12432.344
   },
   "haftalik_kapanis": {
    "son_tamamlanan_hafta": 11009.96,
@@ -87,12 +87,8 @@
     "onceki_k": 10775.95
    }
   },
-  "hacim_orani_20g": 0.9456,
+  "hacim_orani_20g": 0.0283,
   "son_5_kapanis": [
-   {
-    "t": "2026-12-18",
-    "k": 11009.96
-   },
    {
     "t": "2026-12-21",
     "k": 11098.0
@@ -108,6 +104,10 @@
    {
     "t": "2026-12-24",
     "k": 11094.44
+   },
+   {
+    "t": "2026-12-25",
+    "k": 11113.48
    }
   ],
   "oynaklik_yillik_pct": {
@@ -115,13 +115,6 @@
    "60g": 25.4
   },
   "son_5_bar": [
-   {
-    "t": "2026-12-18",
-    "k": 11009.96,
-    "degisim_pct": 1.09,
-    "hacim_orani": 1.2,
-    "kismi": false
-   },
    {
     "t": "2026-12-21",
     "k": 11098.0,
@@ -149,16 +142,16 @@
     "degisim_pct": 1.32,
     "hacim_orani": 0.95,
     "kismi": false
+   },
+   {
+    "t": "2026-12-25",
+    "k": 11113.48,
+    "degisim_pct": 0.17,
+    "hacim_orani": 0.03,
+    "kismi": true
    }
   ],
   "son_10_bar": [
-   {
-    "t": "2026-12-11",
-    "k": 10775.95,
-    "degisim_pct": -0.59,
-    "hacim_orani": 0.82,
-    "kismi": false
-   },
    {
     "t": "2026-12-14",
     "k": 10888.3,
@@ -221,24 +214,31 @@
     "degisim_pct": 1.32,
     "hacim_orani": 0.95,
     "kismi": false
+   },
+   {
+    "t": "2026-12-25",
+    "k": 11113.48,
+    "degisim_pct": 0.17,
+    "hacim_orani": 0.03,
+    "kismi": true
    }
   ]
  },
  "bist30": {
   "kaynak": "borsapy",
-  "son_bar_tarihi": "2026-12-24",
-  "son_bar_kismi_mi": false,
-  "son_fiyat": 14071.11,
-  "gunluk_degisim_pct": 1.28,
+  "son_bar_tarihi": "2026-12-25",
+  "son_bar_kismi_mi": true,
+  "son_fiyat": 14087.87,
+  "gunluk_degisim_pct": 0.12,
   "rsi14_tamamlanmis": 54.2618,
-  "rsi14_anlik": null,
+  "rsi14_anlik": 54.6371,
   "atr14": 279.0299,
   "52h_zirve_kapanis": 17272.28,
-  "zirveden_pct": -18.53,
-  "haftalik_degisim_pct": 2.62,
-  "aylik_degisim_pct": 5.29,
-  "gun_ici_dusuk": 13972.17,
-  "gun_ici_yuksek": 14145.98,
+  "zirveden_pct": -18.44,
+  "haftalik_degisim_pct": 1.22,
+  "aylik_degisim_pct": 4.71,
+  "gun_ici_dusuk": 14083.72,
+  "gun_ici_yuksek": 14106.87,
   "hareketli_ortalamalar": {
    "sma5": 13958.502,
    "ema5": 13930.4839,
@@ -249,9 +249,9 @@
    "sma50": 14027.5192,
    "ema50": 14178.1384,
    "sma100": 15053.5104,
-   "ema100": 14669.797,
+   "ema100": 14669.783,
    "sma200": 15492.8949,
-   "ema200": 14799.8506
+   "ema200": 14799.314
   },
   "haftalik_kapanis": {
    "son_tamamlanan_hafta": 13918.55,
@@ -263,12 +263,8 @@
     "onceki_k": 13591.05
    }
   },
-  "hacim_orani_20g": 0.9394,
+  "hacim_orani_20g": 0.0307,
   "son_5_kapanis": [
-   {
-    "t": "2026-12-18",
-    "k": 13918.55
-   },
    {
     "t": "2026-12-21",
     "k": 14054.83
@@ -284,6 +280,10 @@
    {
     "t": "2026-12-24",
     "k": 14071.11
+   },
+   {
+    "t": "2026-12-25",
+    "k": 14087.87
    }
   ],
   "oynaklik_yillik_pct": {
@@ -291,13 +291,6 @@
    "60g": 26.1
   },
   "son_5_bar": [
-   {
-    "t": "2026-12-18",
-    "k": 13918.55,
-    "degisim_pct": 1.51,
-    "hacim_orani": 1.29,
-    "kismi": false
-   },
    {
     "t": "2026-12-21",
     "k": 14054.83,
@@ -325,16 +318,16 @@
     "degisim_pct": 1.28,
     "hacim_orani": 0.94,
     "kismi": false
+   },
+   {
+    "t": "2026-12-25",
+    "k": 14087.87,
+    "degisim_pct": 0.12,
+    "hacim_orani": 0.03,
+    "kismi": true
    }
   ],
   "son_10_bar": [
-   {
-    "t": "2026-12-11",
-    "k": 13591.05,
-    "degisim_pct": -0.45,
-    "hacim_orani": 0.88,
-    "kismi": false
-   },
    {
     "t": "2026-12-14",
     "k": 13708.68,
@@ -397,89 +390,96 @@
     "degisim_pct": 1.28,
     "hacim_orani": 0.94,
     "kismi": false
+   },
+   {
+    "t": "2026-12-25",
+    "k": 14087.87,
+    "degisim_pct": 0.12,
+    "hacim_orani": 0.03,
+    "kismi": true
    }
   ]
  },
  "sektor": {
   "XBANK": {
    "kaynak": "borsapy",
-   "son_bar_tarihi": "2026-12-24",
-   "son_bar_kismi_mi": false,
-   "son_fiyat": 14811.15,
-   "gunluk_degisim_pct": 2.96,
+   "son_bar_tarihi": "2026-12-25",
+   "son_bar_kismi_mi": true,
+   "son_fiyat": 14885.86,
+   "gunluk_degisim_pct": 0.5,
    "rsi14_tamamlanmis": 53.9361,
-   "rsi14_anlik": null,
+   "rsi14_anlik": 55.1982,
    "atr14": 402.7986,
    "52h_zirve_kapanis": 20641.12,
-   "zirveden_pct": -28.24,
-   "haftalik_degisim_pct": 6.14,
-   "aylik_degisim_pct": -0.3,
-   "gun_ici_dusuk": 14549.26,
-   "gun_ici_yuksek": 14916.4
+   "zirveden_pct": -27.88,
+   "haftalik_degisim_pct": 6.6,
+   "aylik_degisim_pct": 0.2,
+   "gun_ici_dusuk": 14837.49,
+   "gun_ici_yuksek": 14893.15
   },
   "XUSIN": {
    "kaynak": "borsapy",
-   "son_bar_tarihi": "2026-12-24",
-   "son_bar_kismi_mi": false,
-   "son_fiyat": 12846.22,
-   "gunluk_degisim_pct": 1.36,
+   "son_bar_tarihi": "2026-12-25",
+   "son_bar_kismi_mi": true,
+   "son_fiyat": 12871.85,
+   "gunluk_degisim_pct": 0.2,
    "rsi14_tamamlanmis": 43.7716,
-   "rsi14_anlik": null,
+   "rsi14_anlik": 44.3983,
    "atr14": 271.2623,
    "52h_zirve_kapanis": 20399.9,
-   "zirveden_pct": -37.03,
-   "haftalik_degisim_pct": 0.09,
-   "aylik_degisim_pct": 1.6,
-   "gun_ici_dusuk": 12719.72,
-   "gun_ici_yuksek": 12897.06
+   "zirveden_pct": -36.9,
+   "haftalik_degisim_pct": -1.52,
+   "aylik_degisim_pct": 0.08,
+   "gun_ici_dusuk": 12871.01,
+   "gun_ici_yuksek": 12903.98
   },
   "XHOLD": {
    "kaynak": "borsapy",
-   "son_bar_tarihi": "2026-12-24",
-   "son_bar_kismi_mi": false,
-   "son_fiyat": 8645.31,
-   "gunluk_degisim_pct": 1.58,
+   "son_bar_tarihi": "2026-12-25",
+   "son_bar_kismi_mi": true,
+   "son_fiyat": 8670.96,
+   "gunluk_degisim_pct": 0.3,
    "rsi14_tamamlanmis": 43.1976,
-   "rsi14_anlik": null,
+   "rsi14_anlik": 44.2861,
    "atr14": 175.2732,
    "52h_zirve_kapanis": 16025.99,
-   "zirveden_pct": -46.05,
-   "haftalik_degisim_pct": -0.0,
-   "aylik_degisim_pct": 1.09,
-   "gun_ici_dusuk": 8542.42,
-   "gun_ici_yuksek": 8656.84
+   "zirveden_pct": -45.89,
+   "haftalik_degisim_pct": 0.33,
+   "aylik_degisim_pct": -0.03,
+   "gun_ici_dusuk": 8656.59,
+   "gun_ici_yuksek": 8670.96
   },
   "XUTEK": {
    "kaynak": "borsapy",
-   "son_bar_tarihi": "2026-12-24",
-   "son_bar_kismi_mi": false,
-   "son_fiyat": 37109.2,
-   "gunluk_degisim_pct": 1.85,
+   "son_bar_tarihi": "2026-12-25",
+   "son_bar_kismi_mi": true,
+   "son_fiyat": 37183.9,
+   "gunluk_degisim_pct": 0.2,
    "rsi14_tamamlanmis": 59.8068,
-   "rsi14_anlik": null,
+   "rsi14_anlik": 60.236,
    "atr14": 1043.4202,
    "52h_zirve_kapanis": 54566.9,
-   "zirveden_pct": -31.99,
-   "haftalik_degisim_pct": 4.34,
-   "aylik_degisim_pct": 13.44,
-   "gun_ici_dusuk": 36509.57,
-   "gun_ici_yuksek": 37286.3
+   "zirveden_pct": -31.86,
+   "haftalik_degisim_pct": 2.68,
+   "aylik_degisim_pct": 12.98,
+   "gun_ici_dusuk": 37162.08,
+   "gun_ici_yuksek": 37282.13
   },
   "XUMAL": {
    "kaynak": "borsapy",
-   "son_bar_tarihi": "2026-12-24",
-   "son_bar_kismi_mi": false,
-   "son_fiyat": 12346.31,
-   "gunluk_degisim_pct": 2.55,
+   "son_bar_tarihi": "2026-12-25",
+   "son_bar_kismi_mi": true,
+   "son_fiyat": 12401.2,
+   "gunluk_degisim_pct": 0.44,
    "rsi14_tamamlanmis": 46.9316,
-   "rsi14_anlik": null,
+   "rsi14_anlik": 48.4497,
    "atr14": 256.7207,
    "52h_zirve_kapanis": 21288.18,
-   "zirveden_pct": -42.0,
-   "haftalik_degisim_pct": 2.23,
-   "aylik_degisim_pct": 0.12,
-   "gun_ici_dusuk": 12130.37,
-   "gun_ici_yuksek": 12355.43
+   "zirveden_pct": -41.75,
+   "haftalik_degisim_pct": 2.74,
+   "aylik_degisim_pct": -0.07,
+   "gun_ici_dusuk": 12384.43,
+   "gun_ici_yuksek": 12406.02
   }
  },
  "agir_slot": "2026-12-25-sabah",
@@ -488,22 +488,22 @@
  "genislik": {
   "kaynak": "TradingView tarama (XUTUM)",
   "hisse_sayisi": 574,
-  "yukselen": 519,
-  "dusen": 44,
+  "yukselen": 383,
+  "dusen": 128,
   "tabana_kilitli": 0,
-  "tavana_kilitli": 33,
-  "yukselen_orani_pct": 90.4,
-  "medyan_degisim_pct": 2.49
+  "tavana_kilitli": 6,
+  "yukselen_orani_pct": 66.7,
+  "medyan_degisim_pct": 0.32
  },
  "genislik_bist30": {
   "kaynak": "TradingView tarama (XU030)",
   "hisse_sayisi": 30,
-  "yukselen": 26,
-  "dusen": 4,
+  "yukselen": 20,
+  "dusen": 6,
   "tabana_kilitli": 0,
   "tavana_kilitli": 0,
-  "yukselen_orani_pct": 86.7,
-  "medyan_degisim_pct": 1.08
+  "yukselen_orani_pct": 66.7,
+  "medyan_degisim_pct": 0.07
  },
  "yabanci": {
   "bugun_ort_yabanci_orani": 32.5837,
@@ -11375,31 +11375,31 @@
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-25",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 49740.2188,
-   "gunluk_degisim_pct": 5.83,
-   "rsi14_tamamlanmis": 48.7535,
+   "son_fiyat": 49743.3516,
+   "gunluk_degisim_pct": 1.13,
+   "rsi14_tamamlanmis": 48.8622,
    "rsi14_anlik": null,
-   "atr14": 2866.6223,
+   "atr14": 2727.7372,
    "52h_zirve_kapanis": 86602.9141,
-   "zirveden_pct": -42.57,
-   "haftalik_degisim_pct": 5.72,
-   "aylik_degisim_pct": -5.73,
+   "zirveden_pct": -42.56,
+   "haftalik_degisim_pct": 7.19,
+   "aylik_degisim_pct": 9.67,
    "gun_ici_dusuk": 49099.4258,
-   "gun_ici_yuksek": 49777.7422
+   "gun_ici_yuksek": 49786.8945
   },
   "usdtry_yahoo": {
    "kaynak": "yahoo",
    "son_bar_tarihi": "2026-12-25",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 51.5938,
-   "gunluk_degisim_pct": -0.04,
-   "rsi14_tamamlanmis": 83.9511,
+   "son_fiyat": 51.6103,
+   "gunluk_degisim_pct": -0.01,
+   "rsi14_tamamlanmis": 85.517,
    "rsi14_anlik": null,
    "atr14": 0.1039,
    "52h_zirve_kapanis": 51.6168,
-   "zirveden_pct": -0.04,
-   "haftalik_degisim_pct": 0.36,
-   "aylik_degisim_pct": 1.81,
+   "zirveden_pct": -0.01,
+   "haftalik_degisim_pct": 0.4,
+   "aylik_degisim_pct": 1.84,
    "gun_ici_dusuk": 51.4114,
    "gun_ici_yuksek": 51.6314
   },
@@ -11421,11 +11421,11 @@
   }
  },
  "usdt_prim": {
-  "usdt_try": 51.241,
+  "usdt_try": 51.229,
   "kaynak": "BtcTurk",
   "usdtry": 51.621,
   "usdtry_kaynak": "doviz.com (borsapy)",
-  "prim_pct": -0.74,
+  "prim_pct": -0.76,
   "olagan_30g_pct": -0.04,
   "gozlem_gun": 22,
   "esikler": {
@@ -11435,19 +11435,19 @@
   "durum": "NORMAL"
  },
  "gram_altin_canli": {
-  "canli": 6030.81,
+  "canli": 6032.74,
   "ons_usd": 3646.7,
   "ons_tarih": "2026-12-24",
-  "usdtry": 51.5938,
+  "usdtry": 51.6103,
   "kalibrasyon_orani": 0.997,
   "gozlem": 20,
   "borsapy_son": 6036.72,
   "borsapy_tarih": "2026-12-24",
   "borsapy_update_time": "2026-12-24T00:00:00",
-  "fark_pct": -0.1,
+  "fark_pct": -0.07,
   "yontem": "ons × USD/TRY / 31,1035 × kalibrasyon (son 20 gün, borsapy gram kapanışlarına göre)",
   "zirve_1y": 7549.47,
-  "zirveden_pct": -20.12,
+  "zirveden_pct": -20.09,
   "durum": "OK"
  },
  "risk_primi": {
@@ -11471,21 +11471,21 @@
   }
  },
  "tetikler": {
-  "korunan_taban_mesafe_pct": -14.66,
-  "tez_cizgisi_mesafe_pct": -11.95,
-  "k3_tetik_13000_alti_kapanis": true,
-  "k3_yaklasiyor_anlik": false,
+  "korunan_taban_mesafe_pct": -14.51,
+  "tez_cizgisi_mesafe_pct": -11.8,
+  "k3_tetik_13000_alti_kapanis": false,
+  "k3_yaklasiyor_anlik": true,
   "tez_cizgisi_referans_kapanis": 11009.96,
   "tez_cizgisi_haftalik_kirildi": true,
   "korunan_taban_3gun": false,
   "ma200_ustu": false,
-  "banka_minus_endeks_pct": 1.64,
-  "kamu_alim_proxy": "VAR",
+  "banka_minus_endeks_pct": 0.33,
+  "kamu_alim_proxy": "YOK",
   "kamu_alim_proxy_not": "ZAYIF PROXY: banka primi faiz indirimi beklentisinden de gelebilir; haberle teyit şart",
   "genislik_tabana_kilitli_tum": 0,
-  "genislik_yukselen_orani_tum": 90.4,
-  "genislik_yukselen_orani_bist30": 86.7,
-  "generaller_eksi_ordu_puan": -3.7,
+  "genislik_yukselen_orani_tum": 66.7,
+  "genislik_yukselen_orani_bist30": 66.7,
+  "generaller_eksi_ordu_puan": 0.0,
   "yapay_taban_sinyali": false,
   "yapay_taban_gerekce": "yok",
   "yabanci_1hafta_puan": 0.1333,
@@ -11511,8 +11511,8 @@
    "aralik_disi_pct": 0.0
   },
   "gram_altin_zirveden_pct_borsapy": -20.04,
-  "gram_altin": 6030.81,
-  "gram_altin_zirveden_pct": -20.12,
+  "gram_altin": 6032.74,
+  "gram_altin_zirveden_pct": -20.09,
   "gram_altin_kaynak": "canlı (ons × USD/TRY, kalibre)",
   "politika_faizi": 36.0,
   "ppk_kalan_gun": 27,
@@ -11652,7 +11652,7 @@
    "yabanci_net_alici": true,
    "TETIK": false
   },
-  "k3_dusus_kapisi_TETIK": true,
+  "k3_dusus_kapisi_TETIK": false,
   "reel_getiri": {
    "YLB": {
     "brut_30g_pct": 2.9,
@@ -11690,8 +11690,8 @@
   "reel_getiri_yontem": "NET: getiri×(1-0.175) − TÜFE. 6 Ara: karar 90 günlük fon getirisi − son 3 ay TÜFE (aylık ortalama; Ocak/Nisan zam ayları tek başına alarm üretmesin), yoksa 30 gün − aylık TÜFE; ALARM <0.5, ACİL ≤0.0 (aylık %)",
   "kur_capraz": {
    "yahoo": {
-    "son": 51.5938,
-    "20g_pct": 1.81,
+    "son": 51.6103,
+    "20g_pct": 1.84,
     "tarih": "2026-12-25"
    },
    "doviz_com": {
@@ -11699,9 +11699,9 @@
     "20g_pct": 1.87,
     "tarih": "2026-12-24"
    },
-   "seviye_fark_pct": -0.05,
-   "20g_fark_puan": -0.06,
-   "tl_stres_20g_pct": 1.81,
+   "seviye_fark_pct": -0.02,
+   "20g_fark_puan": -0.03,
+   "tl_stres_20g_pct": 1.84,
    "tl_stres_kaynak": "Yahoo"
   },
   "bist_capraz": {
@@ -11710,8 +11710,8 @@
    "yahoo": 11094.4,
    "fark_pct": -0.0,
    "esik_pct": 1.0,
-   "borsapy_son_gun": "2026-12-24",
-   "yahoo_son_gun": "2026-12-24"
+   "borsapy_son_gun": "2026-12-25",
+   "yahoo_son_gun": "2026-12-25"
   },
   "tl_stres_gosterge": {
    "not": "Gösterge — tetik DEĞİL: eşik sınamasından geçene kadar TL stresi kararını değiştirmez",
@@ -11817,32 +11817,32 @@
     "durum": "NORMAL"
    },
    "bitcoin": {
-    "son_usd": 49740.2188,
-    "gunluk_pct": 5.83,
-    "haftalik_pct": 5.72,
-    "zirveden_pct": -42.57,
-    "son_cumadan_beri_pct": 8.83,
+    "son_usd": 49743.3516,
+    "gunluk_pct": 1.13,
+    "haftalik_pct": 7.19,
+    "zirveden_pct": -42.56,
+    "son_cumadan_beri_pct": 8.84,
     "son_cuma": "2026-12-18"
    }
   },
   "bist_dolar": {
-   "son": 214.94,
-   "tarih": "2026-12-24",
-   "usdtry": 51.6168,
+   "son": 215.33,
+   "tarih": "2026-12-25",
+   "usdtry": 51.6103,
    "52h_zirve": 333.69,
    "52h_dip": 208.99,
-   "zirveden_pct": -35.59,
-   "dipten_pct": 2.84,
-   "yuzdelik_1y": 6.3,
-   "20g_degisim_pct": 1.39,
+   "zirveden_pct": -35.47,
+   "dipten_pct": 3.03,
+   "yuzdelik_1y": 6.7,
+   "20g_degisim_pct": -0.4,
    "durum": "52 HAFTANIN DİBİNE YAKIN (dolar bazında ucuz)"
   },
   "usdt_prim": {
-   "usdt_try": 51.241,
+   "usdt_try": 51.229,
    "kaynak": "BtcTurk",
    "usdtry": 51.621,
    "usdtry_kaynak": "doviz.com (borsapy)",
-   "prim_pct": -0.74,
+   "prim_pct": -0.76,
    "olagan_30g_pct": -0.04,
    "gozlem_gun": 22,
    "esikler": {
@@ -11950,9 +11950,9 @@
       {
        "anahtar": "altin_basamak_1",
        "yon": "AL/ARTIR",
-       "sinyal": "Gram altın zirveden %-20.12 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+       "sinyal": "Gram altın zirveden %-20.09 — 1. alım basamağı (≤%-18): hedef altın payı %20",
        "kosullar": {
-        "gram_zirveden": -20.12,
+        "gram_zirveden": -20.09,
         "basamak": 1,
         "esik": -18.0,
         "hedef_pay": 20.0,
@@ -11964,7 +11964,7 @@
       }
      ],
      "bekle": {
-      "gram_zirveden_pct": -20.12,
+      "gram_zirveden_pct": -20.09,
       "gram_kaynak": "canlı (ons × USD/TRY, kalibre)",
       "fed_gevseme": false,
       "tl_stres": 0,
@@ -12050,7 +12050,7 @@
      "bekle": {
       "panik_dibi": false,
       "rsi_asiri_satim": false,
-      "dolar_bazinda_dip": true,
+      "dolar_bazinda_dip": false,
       "tl_stres_yok": true,
       "turkiye_ozgu_baski_yok": true,
       "kuresel_kredi_normal": true
@@ -12683,21 +12683,14 @@
   }
  },
  "bildirim": {
-  "yeni": [
-   {
-    "anahtar": "ozel_tahvil_ZBJ",
-    "kimlik": "ozel_tahvil_ZBJ@2026-12-25 09:17",
-    "baslik": "ZBJ: şirket borcu eşiği aşıldı",
-    "metin": "ZBJ içindeki özel sektör tahvili payı %10.07 (30 günün en düşüğüne göre +5.4 puan) — eşik %10.0 / +5.0 puan → fonu değiştirmeyi değerlendir (karar 'bekle' ise: ayarlar.json → ozel_tahvil_onay)"
-   }
-  ],
+  "yeni": [],
   "acik": [
    "hatirlatma_2026-12-24",
    "ozel_tahvil_ZBJ",
    "yavas_altin_k1"
   ],
   "teyit_bekleyen": [],
-  "calisma": "51738216035",
+  "calisma": "51746057578",
   "okunamayan": [],
   "yavas_fark_puan": {
    "altin": -18.9
@@ -12741,7 +12734,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     1,
@@ -12753,7 +12746,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     15,
@@ -12765,7 +12758,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     9,
@@ -12788,7 +12781,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     9,
@@ -12800,7 +12793,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -12821,7 +12814,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -12833,7 +12826,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2026-12-25 09:17",
+   "son_basari": "2026-12-25 10:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     1,
@@ -12851,16 +12844,16 @@
   "ariza_tetikleyen": [],
   "sure_dk": 0.3,
   "en_yavas_moduller_sn": {
-   "genislik_tum_piyasa": 2.4,
-   "evds_aofm": 2.4,
-   "politika_tcmb": 1.6,
-   "tahvil": 1.0,
-   "enflasyon": 0.8,
-   "yahoo_brent_yahoo": 0.7,
-   "fx_USD": 0.6,
-   "borsapy_endeks_XU100": 0.5,
-   "borsapy_endeks_XUSIN": 0.5,
-   "borsapy_endeks_XUTEK": 0.5
+   "evds_aofm": 2.5,
+   "yahoo_brent_yahoo": 1.9,
+   "genislik_tum_piyasa": 1.7,
+   "politika_tcmb": 1.1,
+   "enflasyon": 0.6,
+   "tahvil": 0.6,
+   "usdt_btcturk": 0.6,
+   "usdt_prim_hesap": 0.6,
+   "borsapy_endeks_XHOLD": 0.5,
+   "fx_USD": 0.4
   },
   "hatali_moduller": {
    "tahvil": "NOT: borsapy (doviz.com) okunamadı (HATA: DataNotAvailableError: Bond table not found on page) → yedek kaynak: doviz.com (kendi okuma)",
@@ -12869,7 +12862,7 @@
    "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %32.1'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_rotasyon_BGP_IRY_ozel": "NOT: BGP→IRY önerilmedi — IRY parasının %32.1'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_tahvil_gir_YFV_guven": "NOT: YFV giriş sinyali verilmedi (model +3.33 puan diyor) — faiz duyarlılığı tahmini güvenilmez",
-   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-12-21'den beri): Gram altın zirveden %-20.12 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-12-21'den beri): Gram altın zirveden %-20.09 — 1. alım basamağı (≤%-18): hedef altın payı %20",
    "firsat_rotasyon_YLB": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): YLB yerine PRD — 1 yılda 2.57 puan önde, 30 gündür aday"
   },
   "tum_moduller": {
@@ -12934,7 +12927,7 @@
    "firsat_rotasyon_YLB_IRY_ozel": "NOT: YLB→IRY önerilmedi — IRY parasının %32.1'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_rotasyon_BGP_IRY_ozel": "NOT: BGP→IRY önerilmedi — IRY parasının %32.1'i özel sektör borçlanmasında (sınır %10.0); ek getiri bu riskin karşılığı",
    "firsat_tahvil_gir_YFV_guven": "NOT: YFV giriş sinyali verilmedi (model +3.33 puan diyor) — faiz duyarlılığı tahmini güvenilmez",
-   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-12-21'den beri): Gram altın zirveden %-20.12 — 1. alım basamağı (≤%-18): hedef altın payı %20",
+   "firsat_altin_basamak_1": "NOT: fırsat radarı sinyali sürüyor (2026-12-21'den beri): Gram altın zirveden %-20.09 — 1. alım basamağı (≤%-18): hedef altın payı %20",
    "firsat_rotasyon_YLB": "NOT: fırsat radarı sinyali sürüyor (2026-12-14'den beri): YLB yerine PRD — 1 yılda 2.57 puan önde, 30 gündür aday",
    "firsat_radari_hesap": "OK",
    "gunluk_arsiv": "OK",
@@ -12944,5 +12937,5 @@
   },
   "aciklama": "SORUN VAR ise bir veya daha fazla modül kırıldı; yedekler devrede olabilir. GitHub Issue açılır."
  },
- "son_basarili": "2026-12-25 09:17:37"
+ "son_basarili": "2026-12-25 10:17:40"
 }
