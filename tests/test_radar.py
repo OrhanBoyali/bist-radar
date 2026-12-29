@@ -1604,7 +1604,7 @@ def main():
          and all(d_dn[ad]["dunya_turu"]["olcumler"]["yen"] == {**d_dn[ad]["dunya_turu"]["olcumler"]["yen"], "hata": "okunamadı"}
                  and "son" not in d_dn[ad]["dunya_turu"]["olcumler"]["yen"] for ad in ("hata", "bayat"))
          and str(d_dn["hata"]["saglik"]["tum_moduller"].get("dunya_yen", "")).startswith("NOT")
-         and "10 gün önce" in d_dn["bayat"]["saglik"]["tum_moduller"].get("dunya_yen", ""),
+         and any(f"son veri {g} gün önce" in d_dn["bayat"]["saglik"]["tum_moduller"].get("dunya_yen", "") for g in (10, 11, 12)),   # 10 gün öncesi hafta sonuna düşerse son veri cumadandır
                                                                     "Dünya turu: ölçüm okunamazsa ya da 10 gün eskiyse eski fiyat gösterilmez, radarın geri kalanı etkilenmez"),
         (d_dn_hafif["dunya_turu"]["olcumler"] == d_dn["normal"]["dunya_turu"]["olcumler"]
          and not any(k.startswith("dunya_") for k in d_dn_hafif["saglik"]["hatali_moduller"]),
