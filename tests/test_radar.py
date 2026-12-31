@@ -627,6 +627,29 @@ def sozlesme_kontrol():
         print("SÖZLEŞME SORUNLARI:", *sorun, sep="\n  ")
     return {"ok": not sorun, "gercek": True, "sorun": sorun}
 
+def hiz_siniri_yuku(cagri=250, dakikada=40, retry_after=48):
+    """31 Ara: dakikada sınırlı çağrıya izin veren kaynakta bütün yük (bugünkü ~195 çağrının üstünde) eksiksiz biter mi?"""
+    kod = ("import bist_radar as br, requests\n"
+           "S = {'n': 0}\n"
+           "class Y:\n"
+           "    def __init__(s, k): s.status_code = k; s.headers = {'retry-after': '%d'}\n"
+           "    def raise_for_status(s): pass\n"
+           "    def json(s): return {}\n"
+           "def get(*a, **k):\n"
+           "    S['n'] += 1\n"
+           "    return Y(429) if S['n'] %% %d == 0 else Y(200)\n"
+           "requests.get = get\n"
+           "ok = 0\n"
+           "for i in range(%d):\n"
+           "    try: br.fonoloji_get('/x'); ok += 1\n"
+           "    except br.FonolojiLimit: pass\n"
+           "print('SONUC', ok, br.FONOLOJI_SAYAC['bekleme_sn'])" % (retry_after, dakikada + 1, cagri))
+    env = dict(os.environ, PYTHONPATH=KOK, FONOLOJI_KEY="test", RADAR_TEST_HIZLI="1")
+    out = subprocess.run([sys.executable, "-c", kod], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.mkdtemp())
+    son = [x for x in out.stdout.splitlines() if x.startswith("SONUC")]
+    return (int(son[0].split()[1]), float(son[0].split()[2])) if son else (0, out.stderr[-300:])
+
+
 def main():
     hz = birim_tarih_hizalama()
     # 5 Eki: enflasyon günü kuralı birim testi (4 durum)
@@ -1611,6 +1634,8 @@ def main():
                                                                     "Dünya turu: saatlik çalışmada yeniden okunmaz, sabahki değer kendi tarihiyle taşınır"),
         (isinstance(d_dn["normal"]["dunya_turu"]["yaklasan"], list) and "dunya_takvim_ret" not in d_dn["normal"]["saglik"]["tum_moduller"],
                                                                     "Dünya turu: gerçek ayar dosyasındaki bütün olaylar kaynak ve etki denetiminden geçer"),
+        # --- 31 Ara: hız sınırı bekleme payı ---
+        (hiz_siniri_yuku()[0] == 250,                              "Hız sınırı: günlük yük (dakikada 40 izinle 250 çağrı) eksiksiz tamamlanır, sona kalan modül düşmez"),
     ]
     gecen = 0
     for i, (kosul, aciklama) in enumerate(testler, 1):

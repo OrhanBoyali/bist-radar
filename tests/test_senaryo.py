@@ -320,6 +320,8 @@ print("10) Gerçek rapor ve gerçek ayar dosyası")
 try:
     G = json.load(open(os.path.join(KOK, "output", "radar.json"), encoding="utf-8")); GA = json.load(open(os.path.join(KOK, "ayarlar.json"), encoding="utf-8"))
     os.chdir(KOK); saat(G["uretim_zamani_tr"][:16]); br.HEALTH.clear()
+    # 31 Ara: fon rolleri de gerçek ayardan (önceden test başındaki örnek liste kullanılıyordu; ZBJ satılınca yanlış alarm verdi)
+    br.CEPHANE, br.BORSA, br.TAHVIL = ([k for k, v in GA["fonlar"].items() if v == r] for r in ("cephane", "borsa", "tahvil"))
     C = br.kapi_baglami(G, G["saglik"]["tum_moduller"], GA["bildirim_kapilari"], {}); x = br.kapilari_calistir(C)
     kontrol(not C["hatali"] and not C["kor"], f"Bütün uyarılar canlı veriyle çalışıyor; okunamayan veri yok {sorted(C['kor'])} {C['hatali']}")
     print("     şu an açık:", sorted(x), "| 3 aylık fark:", {k: v[2] for k, v in C["yavas"].items()})

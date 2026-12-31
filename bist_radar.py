@@ -1726,7 +1726,7 @@ FONOLOJI_BASE = "https://fonoloji.com/v1"
 FONOLOJI_SAYAC = {"cagri": 0, "limit_429": 0, "bekleme_sn": 0.0, "hata": 0}
 _TEST_HIZLI = bool(os.environ.get("RADAR_TEST_NOW") or os.environ.get("RADAR_TEST_HIZLI"))
 FONOLOJI_ARALIK_SN = 0.0 if _TEST_HIZLI else 0.4    # 6 Eki: istekler arası asgari süre (dakikada ~150)
-FONOLOJI_429_BUTCE_SN = 240                          # bir çalışmada 429 için en fazla bekleme
+FONOLOJI_429_BUTCE_SN = 360                          # bir çalışmada 429 için en fazla bekleme (31 Ara: 240 yetmiyordu; ~195 çağrı ~220 sn bekletiyor, sona kalan sektör referansı her sabah düşüyordu)
 _FONOLOJI_SON = [0.0]
 
 class FonolojiLimit(Exception):
