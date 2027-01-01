@@ -23,7 +23,7 @@
   }
  },
  "surum": "v3",
- "uretim_zamani_tr": "2027-01-01 11:17:30",
+ "uretim_zamani_tr": "2027-01-01 12:17:33",
  "not": "Kişisel veri yok. BIST verisi ~15 dk gecikmeli. Günlük göstergeler tamamlanmış barlarla.",
  "politika_faizi_oto": {
   "secilen": {
@@ -11114,7 +11114,7 @@
   }
  },
  "evds_resmi_zamani": "2027-01-01 08:17 (önbellek)",
- "tufe_ek_cekim": "2027-01-01 11:17",
+ "tufe_ek_cekim": "2027-01-01 12:17",
  "rezerv_rt": {
   "tablo_tarihi": "2026-12-25",
   "dosya_tarihi": "2027-01-01",
@@ -11862,17 +11862,17 @@
    "kaynak": "yahoo",
    "son_bar_tarihi": "2027-01-01",
    "son_bar_kismi_mi": false,
-   "son_fiyat": 49348.5508,
-   "gunluk_degisim_pct": 0.05,
-   "rsi14_tamamlanmis": 48.5388,
+   "son_fiyat": 49413.2617,
+   "gunluk_degisim_pct": 0.18,
+   "rsi14_tamamlanmis": 48.7512,
    "rsi14_anlik": null,
-   "atr14": 2330.1287,
+   "atr14": 2335.9864,
    "52h_zirve_kapanis": 86602.9141,
-   "zirveden_pct": -43.02,
-   "haftalik_degisim_pct": 0.23,
-   "aylik_degisim_pct": 5.15,
+   "zirveden_pct": -42.94,
+   "haftalik_degisim_pct": 0.36,
+   "aylik_degisim_pct": 5.29,
    "gun_ici_dusuk": 49060.9336,
-   "gun_ici_yuksek": 49405.0664
+   "gun_ici_yuksek": 49487.0742
   },
   "usdtry_yahoo": {
    "kaynak": "yahoo",
@@ -12020,11 +12020,11 @@
   }
  },
  "usdt_prim": {
-  "usdt_try": 51.787,
+  "usdt_try": 51.775,
   "kaynak": "BtcTurk",
   "usdtry": 51.8326,
   "usdtry_kaynak": "doviz.com (borsapy)",
-  "prim_pct": -0.09,
+  "prim_pct": -0.11,
   "olagan_30g_pct": -0.05,
   "gozlem_gun": 22,
   "esikler": {
@@ -12376,11 +12376,11 @@
     "durum": "NORMAL"
    },
    "bitcoin": {
-    "son_usd": 49348.5508,
-    "gunluk_pct": 0.05,
-    "haftalik_pct": 0.23,
-    "zirveden_pct": -43.02,
-    "son_cumadan_beri_pct": -1.02,
+    "son_usd": 49413.2617,
+    "gunluk_pct": 0.18,
+    "haftalik_pct": 0.36,
+    "zirveden_pct": -42.94,
+    "son_cumadan_beri_pct": -0.89,
     "son_cuma": "2026-12-25"
    }
   },
@@ -12397,11 +12397,11 @@
    "durum": "ARADA"
   },
   "usdt_prim": {
-   "usdt_try": 51.787,
+   "usdt_try": 51.775,
    "kaynak": "BtcTurk",
    "usdtry": 51.8326,
    "usdtry_kaynak": "doviz.com (borsapy)",
-   "prim_pct": -0.09,
+   "prim_pct": -0.11,
    "olagan_30g_pct": -0.05,
    "gozlem_gun": 22,
    "esikler": {
@@ -13250,7 +13250,7 @@
    "yavas_altin_k1"
   ],
   "teyit_bekleyen": [],
-  "calisma": "53111984166",
+  "calisma": "53118195860",
   "okunamayan": [],
   "yavas_fark_puan": {
    "altin": -16.8
@@ -13294,7 +13294,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -13306,7 +13306,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     15,
@@ -13318,7 +13318,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     9,
@@ -13339,7 +13339,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     9,
@@ -13351,7 +13351,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -13372,7 +13372,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     2,
@@ -13384,7 +13384,7 @@
    "son_deneme_sayisi": 20,
    "basari_pct": 100,
    "ardisik_basarisiz": 0,
-   "son_basari": "2027-01-01 11:17",
+   "son_basari": "2027-01-01 12:17",
    "basarisiz_saatler": {},
    "bu_calisma": [
     1,
@@ -13400,16 +13400,16 @@
   "ariza_tetikleyen": [],
   "sure_dk": 0.3,
   "en_yavas_moduller_sn": {
-   "evds_tufe_ek_cekim": 2.6,
-   "genislik_tum_piyasa": 1.7,
-   "evds_aofm": 1.0,
-   "politika_tcmb": 0.9,
-   "borsapy_endeks_XHOLD": 0.9,
-   "tahvil": 0.9,
-   "borsapy_endeks_XBANK": 0.8,
-   "borsapy_endeks_XU030": 0.7,
-   "borsapy_endeks_XUSIN": 0.7,
-   "borsapy_endeks_XU100": 0.6
+   "evds_tufe_ek_cekim": 3.3,
+   "genislik_tum_piyasa": 2.5,
+   "evds_aofm": 1.2,
+   "tahvil": 1.2,
+   "politika_tcmb": 1.0,
+   "enflasyon": 0.8,
+   "borsapy_endeks_XU100": 0.6,
+   "borsapy_endeks_XU030": 0.6,
+   "borsapy_endeks_XHOLD": 0.6,
+   "borsapy_endeks_XUMAL": 0.6
   },
   "hatali_moduller": {
    "tahvil": "NOT: borsapy (doviz.com) okunamadı (HATA: DataNotAvailableError: Bond table not found on page) → yedek kaynak: doviz.com (kendi okuma)",
@@ -13492,5 +13492,5 @@
   },
   "aciklama": "SORUN VAR ise bir veya daha fazla modül kırıldı; yedekler devrede olabilir. GitHub Issue açılır."
  },
- "son_basarili": "2027-01-01 11:17:30"
+ "son_basarili": "2027-01-01 12:17:33"
 }
