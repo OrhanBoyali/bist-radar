@@ -1,5 +1,10 @@
 """Sahte requests — Fonoloji API'sini taklit eder. Sadece test düzeneğinde kullanılır."""
+import os
 import pandas as pd
+
+def _bugun():
+    """2 Oca 2027: sahte verinin 'bugünü' testin son iş günüyle aynı olsun (yılbaşı + hafta sonunda ikisi ayrışıp testleri bozuyordu)."""
+    return pd.Timestamp(os.environ.get("RADAR_MOCK_BUGUN") or pd.Timestamp.today()).normalize()
 
 def _portfoy(code):
     import os      # 20 Eki: RADAR_MOCK_OSBA="YLB:12,IJV:30" → o fonların özel sektör tahvili payı
@@ -24,7 +29,7 @@ class _Resp:
         if self.status_code >= 400: raise RuntimeError(f"HTTP {self.status_code}")
 
 def _son_is_gunu():
-    return (pd.Timestamp.today().normalize() - pd.offsets.BDay(1)).date()
+    return (_bugun() - pd.offsets.BDay(1)).date()
 
 
 def _sahte_verim(gun):

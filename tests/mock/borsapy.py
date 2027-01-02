@@ -2,9 +2,13 @@
 import os
 import numpy as np, pandas as pd
 from datetime import datetime, timedelta
+def _bugun():
+    """2 Oca 2027: sahte verinin 'bugünü' testin son iş günüyle aynı olsun (yılbaşı + hafta sonunda ikisi ayrışıp testleri bozuyordu)."""
+    return pd.Timestamp(os.environ.get("RADAR_MOCK_BUGUN") or pd.Timestamp.today()).normalize()
+
 def _son_is_gunu():
     """Hangi gün çalışırsa çalışsın (hafta sonu, pazartesi) son tamamlanmış iş günü."""
-    return (pd.Timestamp.today().normalize() - pd.offsets.BDay(1)).date()
+    return (_bugun() - pd.offsets.BDay(1)).date()
 def _ohlc(n=300, start=14000, end=13250, seed=1):
     idx = pd.bdate_range(end=_son_is_gunu(), periods=n); n = len(idx)
     rng = np.random.default_rng(seed)
@@ -117,7 +121,7 @@ class _SahteTV:
         if symbol not in ("TR02Y", "TR05Y", "TR10Y"):
             raise ValueError("Invalid symbol")
         n = {"5d": 5, "2y": 500}.get(period, 22)
-        idx = pd.bdate_range(end=datetime.now().date(), periods=n)
+        idx = pd.bdate_range(end=_bugun().date(), periods=n)
         fark = {"TR02Y": 0.0, "TR05Y": -1.0, "TR10Y": -4.0}[symbol]
         kayma = 39.7 - _sahte_verim(idx[-1].date())                 # son iş günü değeri = bonds() sahtesi (doğrulama tutar)
         # 15 Eki: gerçekteki gibi YARIYILLIK verim döndür (doviz.com/arşiv yıllık bileşik) → betik çevirmeli
@@ -133,7 +137,7 @@ class FX:
         if self.k == "BRENT" and (os.environ.get("RADAR_MOCK_BRENT_GUNICI") or os.environ.get("RADAR_MOCK_BRENT_CELISKI")
                                   or os.environ.get("RADAR_MOCK_BRENT_GECKAPANIS")):
             # 9 Kas: gerçekteki gibi borsapy Brent bir önceki günün kapanışı (Yahoo sahtesinin sondan ikinci barı)
-            d["update_time"] = (pd.Timestamp.today().normalize() - pd.offsets.BDay(2)).strftime("%Y-%m-%dT00:00:00")
+            d["update_time"] = (_bugun() - pd.offsets.BDay(2)).strftime("%Y-%m-%dT00:00:00")
             if os.environ.get("RADAR_MOCK_BRENT_CELISKI"):
                 d["last"] = 125.0                                    # aynı gün kapanışında gerçek çelişki
             if os.environ.get("RADAR_MOCK_BRENT_GECKAPANIS"):
@@ -152,14 +156,14 @@ def evds_series(code, start=None, frequency=None, period=None):
     if os.environ.get("RADAR_MOCK_EVDS_HATA"):                  # 14 Ara: EVDS'ye bağlanılamayan sabah (SSL zaman aşımı)
         raise ConnectionError("mock: EVDS REST request failed: The handshake operation timed out")
     if code == "TP.DIBS.G2Y":                                    # 7 Eki: gösterge faiz geçmişi
-        idx = pd.bdate_range(start=start or "2025-01-01", end=datetime.now().date())
+        idx = pd.bdate_range(start=start or "2025-01-01", end=_bugun().date())
         # 3 Kas: TradingView sahtesiyle aynı sabit kayma → son gün bonds()/arşiv (39,7) ile aynı seviyede biter.
         # Eskiden arşivin son günü EVDS serisine göre tarihe bağlı bir sıçrama yaratıyor, bazı günler etkin süre
         # tahminini bozuyordu (testin tarihe bağlı kırılganlığı; fon fiyatı sahtesi aynı dy'yi kullandığı için sonuç değişmez).
         kayma = 39.7 - _sahte_verim(idx[-1].date())
         return pd.DataFrame({code: [_sahte_verim(d.date()) + kayma for d in idx]}, index=idx)
     freq = {"weekly": "W-FRI", "daily": "B"}.get(frequency, "MS")
-    idx = pd.date_range(end=datetime.now(), periods=60, freq=freq); n = len(idx)
+    idx = pd.date_range(end=_bugun() + (pd.Timestamp.now() - pd.Timestamp.now().normalize()), periods=60, freq=freq); n = len(idx)
     val = {"TP.APIFON4": 37.0, "TP.MKNETHAR.M7": 277.67, "TP.TUKFIY2025.GENEL": None,
            "TP.TRY.MT01": 39.0, "TP.TRY.MT02": 39.5, "TP.PKAUO.PF12": 30.0}.get(code, 100.0)
     if code == "TP.TUKFIY2025.GENEL": v = 100 * (1.0184 ** np.arange(n))
@@ -261,7 +265,7 @@ def eurobonds(currency=None):
         raise ConnectionError("ziraatbank.com.tr erişilemedi")
     rows = [("US900123AA11", 2.0, "USD"), ("US900123BB22", 4.6, "USD"), ("US900123CC33", 5.1, "USD"),
             ("US900123DD44", 5.8, "USD"), ("US900123EE55", 9.0, "USD"), ("XS0000EUR001", 5.0, "EUR")]
-    df = pd.DataFrame([{"isin": i, "maturity": datetime.now() + pd.Timedelta(days=int(y * 365.25)),
+    df = pd.DataFrame([{"isin": i, "maturity": _bugun() + pd.Timedelta(days=int(y * 365.25)),
                         "days_to_maturity": int(y * 365.25), "currency": c, "bid_price": 100.0, "bid_yield": 7.1,
                         "ask_price": 100.5, "ask_yield": 6.9} for i, y, c in rows])
     return df[df["currency"] == currency.upper()] if currency else df
@@ -271,7 +275,7 @@ class Eurobond:
         self.isin = isin
     def history(self, period=None, start=None, end=None, skip_weekends=True):
         import os
-        bas = pd.Timestamp(start) if start else pd.Timestamp.today().normalize() - pd.Timedelta(days=30)
+        bas = pd.Timestamp(start) if start else _bugun() - pd.Timedelta(days=30)
         idx = pd.bdate_range(start=bas, end=_son_is_gunu())
         y = np.full(len(idx), 7.0) + {"US900123BB22": -0.05, "US900123CC33": 0.0, "US900123DD44": 0.05}.get(self.isin, 0.2)
         if os.environ.get("RADAR_MOCK_RISK_PRIMI_ARTIS") and len(idx) >= 21:

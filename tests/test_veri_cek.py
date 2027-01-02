@@ -2,6 +2,7 @@
 seriler yazılır, biri düşerse diğerleri etkilenmez, sırlar manifest'e sızmaz, kişisel veri yazılmaz.
 Çalıştır: python tests/test_veri_cek.py"""
 import json
+from datetime import datetime
 import os
 import subprocess
 import sys
@@ -134,6 +135,10 @@ def _calistir(mock, ek=None, tohum=None):
     return r, man, man_metin, dosyalar, oku
 
 
+# 2 Oca 2027: sahte Hazine verisi 2024'ten bu yıla kadar her yıl 56 satır verir; sayı sabit yazılınca test yılbaşında bozuldu
+HAZINE_SATIR = 56 * (datetime.now().year - 2023)
+
+
 def main():
     mock = tempfile.mkdtemp()
     for ad, icerik in (("yfinance.py", SAHTE_YF), ("borsapy.py", SAHTE_BP), ("requests.py", SAHTE_REQ)):
@@ -169,9 +174,9 @@ def main():
         (man2.get("abd_reel_10y", {}).get("kaynak") == "fred-api:DFII10" and man2.get("abd_reel_10y", {}).get("satir") == 4,
          "FRED anahtarı varsa resmi API kullanılır, eksik gözlem atılır"),
         ("FREDSIR987" not in man_metin2, "FRED anahtarı manifest'e sızmaz"),
-        (man3.get("abd_reel_10y", {}).get("kaynak") == "hazine:reel_10y" and man3["abd_reel_10y"].get("satir") == 168,
+        (man3.get("abd_reel_10y", {}).get("kaynak") == "hazine:reel_10y" and man3["abd_reel_10y"].get("satir") == HAZINE_SATIR,
          "FRED düşerse 10 yıllık reel faiz ABD Hazinesi'nden (yıllar birleşir, sütunsuz yıllar atlanır)"),
-        (man3.get("abd_basabas_10y", {}).get("kaynak") == "hazine:nominal_10y-reel_10y" and man3["abd_basabas_10y"].get("satir") == 168,
+        (man3.get("abd_basabas_10y", {}).get("kaynak") == "hazine:nominal_10y-reel_10y" and man3["abd_basabas_10y"].get("satir") == HAZINE_SATIR,
          "FRED düşerse başabaş enflasyon = Hazine nominal − reel"),
         (man3.get("fed_faizi", {}).get("kaynak") == "nyfed:effr" and "onceki_denemeler" in man3.get("fed_faizi", {}),
          "FRED düşerse Fed fon faizi New York Fed'den; denenen yollar manifest'te"),

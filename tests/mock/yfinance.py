@@ -1,15 +1,20 @@
+import os
 import numpy as np, pandas as pd
 from datetime import datetime, timedelta
+def _bugun():
+    """2 Oca 2027: sahte verinin 'bugünü' testin son iş günüyle aynı olsun (yılbaşı + hafta sonunda ikisi ayrışıp testleri bozuyordu)."""
+    return pd.Timestamp(os.environ.get("RADAR_MOCK_BUGUN") or pd.Timestamp.today()).normalize()
+
 def download(t, period="300d", interval="1d", **k):
-    son = (pd.Timestamp.today().normalize() - pd.offsets.BDay(1)).date()
+    son = (_bugun() - pd.offsets.BDay(1)).date()
     if t == "^IXIC":                                   # TEST: Yahoo bayat veri senaryosu (10 gün geride)
-        son = (pd.Timestamp.today().normalize() - pd.Timedelta(days=10)).date()
+        son = (_bugun() - pd.Timedelta(days=10)).date()
     import os
     dunya = t in ("JPY=X", "EURUSD=X", "HG=F", "TTF=F")            # 25 Ara: dört sessiz ölçüm
     if dunya and os.environ.get("RADAR_MOCK_DUNYA_HATA"):
         raise RuntimeError("sahte: simge bulunamadı")
     if dunya and os.environ.get("RADAR_MOCK_DUNYA_BAYAT"):
-        son = (pd.Timestamp.today().normalize() - pd.Timedelta(days=10)).date()
+        son = (_bugun() - pd.Timedelta(days=10)).date()
     idx = pd.bdate_range(end=son, periods=260)
     c = np.linspace(100, 110, len(idx))                # BZ=F son değer 110 → borsapy 108 ile %1,8 fark (uyarı YOK)
     if dunya and os.environ.get("RADAR_MOCK_DUNYA_SICRAMA"):        # dördü birden bir günde %40 düşer

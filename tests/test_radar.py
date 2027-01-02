@@ -33,7 +33,7 @@ _AN = _varsayilan_an()
 
 def calistir_klasor(tmp, ek_env=None):
     """Aynı klasörde tekrar çalıştır (önbellek/çökme testleri)."""
-    env = dict(os.environ, EVDS_API_KEY="test", FONOLOJI_KEY="test", PYTHONPATH=MOCK, RADAR_TEST_HIZLI="1", RADAR_TEST_NOW=_AN); env.update(ek_env or {})
+    env = dict(os.environ, EVDS_API_KEY="test", FONOLOJI_KEY="test", PYTHONPATH=MOCK, RADAR_TEST_HIZLI="1", RADAR_TEST_NOW=_AN, RADAR_MOCK_BUGUN=_AN[:10]); env.update(ek_env or {})
     subprocess.run([sys.executable, "bist_radar.py"], cwd=tmp, env=env, capture_output=True, timeout=300)
     with open(os.path.join(tmp, "output", "radar.json"), encoding="utf-8") as f:
         return json.load(f)
@@ -51,7 +51,7 @@ def calistir(tohum=None, ek_env=None, kok=None):
     else:
         EVREN["klasor"] = tmp
     shutil.copy(os.path.join(KOK, "bist_radar.py"), tmp)
-    env = dict(os.environ, EVDS_API_KEY="test", FONOLOJI_KEY="test", PYTHONPATH=MOCK, RADAR_TEST_HIZLI="1", RADAR_TEST_NOW=_AN); env.update(ek_env or {})
+    env = dict(os.environ, EVDS_API_KEY="test", FONOLOJI_KEY="test", PYTHONPATH=MOCK, RADAR_TEST_HIZLI="1", RADAR_TEST_NOW=_AN, RADAR_MOCK_BUGUN=_AN[:10]); env.update(ek_env or {})
     subprocess.run([sys.executable, "bist_radar.py"], cwd=tmp, env=env, capture_output=True, timeout=300)
     with open(os.path.join(tmp, "output", "radar.json"), encoding="utf-8") as f:
         return json.load(f)
@@ -665,7 +665,7 @@ def main():
     from datetime import datetime as _dt, timezone as _tz, timedelta as _td
     class _d:   # 3 Eki: testler de Türkiye saatiyle çalışır (betikle aynı gün sınırı)
         @staticmethod
-        def today(): return _dt.now(_tz(_td(hours=3))).date()
+        def today(): return _dt.strptime(_AN[:10], "%Y-%m-%d").date()      # 2 Oca 2027: radarın test günüyle aynı (tatilde son iş günü)
     _gecmis = [(_d.today() - _td(days=i)).strftime("%Y-%m-%d") for i in range(40, 5, -1) if (_d.today() - _td(days=i)).weekday() < 5]
     d_olgun = calistir({"aday_izleme.json": {"YLB": {"ZPX": {"ilk": _gecmis[0], "gunler": _gecmis}}}})
     olgun_ylb = [a["kod"] for a in d_olgun["tetikler"].get("rakip_olgun_adaylar", {}).get("YLB", [])]
